@@ -1,0 +1,1408 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ITREIGN E-SPORT — Free Fire Competitive Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            carbon: '#0B0D10',
+            anthracite: '#151921',
+            panel: '#1C222D',
+            neonred: '#FF2A4B',
+            amberpro: '#FFB800',
+          },
+          fontFamily: {
+            display: ['"Barlow Condensed"', 'Impact', 'sans-serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          boxShadow: {
+            neon: '0 0 22px rgba(255, 42, 75, 0.35)',
+            amber: '0 0 18px rgba(255, 184, 0, 0.25)',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body {
+      background-color: #0B0D10;
+      color: #F3F4F6;
+      font-family: 'Inter', system-ui, sans-serif;
+      overscroll-behavior-y: none;
+    }
+    .font-esport {
+      font-family: 'Barlow Condensed', Impact, sans-serif;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .glass-border {
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .neon-stripe {
+      background: linear-gradient(90deg, #FF2A4B 0%, #FFB800 100%);
+    }
+    .bg-grid-pattern {
+      background-image: radial-gradient(rgba(255, 42, 75, 0.07) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0B0D10; }
+    ::-webkit-scrollbar-thumb { background: #2A3140; border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: #FF2A4B; }
+
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .tab-panel { display: none; animation: fadeIn 0.2s ease-out; }
+    .tab-panel.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-carbon bg-grid-pattern min-h-screen text-gray-100 pb-24 md:pb-8 md:pl-64">
+
+  <!-- DESKTOP SIDEBAR -->
+  <aside class="hidden md:flex fixed inset-y-0 left-0 w-64 bg-anthracite border-r border-white/10 flex-col z-40">
+    <div class="p-5 border-b border-white/10">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg neon-stripe flex items-center justify-center font-esport text-2xl font-extrabold text-carbon shadow-neon">
+          IT
+        </div>
+        <div>
+          <div class="font-esport text-2xl font-extrabold leading-none text-white">ITREIGN</div>
+          <div class="text-[11px] font-bold tracking-[0.2em] text-neonred uppercase">E-SPORT • FREE FIRE</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Active Player Switcher (Desktop) -->
+    <div class="p-4 border-b border-white/10 bg-carbon/50">
+      <label class="block text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-1.5">Joueur connecté</label>
+      <select id="desktopPlayerSelect" class="w-full bg-panel border border-white/10 rounded-lg px-3 py-2 text-sm font-semibold text-white focus:outline-none focus:border-neonred"></select>
+    </div>
+
+    <nav class="flex-1 p-3 space-y-1.5">
+      <button data-tab="dashboard" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition">
+        <span class="text-lg">⚡</span>
+        <span>Dashboard Check-in</span>
+      </button>
+      <button data-tab="calendar" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition">
+        <span class="text-lg">📅</span>
+        <span>Calendrier Scrims</span>
+      </button>
+      <button data-tab="strategy" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition">
+        <span class="text-lg">🗺️</span>
+        <span>Stratégie & Drops</span>
+      </button>
+      <button data-tab="roster" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition">
+        <span class="text-lg">👥</span>
+        <span>Roster & Rôles</span>
+      </button>
+    </nav>
+
+    <div class="p-4 border-t border-white/10 space-y-2">
+      <button id="openShareBtnDesktop" class="w-full py-2.5 px-3 rounded-xl bg-neonred hover:bg-red-500 text-white font-bold text-xs uppercase tracking-wider shadow-neon transition flex items-center justify-center gap-2">
+        <span>📲</span> Partager récap du jour
+      </button>
+      <button id="openSyncBtnDesktop" class="w-full py-2 px-3 rounded-xl bg-panel hover:bg-white/10 border border-white/10 text-gray-300 font-semibold text-xs transition flex items-center justify-center gap-2">
+        <span>☁️</span> Sauvegarde / Firebase
+      </button>
+    </div>
+  </aside>
+
+  <!-- MOBILE TOP HEADER -->
+  <header class="md:hidden sticky top-0 z-30 bg-anthracite/95 backdrop-blur border-b border-white/10 px-4 py-3 flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-lg neon-stripe flex items-center justify-center font-esport text-xl font-extrabold text-carbon">IT</div>
+      <div>
+        <div class="font-esport text-xl font-extrabold leading-none">ITREIGN <span class="text-neonred">E-SPORT</span></div>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <select id="mobilePlayerSelect" class="bg-panel border border-white/15 rounded-lg px-2.5 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-neonred max-w-[115px]"></select>
+      <button id="openSyncBtnMobile" class="p-2 rounded-lg bg-panel border border-white/10 text-gray-300 text-xs" title="Sauvegarde / Cloud">☁️</button>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="max-w-5xl mx-auto px-4 py-5 md:px-8 md:py-7">
+
+    <!-- ==================== TAB 1: DASHBOARD ==================== -->
+    <section id="tab-dashboard" class="tab-panel active space-y-5">
+
+      <!-- Hero Countdown Card -->
+      <div class="relative overflow-hidden rounded-2xl bg-anthracite glass-border p-5 md:p-6">
+        <div class="absolute top-0 inset-x-0 h-1 neon-stripe"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="inline-flex h-2.5 w-2.5 rounded-full bg-neonred animate-pulse"></span>
+              <span class="text-xs font-bold uppercase tracking-widest text-neonred" id="countdownSessionTag">PROCHAIN SCRIM</span>
+            </div>
+            <h1 class="font-esport text-3xl md:text-4xl font-extrabold text-white mt-0.5" id="countdownSessionTitle">Session 15h00 — Aujourd'hui</h1>
+          </div>
+
+          <!-- Session Preview Toggle -->
+          <div class="flex bg-carbon p-1 rounded-xl border border-white/10 text-xs font-bold">
+            <button data-dash-slot="auto" class="dash-slot-btn px-3 py-1.5 rounded-lg transition">Auto</button>
+            <button data-dash-slot="afternoon" class="dash-slot-btn px-3 py-1.5 rounded-lg transition">15h00</button>
+            <button data-dash-slot="evening" class="dash-slot-btn px-3 py-1.5 rounded-lg transition">20h30</button>
+          </div>
+        </div>
+
+        <!-- Timer Display -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+          <div class="md:col-span-7 bg-carbon rounded-xl border border-white/10 p-4 text-center md:text-left flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-widest text-gray-400" id="countdownPhaseLabel">Début du scrim dans</div>
+              <div class="font-esport text-5xl md:text-6xl font-extrabold text-white tabular-nums leading-none mt-1" id="countdownDigits">00:00:00</div>
+            </div>
+            <div class="text-xs font-semibold px-3 py-2 rounded-lg bg-panel border border-white/10 text-amberpro" id="countdownAlertBox">
+              ⏰ Check-in : 14h15 • Lobby : 14h45
+            </div>
+          </div>
+
+          <!-- Quick Check-in CTA -->
+          <div class="md:col-span-5 flex flex-col gap-2.5">
+            <button id="quickCheckinBtn" class="w-full py-4 px-5 rounded-xl bg-neonred hover:bg-red-500 active:scale-[0.99] text-white font-esport text-2xl font-extrabold tracking-wider shadow-neon transition flex items-center justify-center gap-2">
+              <span>✅</span> CONFIRMER MA PRÉSENCE
+            </button>
+            <button id="openShareBtnHero" class="w-full py-2.5 px-4 rounded-xl bg-panel hover:bg-white/10 border border-white/10 text-gray-200 font-bold text-xs uppercase tracking-wider transition flex items-center justify-center gap-2">
+              <span>📲</span> Partager le récap du jour (Messenger)
+            </button>
+          </div>
+        </div>
+
+        <!-- 3-Step Scrim Timeline -->
+        <div class="grid grid-cols-3 gap-2 mt-4">
+          <div id="stepCheckin" class="rounded-xl bg-carbon/80 border border-white/10 p-2.5 text-center transition">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-gray-400">1. Alerte Check-in</div>
+            <div class="font-esport text-xl font-bold text-white" id="timeCheckin">14h15</div>
+          </div>
+          <div id="stepLobby" class="rounded-xl bg-carbon/80 border border-white/10 p-2.5 text-center transition">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-gray-400">2. Connexion Lobby</div>
+            <div class="font-esport text-xl font-bold text-white" id="timeLobby">14h45</div>
+          </div>
+          <div id="stepStart" class="rounded-xl bg-carbon/80 border border-white/10 p-2.5 text-center transition">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-gray-400">3. Lancement Scrim</div>
+            <div class="font-esport text-xl font-bold text-white" id="timeStart">15h00</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Today's Lineup Card -->
+      <div class="rounded-2xl bg-anthracite glass-border p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="font-esport text-2xl font-extrabold text-white">LINE-UP DU JOUR <span class="text-gray-400 text-lg" id="lineupSlotLabel">(15h00)</span></h2>
+            <p class="text-xs text-gray-400">4 titulaires validés + 1 remplaçant actif</p>
+          </div>
+          <span id="lineupStatusBadge" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wider"></span>
+        </div>
+
+        <!-- 4 Starters Grid -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3" id="startersGrid"></div>
+
+        <!-- Active Sub Banner -->
+        <div class="rounded-xl bg-carbon border border-white/10 p-3 flex flex-wrap items-center justify-between gap-2" id="activeSubBox"></div>
+      </div>
+
+      <!-- Quick Tactical Reminder -->
+      <div class="rounded-2xl bg-anthracite glass-border p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-esport text-xl font-bold text-amberpro">🔥 RAPPEL RÈGLES AVANT MATCH</h3>
+          <button data-jump="strategy" class="text-xs font-bold text-neonred hover:underline">Voir Stratégies →</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="dashboardRulesPreview"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: CALENDRIER SCRIMS ==================== -->
+    <section id="tab-calendar" class="tab-panel space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 class="font-esport text-3xl font-extrabold text-white">CALENDRIER HEBDOMADAIRE</h1>
+          <p class="text-xs text-gray-400">Clique sur ton statut pour chaque créneau • Joueur actif : <strong class="text-amberpro" id="calActivePlayerName">—</strong></p>
+        </div>
+        <button id="resetWeekBtn" class="px-3.5 py-2 rounded-xl bg-neonred/15 hover:bg-neonred/25 border border-neonred/40 text-neonred font-bold text-xs uppercase tracking-wider transition">
+          🔄 Réinitialiser la semaine
+        </button>
+      </div>
+
+      <!-- Legend -->
+      <div class="flex flex-wrap gap-2 text-xs font-semibold">
+        <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400">🟢 Présent</span>
+        <span class="px-2.5 py-1 rounded-lg bg-amberpro/15 border border-amberpro/30 text-amberpro">🟡 Remplaçant / Incertain</span>
+        <span class="px-2.5 py-1 rounded-lg bg-neonred/15 border border-neonred/30 text-neonred">🔴 Absent</span>
+      </div>
+
+      <!-- Days Stack -->
+      <div class="space-y-3" id="calendarGrid"></div>
+    </section>
+
+    <!-- ==================== TAB 3: STRATÉGIE & DROPS ==================== -->
+    <section id="tab-strategy" class="tab-panel space-y-5">
+      <div>
+        <h1 class="font-esport text-3xl font-extrabold text-white">STRATÉGIE, DROPS & PLAN DE JEU</h1>
+        <p class="text-xs text-gray-400">Fiches tactiques éditables par carte • Sauvegarde automatique</p>
+      </div>
+
+      <!-- Map Selector Tabs -->
+      <div class="flex gap-2 overflow-x-auto pb-1" id="mapTabs"></div>
+
+      <!-- Map Tactical Sheet -->
+      <div class="rounded-2xl bg-anthracite glass-border p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="font-esport text-2xl font-extrabold text-amberpro" id="activeMapTitle">BERMUDE</h2>
+          <span class="text-[11px] font-bold text-emerald-400" id="mapSaveIndicator">✓ Sauvegardé</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="space-y-2">
+            <label class="block text-xs font-bold uppercase tracking-wider text-neonred">🎯 Drop Principal (Zone + Bâtiments par joueur)</label>
+            <input type="text" id="mapPrimaryName" class="w-full bg-carbon border border-white/10 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white focus:outline-none focus:border-neonred" placeholder="Ex: Brasilia / Peak / Clock Tower" />
+            <textarea id="mapPrimaryDetails" rows="3" class="w-full bg-carbon border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-gray-200 focus:outline-none focus:border-neonred" placeholder="Répartition des bâtiments par joueur..."></textarea>
+          </div>
+
+          <div class="space-y-2">
+            <label class="block text-xs font-bold uppercase tracking-wider text-amberpro">🛡️ Drop de Secours (Si contesté)</label>
+            <input type="text" id="mapBackupName" class="w-full bg-carbon border border-white/10 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white focus:outline-none focus:border-amberpro" placeholder="Ex: Pochinok / Mars Electric" />
+            <textarea id="mapBackupDetails" rows="3" class="w-full bg-carbon border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-gray-200 focus:outline-none focus:border-amberpro" placeholder="Bâtiments de repli et loot rapide..."></textarea>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <label class="block text-xs font-bold uppercase tracking-wider text-sky-400">🧭 Plan de Rotation & Zones à éviter</label>
+          <textarea id="mapRotation" rows="3" class="w-full bg-carbon border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-gray-200 focus:outline-none focus:border-sky-400" placeholder="Timing sortie Zone 1/2, véhicules, positions high-ground, zones de choke à éviter..."></textarea>
+        </div>
+      </div>
+
+      <!-- Tactical Rules Checklist -->
+      <div class="rounded-2xl bg-anthracite glass-border p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="font-esport text-2xl font-extrabold text-white">✅ CHECKLIST RÈGLES TACTIQUES</h2>
+          <button id="resetRulesBtn" class="text-xs font-semibold text-gray-400 hover:text-white">Décocher tout</button>
+        </div>
+        <div class="space-y-2" id="rulesList"></div>
+        <form id="addRuleForm" class="flex gap-2 pt-2">
+          <input type="text" id="newRuleInput" class="flex-1 bg-carbon border border-white/10 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-neonred" placeholder="Ajouter une consigne tactique..." />
+          <button type="submit" class="px-4 py-2 rounded-xl bg-panel hover:bg-neonred border border-white/10 text-white font-bold text-xs transition">+ Ajouter</button>
+        </form>
+      </div>
+
+      <!-- Quick Debrief Journal -->
+      <div class="rounded-2xl bg-anthracite glass-border p-5 space-y-4">
+        <h2 class="font-esport text-2xl font-extrabold text-white">📝 JOURNAL DE DÉBRIEFING RAPIDE</h2>
+
+        <form id="debriefForm" class="grid grid-cols-2 md:grid-cols-12 gap-3 bg-carbon p-4 rounded-xl border border-white/10">
+          <div class="col-span-2 md:col-span-3">
+            <label class="block text-[10px] font-bold uppercase text-gray-400 mb-1">Date</label>
+            <input type="date" id="debriefDate" required class="w-full bg-panel border border-white/10 rounded-lg px-2.5 py-2 text-xs text-white" />
+          </div>
+          <div class="col-span-1 md:col-span-2">
+            <label class="block text-[10px] font-bold uppercase text-gray-400 mb-1">Top moyen</label>
+            <input type="text" id="debriefRank" required placeholder="Ex: Top 3.2" class="w-full bg-panel border border-white/10 rounded-lg px-2.5 py-2 text-xs text-white" />
+          </div>
+          <div class="col-span-1 md:col-span-2">
+            <label class="block text-[10px] font-bold uppercase text-gray-400 mb-1">Kills totaux</label>
+            <input type="number" id="debriefKills" required min="0" placeholder="Ex: 24" class="w-full bg-panel border border-white/10 rounded-lg px-2.5 py-2 text-xs text-white" />
+          </div>
+          <div class="col-span-2 md:col-span-5">
+            <label class="block text-[10px] font-bold uppercase text-gray-400 mb-1">Erreur principale à corriger demain</label>
+            <input type="text" id="debriefError" required placeholder="Ex: Rotation tardive Zone 3 sur Purgatoire" class="w-full bg-panel border border-white/10 rounded-lg px-2.5 py-2 text-xs text-white" />
+          </div>
+          <div class="col-span-2 md:col-span-12 flex justify-end">
+            <button type="submit" class="px-5 py-2 rounded-xl bg-neonred hover:bg-red-500 text-white font-bold text-xs uppercase tracking-wider shadow-neon transition">
+              Enregistrer le débrief
+            </button>
+          </div>
+        </form>
+
+        <div class="space-y-2.5" id="debriefList"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: ROSTER & RÔLES ==================== -->
+    <section id="tab-roster" class="tab-panel space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 class="font-esport text-3xl font-extrabold text-white">ROSTER, RÔLES & COMPÉTENCES</h1>
+          <p class="text-xs text-gray-400">Combinaisons assignées pour les scrims • Détection auto des doublons</p>
+        </div>
+        <button id="addPlayerBtn" class="px-4 py-2.5 rounded-xl bg-neonred hover:bg-red-500 text-white font-bold text-xs uppercase tracking-wider shadow-neon transition">
+          + Ajouter un joueur
+        </button>
+      </div>
+
+      <!-- Duplicate Skill/Pet Warning -->
+      <div id="duplicateWarning" class="hidden rounded-xl bg-amberpro/15 border border-amberpro/40 p-3.5 text-xs text-amberpro font-semibold"></div>
+
+      <!-- Player Cards Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="rosterGrid"></div>
+    </section>
+
+  </main>
+
+  <!-- MOBILE FIXED BOTTOM NAV -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 bg-anthracite/95 backdrop-blur border-t border-white/10 z-40 px-2 py-1.5 grid grid-cols-4 gap-1">
+    <button data-tab="dashboard" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-bold transition">
+      <span class="text-lg leading-none mb-1">⚡</span>
+      <span>Check-in</span>
+    </button>
+    <button data-tab="calendar" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-bold transition">
+      <span class="text-lg leading-none mb-1">📅</span>
+      <span>Scrims</span>
+    </button>
+    <button data-tab="strategy" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-bold transition">
+      <span class="text-lg leading-none mb-1">🗺️</span>
+      <span>Stratégie</span>
+    </button>
+    <button data-tab="roster" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-bold transition">
+      <span class="text-lg leading-none mb-1">👥</span>
+      <span>Roster</span>
+    </button>
+  </nav>
+
+  <!-- MODAL: SHARE MESSENGER RECAP -->
+  <div id="shareModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-anthracite border border-white/15 rounded-2xl max-w-md w-full p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-esport text-2xl font-extrabold text-white">📲 RÉCAP POUR MESSENGER</h3>
+        <button class="close-modal text-gray-400 hover:text-white text-xl font-bold">✕</button>
+      </div>
+      <div class="flex gap-2">
+        <button data-share-slot="afternoon" class="share-slot-btn flex-1 py-2 rounded-lg text-xs font-bold border border-white/10">Session 15h00</button>
+        <button data-share-slot="evening" class="share-slot-btn flex-1 py-2 rounded-lg text-xs font-bold border border-white/10">Session 20h30</button>
+      </div>
+      <textarea id="sharePreviewText" rows="10" readonly class="w-full bg-carbon border border-white/10 rounded-xl p-3 text-xs font-mono text-gray-200 focus:outline-none"></textarea>
+      <button id="copyShareBtn" class="w-full py-3 rounded-xl bg-neonred hover:bg-red-500 text-white font-bold text-xs uppercase tracking-wider shadow-neon transition">
+        📋 Copier le message
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL: EDIT / ADD PLAYER -->
+  <div id="playerModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-anthracite border border-white/15 rounded-2xl max-w-md w-full p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="font-esport text-2xl font-extrabold text-white" id="playerModalTitle">ÉDITER JOUEUR</h3>
+        <button class="close-modal text-gray-400 hover:text-white text-xl font-bold">✕</button>
+      </div>
+      <form id="playerForm" class="space-y-3">
+        <input type="hidden" id="editPlayerId" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-gray-400 mb-1">Pseudo In-Game</label>
+            <input type="text" id="pName" required class="w-full bg-carbon border border-white/10 rounded-lg px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-gray-400 mb-1">ID Free Fire</label>
+            <input type="text" id="pFfId" required class="w-full bg-carbon border border-white/10 rounded-lg px-3 py-2 text-sm text-white font-mono" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold uppercase text-gray-400 mb-1">Rôle Fixe</label>
+          <select id="pRole" class="w-full bg-carbon border border-white/10 rounded-lg px-3 py-2 text-sm text-white">
+            <option value="IGL">IGL</option>
+            <option value="Rusher">Rusher</option>
+            <option value="Support / Sniper">Support / Sniper</option>
+            <option value="Flanker">Flanker</option>
+            <option value="Remplaçant">Remplaçant</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-neonred mb-1">Compétence Active</label>
+            <input type="text" id="pActive" required placeholder="Ex: Tatsuya, Orion, Dimitri..." class="w-full bg-carbon border border-white/10 rounded-lg px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-amberpro mb-1">Familier (Pet)</label>
+            <input type="text" id="pPet" required placeholder="Ex: Falco, Mr. Waggor..." class="w-full bg-carbon border border-white/10 rounded-lg px-3 py-2 text-sm text-white" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold uppercase text-gray-400 mb-1">Compétences Passives (séparées par virgule)</label>
+          <input type="text" id="pPassives" required placeholder="Ex: Kelly, Moco, Hayato" class="w-full bg-carbon border border-white/10 rounded-lg px-3 py-2 text-sm text-white" />
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-neonred hover:bg-red-500 text-white font-bold text-xs uppercase tracking-wider">Enregistrer</button>
+          <button type="button" id="deletePlayerBtn" class="hidden px-4 py-2.5 rounded-xl bg-red-950/60 border border-red-500/40 text-red-400 font-bold text-xs uppercase">Supprimer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: SYNC / BACKUP / FIREBASE -->
+  <div id="syncModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-anthracite border border-white/15 rounded-2xl max-w-md w-full p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-esport text-2xl font-extrabold text-white">☁️ SAUVEGARDE & CLOUD</h3>
+        <button class="close-modal text-gray-400 hover:text-white text-xl font-bold">✕</button>
+      </div>
+      <p class="text-xs text-gray-400">Toutes vos données sont automatiquement enregistrées dans le navigateur (LocalStorage). Exportez un fichier JSON pour partager ou sauvegarder l'état de l'équipe.</p>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button id="exportJsonBtn" class="py-2.5 rounded-xl bg-panel hover:bg-white/10 border border-white/10 text-xs font-bold text-white">⬇ Exporter JSON</button>
+        <button id="importJsonBtn" class="py-2.5 rounded-xl bg-panel hover:bg-white/10 border border-white/10 text-xs font-bold text-white">⬆ Importer JSON</button>
+        <input type="file" id="importJsonInput" accept=".json" class="hidden" />
+      </div>
+
+      <div class="border-t border-white/10 pt-3 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-amberpro">🔥 Firebase Firestore (Optionnel)</span>
+          <span class="text-[10px] px-2 py-0.5 rounded bg-panel text-gray-400" id="fbStatusBadge">LocalStorage</span>
+        </div>
+        <textarea id="fbConfigInput" rows="4" class="w-full bg-carbon border border-white/10 rounded-xl p-2.5 text-[11px] font-mono text-gray-300" placeholder='Colle ton firebaseConfig JSON ici : {"apiKey":"...","projectId":"..."}'></textarea>
+        <button id="saveFbConfigBtn" class="w-full py-2 rounded-xl bg-amberpro/20 hover:bg-amberpro/30 border border-amberpro/40 text-amberpro font-bold text-xs uppercase">Enregistrer config Firebase</button>
+      </div>
+
+      <div class="border-t border-white/10 pt-3">
+        <button id="factoryResetBtn" class="w-full py-2 rounded-xl bg-red-950/40 hover:bg-red-950/70 border border-red-500/30 text-red-400 font-bold text-xs uppercase">
+          🗑 Réinitialiser aux données démo ITREIGN
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-20 md:bottom-6 right-4 md:right-6 z-50 px-4 py-2.5 rounded-xl bg-panel border border-neonred text-white text-xs font-bold shadow-neon opacity-0 pointer-events-none transition-all duration-200 translate-y-2"></div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'itreign_esport_hub_v1';
+      const DAYS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
+      const MAPS = ['Bermude', 'Purgatoire', 'Alpine', 'Kalahari', 'Nexterra'];
+
+      const SLOTS = {
+        afternoon: { id: 'afternoon', label: '15h00 - 17h00', short: '15h00', checkin: '14h15', lobby: '14h45', startH: 15, startM: 0, checkinH: 14, checkinM: 15, lobbyH: 14, lobbyM: 45 },
+        evening:   { id: 'evening',   label: '20h30 - 22h30', short: '20h30', checkin: '19h45', lobby: '20h15', startH: 20, startM: 30, checkinH: 19, checkinM: 45, lobbyH: 20, lobbyM: 15 }
+      };
+
+      function getDefaultData() {
+        const availability = {};
+        DAYS.forEach((day, idx) => {
+          availability[day] = {
+            afternoon: {
+              p1: 'present',
+              p2: 'present',
+              p3: 'present',
+              p4: idx === 2 ? 'absent' : 'present',
+              p5: idx === 2 ? 'present' : 'sub'
+            },
+            evening: {
+              p1: 'present',
+              p2: 'present',
+              p3: idx === 4 ? 'sub' : 'present',
+              p4: 'present',
+              p5: 'sub'
+            }
+          };
+        });
+
+        return {
+          activePlayerId: 'p1',
+          roster: [
+            { id: 'p1', name: 'RYZEN', ffId: '2489104572', role: 'IGL', active: 'Dimitri', passives: 'Moco, Thiva, Maxim', pet: 'Falco' },
+            { id: 'p2', name: 'Anjara', ffId: '3104882916', role: 'Rusher', active: 'Tatsuya', passives: 'Kelly, Hayato, Jota', pet: 'Rocky' },
+            { id: 'p3', name: 'Niklaus', ffId: '1983447205', role: 'Support / Sniper', active: 'Iris', passives: 'Rafael, Maro, Laura', pet: 'Mr. Waggor' },
+            { id: 'p4', name: 'Kael', ffId: '4029183741', role: 'Flanker', active: 'Orion', passives: 'Miguel, Luna, Sonia', pet: 'Beastie' },
+            { id: 'p5', name: 'Vex', ffId: '5190338420', role: 'Remplaçant', active: 'A124', passives: 'Kelly, Caroline, Nairi', pet: 'Dreki' }
+          ],
+          availability,
+          maps: {
+            Bermude: {
+              primaryName: 'Clock Tower (Split Est)',
+              primaryDetails: 'RYZEN: Maison principale • Anjara: Hangar bas • Niklaus: Tour centrale • Kael: Maisons L Nord',
+              backupName: 'Pochinok (Repli rapide)',
+              backupDetails: 'Split 2-2 Nord/Sud, priorité murs gloo + 1 véhicule pour rotation rapide.',
+              rotation: 'Sortie impérative avant fin Zone 1 (01:15). Prendre les hauteurs de Peak ou Bimasakti. Éviter les traversées à découvert entre Factory et Pochinok.'
+            },
+            Purgatoire: {
+              primaryName: 'Brasilia (Quartier Nord)',
+              primaryDetails: 'RYZEN: Grande villa • Anjara: Maisons bleues • Niklaus: Tour sniper • Kael: Garage véhicules',
+              backupName: 'Central / Marbleworks',
+              backupDetails: 'Loot express 60s puis prise de pont anticipée.',
+              rotation: 'Ne jamais traverser les ponts après Zone 2 sans couverture fumigène/gloo. Priorité absolue au contrôle des collines de Crossroads.'
+            },
+            Alpine: {
+              primaryName: 'Snowfall (Centre)',
+              primaryDetails: 'RYZEN: Bâtiment mairie • Anjara: Dépôt Ouest • Niklaus: Toit Sud • Kael: Route Est',
+              backupName: 'Fusion',
+              backupDetails: 'Loot rapide sur les entrepôts + 2 véhicules garantis.',
+              rotation: 'Rotation précoce vers les composés centraux avant Zone 2. Éviter les combats prolongés en bas de pente vers Dock.'
+            },
+            Kalahari: {
+              primaryName: 'Refinery (Plateforme Sud)',
+              primaryDetails: 'RYZEN: Plateforme centrale • Anjara: Containers • Niklaus: Grue haute • Kael: Tunnel Est',
+              backupName: 'Command Post',
+              backupDetails: 'Récupérer gilets + snipers, puis grimper sur les crêtes.',
+              rotation: 'Contrôle strict du high-ground obligatoire. Garder un minimum de 6 gloos par joueur pour les fins de zone ouvertes.'
+            },
+            Nexterra: {
+              primaryName: 'Intellect Center',
+              primaryDetails: 'RYZEN: Dôme central • Anjara: Aile Nord • Niklaus: Passerelle haute • Kael: Portails téléportation',
+              backupName: 'Museum',
+              backupDetails: 'Loot compact + rotation via portails sécurisés.',
+              rotation: 'Exploiter les portails avant fermeture Zone 2. Ne jamais prendre un fight dans Grav Labs sans info complète des 3rd party.'
+            }
+          },
+          rules: [
+            { id: 'r1', text: 'IGL unique (RYZEN) — Zéro contre-call pendant les fights', checked: false },
+            { id: 'r2', text: 'Priorité absolue au Top 5 avant de chercher les kills', checked: false },
+            { id: 'r3', text: 'Pas de fight forcé avant la Zone 3 (sauf free knock sécurisé)', checked: false },
+            { id: 'r4', text: '2 min max de débrief entre les games — Zéro tilt', checked: false },
+            { id: 'r5', text: 'Check-in validé 45 min avant le scrim & lobby prêt à H-15', checked: false }
+          ],
+          debriefs: [
+            { id: 'd1', date: new Date().toISOString().slice(0, 10), rank: 'Top 2.8', kills: 27, error: 'Rotation trop lente en Zone 3 sur Purgatoire (pris en sandwich sur le pont).' }
+          ],
+          firebaseConfig: ''
+        };
+      }
+
+      function loadData() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return getDefaultData();
+          return Object.assign(getDefaultData(), JSON.parse(raw));
+        } catch {
+          return getDefaultData();
+        }
+      }
+
+      let state = loadData();
+      let activeTab = 'dashboard';
+      let dashSlotMode = 'auto'; // 'auto' | 'afternoon' | 'evening'
+      let activeMap = 'Bermude';
+      let shareSlot = 'afternoon';
+
+      function saveData() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      }
+
+      // Toast
+      let toastTimeout;
+      function toast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('opacity-0', 'translate-y-2');
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => el.classList.add('opacity-0', 'translate-y-2'), 2300);
+      }
+
+      function copyText(text, successMsg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => toast(successMsg)).catch(() => fallbackCopy(text, successMsg));
+        } else {
+          fallbackCopy(text, successMsg);
+        }
+      }
+
+      function fallbackCopy(text, successMsg) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        toast(successMsg);
+      }
+
+      // Helpers for Day & Next Scrim
+      function getTodayDayName() {
+        const jsDay = new Date().getDay(); // 0=Sun, 1=Mon
+        return DAYS[jsDay === 0 ? 6 : jsDay - 1];
+      }
+
+      function getUpcomingSlotInfo() {
+        const now = new Date();
+        const minsNow = now.getHours() * 60 + now.getMinutes();
+        const afternoonEnd = 17 * 60;
+        const eveningEnd = 22 * 60 + 30;
+
+        if (dashSlotMode === 'afternoon') {
+          return { day: getTodayDayName(), slotKey: 'afternoon', isTomorrow: false };
+        }
+        if (dashSlotMode === 'evening') {
+          return { day: getTodayDayName(), slotKey: 'evening', isTomorrow: false };
+        }
+
+        if (minsNow < afternoonEnd) {
+          return { day: getTodayDayName(), slotKey: 'afternoon', isTomorrow: false };
+        } else if (minsNow < eveningEnd) {
+          return { day: getTodayDayName(), slotKey: 'evening', isTomorrow: false };
+        } else {
+          const tomorrowIdx = (DAYS.indexOf(getTodayDayName()) + 1) % 7;
+          return { day: DAYS[tomorrowIdx], slotKey: 'afternoon', isTomorrow: true };
+        }
+      }
+
+      function getSlotLineup(day, slotKey) {
+        const dayAvail = (state.availability[day] && state.availability[day][slotKey]) || {};
+        const present = [];
+        const subs = [];
+        const absent = [];
+
+        state.roster.forEach((p) => {
+          const st = dayAvail[p.id] || 'absent';
+          if (st === 'present') present.push(p);
+          else if (st === 'sub') subs.push(p);
+          else absent.push(p);
+        });
+
+        const starters = present.slice(0, 4);
+        let usedSub = false;
+        const remainingPool = [...present.slice(4), ...subs];
+
+        if (starters.length < 4 && remainingPool.length > 0) {
+          while (starters.length < 4 && remainingPool.length > 0) {
+            const candidate = remainingPool.shift();
+            starters.push({ ...candidate, promotedSub: true });
+            usedSub = true;
+          }
+        }
+
+        const activeSub = remainingPool[0] || null;
+        let status = 'missing';
+        if (present.length >= 4) status = 'complete';
+        else if (starters.length === 4 && usedSub) status = 'sub_active';
+
+        return { starters, activeSub, presentCount: present.length, status };
+      }
+
+      // Navigation
+      function switchTab(tab) {
+        activeTab = tab;
+        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
+        document.getElementById(`tab-${tab}`).classList.add('active');
+
+        document.querySelectorAll('.nav-btn').forEach((b) => {
+          const active = b.dataset.tab === tab;
+          b.className = `nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition ${
+            active ? 'bg-neonred/15 text-neonred border border-neonred/40' : 'text-gray-400 hover:text-white hover:bg-white/5'
+          }`;
+        });
+
+        document.querySelectorAll('.nav-btn-mobile').forEach((b) => {
+          const active = b.dataset.tab === tab;
+          b.className = `nav-btn-mobile flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-bold transition ${
+            active ? 'text-neonred bg-neonred/10' : 'text-gray-400'
+          }`;
+        });
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      // Render Player Selectors
+      function renderPlayerSelectors() {
+        if (!state.roster.find((p) => p.id === state.activePlayerId) && state.roster.length) {
+          state.activePlayerId = state.roster[0].id;
+        }
+        const options = state.roster.map((p) => `<option value="${p.id}" ${p.id === state.activePlayerId ? 'selected' : ''}>${p.name} (${p.role})</option>`).join('');
+        document.getElementById('desktopPlayerSelect').innerHTML = options;
+        document.getElementById('mobilePlayerSelect').innerHTML = options;
+        const activeP = state.roster.find((p) => p.id === state.activePlayerId);
+        document.getElementById('calActivePlayerName').textContent = activeP ? activeP.name : '—';
+      }
+
+      // Render Dashboard
+      function renderDashboard() {
+        const info = getUpcomingSlotInfo();
+        const slot = SLOTS[info.slotKey];
+        const lineup = getSlotLineup(info.day, info.slotKey);
+
+        // Toggle buttons
+        document.querySelectorAll('.dash-slot-btn').forEach((btn) => {
+          const active = btn.dataset.dashSlot === dashSlotMode;
+          btn.className = `dash-slot-btn px-3 py-1.5 rounded-lg transition ${active ? 'bg-neonred text-white shadow-neon' : 'text-gray-400 hover:text-white'}`;
+        });
+
+        document.getElementById('countdownSessionTag').textContent = info.isTomorrow ? 'PROCHAIN SCRIM (DEMAIN)' : 'PROCHAIN SCRIM DU JOUR';
+        document.getElementById('countdownSessionTitle').textContent = `Session ${slot.short} — ${info.day}`;
+        document.getElementById('countdownAlertBox').textContent = `⏰ Check-in : ${slot.checkin} • Lobby : ${slot.lobby}`;
+        document.getElementById('timeCheckin').textContent = slot.checkin;
+        document.getElementById('timeLobby').textContent = slot.lobby;
+        document.getElementById('timeStart').textContent = slot.short;
+        document.getElementById('lineupSlotLabel').textContent = `(${info.day} • ${slot.short})`;
+
+        // Status badge
+        const badge = document.getElementById('lineupStatusBadge');
+        if (lineup.status === 'complete') {
+          badge.textContent = '✅ Complet 4/4';
+          badge.className = 'px-3.5 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wider bg-emerald-500/20 text-emerald-400 border border-emerald-500/40';
+        } else if (lineup.status === 'sub_active') {
+          badge.textContent = '🟡 Remplaçant activé';
+          badge.className = 'px-3.5 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wider bg-amberpro/20 text-amberpro border border-amberpro/40';
+        } else {
+          badge.textContent = `🚨 Joueur manquant (${lineup.starters.length}/4)`;
+          badge.className = 'px-3.5 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wider bg-neonred/20 text-neonred border border-neonred/50 animate-pulse';
+        }
+
+        // Quick Check-in button state
+        const activeP = state.roster.find((p) => p.id === state.activePlayerId);
+        const curStatus = activeP && state.availability[info.day]?.[info.slotKey]?.[activeP.id];
+        const btn = document.getElementById('quickCheckinBtn');
+        if (curStatus === 'present') {
+          btn.innerHTML = `<span>🟢</span> ${activeP.name} CONFIRMÉ(E) !`;
+          btn.className = 'w-full py-4 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-esport text-2xl font-extrabold tracking-wider transition flex items-center justify-center gap-2';
+        } else {
+          btn.innerHTML = `<span>✅</span> CONFIRMER MA PRÉSENCE (${activeP ? activeP.name : ''})`;
+          btn.className = 'w-full py-4 px-5 rounded-xl bg-neonred hover:bg-red-500 active:scale-[0.99] text-white font-esport text-2xl font-extrabold tracking-wider shadow-neon transition flex items-center justify-center gap-2';
+        }
+
+        // Starters Grid (4 slots)
+        const grid = document.getElementById('startersGrid');
+        grid.innerHTML = '';
+        for (let i = 0; i < 4; i++) {
+          const p = lineup.starters[i];
+          if (p) {
+            grid.innerHTML += `
+              <div class="rounded-xl bg-carbon border ${p.promotedSub ? 'border-amberpro/50' : 'border-emerald-500/35'} p-3.5 relative overflow-hidden">
+                <div class="text-[10px] font-extrabold uppercase tracking-wider ${p.promotedSub ? 'text-amberpro' : 'text-emerald-400'}">
+                  ${p.promotedSub ? '🟡 Sub promu' : '🟢 Titulaire #' + (i + 1)}
+                </div>
+                <div class="font-esport text-2xl font-extrabold text-white mt-0.5 truncate">${p.name}</div>
+                <div class="text-[11px] text-gray-400 font-semibold">${p.role}</div>
+                <div class="mt-2 text-[10px] text-gray-300 bg-panel rounded px-2 py-1 truncate">⚡ ${p.active} • 🐾 ${p.pet}</div>
+              </div>`;
+          } else {
+            grid.innerHTML += `
+              <div class="rounded-xl bg-carbon/50 border border-dashed border-neonred/50 p-3.5 flex flex-col items-center justify-center text-center min-h-[108px]">
+                <span class="text-xl text-neonred">⚠</span>
+                <div class="font-esport text-lg font-bold text-neonred mt-1">SLOT LIBRE #${i + 1}</div>
+                <div class="text-[10px] text-gray-400">En attente de check-in</div>
+              </div>`;
+          }
+        }
+
+        // Active Sub Box
+        const subBox = document.getElementById('activeSubBox');
+        if (lineup.activeSub) {
+          subBox.innerHTML = `
+            <div class="flex items-center gap-2.5">
+              <span class="px-2 py-0.5 rounded bg-amberpro/20 text-amberpro text-[10px] font-extrabold uppercase">REMPLAÇANT ACTIF</span>
+              <span class="font-esport text-xl font-bold text-white">${lineup.activeSub.name}</span>
+              <span class="text-xs text-gray-400">(${lineup.activeSub.role})</span>
+            </div>
+            <span class="text-xs font-semibold text-gray-300">⚡ ${lineup.activeSub.active}</span>`;
+        } else {
+          subBox.innerHTML = `
+            <div class="flex items-center gap-2 text-xs text-gray-400">
+              <span class="px-2 py-0.5 rounded bg-panel text-gray-400 text-[10px] font-bold uppercase">REMPLAÇANT</span>
+              <span>Aucun remplaçant en réserve pour ce créneau.</span>
+            </div>`;
+        }
+
+        // Dashboard Rules Preview
+        document.getElementById('dashboardRulesPreview').innerHTML = state.rules.slice(0, 4).map((r) => `
+          <div class="flex items-center gap-2.5 bg-carbon border border-white/5 rounded-xl px-3 py-2 text-xs text-gray-200">
+            <span class="text-neonred font-bold">▸</span>
+            <span>${r.text}</span>
+          </div>`).join('');
+
+        updateCountdownTick();
+      }
+
+      // Real-time Countdown Tick
+      function updateCountdownTick() {
+        const info = getUpcomingSlotInfo();
+        const slot = SLOTS[info.slotKey];
+        const now = new Date();
+
+        const target = new Date(now);
+        if (info.isTomorrow) target.setDate(target.getDate() + 1);
+        target.setHours(slot.startH, slot.startM, 0, 0);
+
+        const checkinTime = new Date(target);
+        checkinTime.setHours(slot.checkinH, slot.checkinM, 0, 0);
+
+        const lobbyTime = new Date(target);
+        lobbyTime.setHours(slot.lobbyH, slot.lobbyM, 0, 0);
+
+        const diffMs = target - now;
+        const digitsEl = document.getElementById('countdownDigits');
+        const phaseEl = document.getElementById('countdownPhaseLabel');
+
+        const sCheck = document.getElementById('stepCheckin');
+        const sLobby = document.getElementById('stepLobby');
+        const sStart = document.getElementById('stepStart');
+        [sCheck, sLobby, sStart].forEach((el) => el.classList.remove('border-amberpro', 'border-neonred', 'bg-amberpro/10', 'bg-neonred/15'));
+
+        if (diffMs <= 0 && diffMs > -2 * 3600 * 1000) {
+          digitsEl.textContent = 'EN COURS';
+          digitsEl.classList.add('text-neonred');
+          phaseEl.textContent = '🔥 Scrim actif maintenant !';
+          sStart.classList.add('border-neonred', 'bg-neonred/15');
+        } else {
+          digitsEl.classList.remove('text-neonred');
+          const safeDiff = diffMs < 0 ? diffMs + 24 * 3600 * 1000 : diffMs;
+          const h = Math.floor(safeDiff / 3600000);
+          const m = Math.floor((safeDiff % 3600000) / 60000);
+          const s = Math.floor((safeDiff % 60000) / 1000);
+          digitsEl.textContent = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+
+          if (now >= lobbyTime && now < target) {
+            phaseEl.textContent = '🚨 CONNEXION LOBBY OUVERTE !';
+            sLobby.classList.add('border-neonred', 'bg-neonred/15');
+          } else if (now >= checkinTime && now < lobbyTime) {
+            phaseEl.textContent = '⚠️ ALERTE CHECK-IN ACTIVE !';
+            sCheck.classList.add('border-amberpro', 'bg-amberpro/10');
+          } else {
+            phaseEl.textContent = `Début du scrim (${slot.short}) dans`;
+          }
+        }
+      }
+
+      // Render Weekly Calendar
+      function renderCalendar() {
+        const grid = document.getElementById('calendarGrid');
+        const todayName = getTodayDayName();
+        grid.innerHTML = '';
+
+        DAYS.forEach((day) => {
+          const isToday = day === todayName;
+          const dayCard = document.createElement('div');
+          dayCard.className = `rounded-2xl bg-anthracite glass-border p-4 ${isToday ? 'ring-1 ring-neonred/60' : ''}`;
+
+          let slotsHtml = '';
+          ['afternoon', 'evening'].forEach((slotKey) => {
+            const slot = SLOTS[slotKey];
+            const avail = (state.availability[day] && state.availability[day][slotKey]) || {};
+            const presentCount = state.roster.filter((p) => avail[p.id] === 'present').length;
+            const myStatus = avail[state.activePlayerId] || 'absent';
+            const alertMissing = presentCount < 4;
+
+            const pills = state.roster.map((p) => {
+              const st = avail[p.id] || 'absent';
+              const dot = st === 'present' ? '🟢' : st === 'sub' ? '🟡' : '🔴';
+              const cls = st === 'present'
+                ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300'
+                : st === 'sub'
+                  ? 'bg-amberpro/15 border-amberpro/30 text-amberpro'
+                  : 'bg-white/5 border-white/10 text-gray-500 line-through';
+              return `<span class="px-2 py-0.5 rounded-md border text-[11px] font-semibold ${cls}">${dot} ${p.name}</span>`;
+            }).join('');
+
+            slotsHtml += `
+              <div class="rounded-xl bg-carbon border ${alertMissing ? 'border-neonred/50' : 'border-white/10'} p-3 space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div class="text-xs font-extrabold text-white">${slotKey === 'afternoon' ? '☀️ Après-midi' : '🌙 Soir'} • <span class="text-amberpro">${slot.label}</span></div>
+                    <div class="text-[11px] ${alertMissing ? 'text-neonred font-bold' : 'text-emerald-400 font-semibold'}">
+                      ${presentCount}/4 présents confirmés
+                    </div>
+                  </div>
+                  <div class="flex gap-1">
+                    <button data-day="${day}" data-slot="${slotKey}" data-status="present" class="cal-status-btn px-2.5 py-1.5 rounded-lg text-xs font-bold border transition ${myStatus === 'present' ? 'bg-emerald-600 border-emerald-400 text-white' : 'bg-panel border-white/10 text-gray-400 hover:text-white'}">🟢</button>
+                    <button data-day="${day}" data-slot="${slotKey}" data-status="sub" class="cal-status-btn px-2.5 py-1.5 rounded-lg text-xs font-bold border transition ${myStatus === 'sub' ? 'bg-amberpro border-amber-300 text-carbon' : 'bg-panel border-white/10 text-gray-400 hover:text-white'}">🟡</button>
+                    <button data-day="${day}" data-slot="${slotKey}" data-status="absent" class="cal-status-btn px-2.5 py-1.5 rounded-lg text-xs font-bold border transition ${myStatus === 'absent' ? 'bg-neonred border-red-400 text-white' : 'bg-panel border-white/10 text-gray-400 hover:text-white'}">🔴</button>
+                  </div>
+                </div>
+                ${alertMissing ? `<div class="rounded-lg bg-neonred/15 border border-neonred/40 px-2.5 py-1.5 text-[11px] font-bold text-neonred">⚠️ ALERTE : Moins de 4 joueurs présents sur ce créneau !</div>` : ''}
+                <div class="flex flex-wrap gap-1.5">${pills}</div>
+              </div>`;
+          });
+
+          dayCard.innerHTML = `
+            <div class="flex items-center justify-between mb-3">
+              <div class="font-esport text-2xl font-extrabold text-white flex items-center gap-2">
+                <span>${day}</span>
+                ${isToday ? '<span class="text-[10px] font-sans font-extrabold uppercase px-2 py-0.5 rounded bg-neonred text-white">Aujourd\'hui</span>' : ''}
+              </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">${slotsHtml}</div>
+          `;
+          grid.appendChild(dayCard);
+        });
+
+        grid.querySelectorAll('.cal-status-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const { day, slot, status } = btn.dataset;
+            if (!state.availability[day]) state.availability[day] = { afternoon: {}, evening: {} };
+            if (!state.availability[day][slot]) state.availability[day][slot] = {};
+            state.availability[day][slot][state.activePlayerId] = status;
+            saveData();
+            renderCalendar();
+            renderDashboard();
+            toast(`Statut mis à jour (${day} ${SLOTS[slot].short})`);
+          });
+        });
+      }
+
+      // Render Strategy & Maps
+      function renderStrategy() {
+        const tabsEl = document.getElementById('mapTabs');
+        tabsEl.innerHTML = MAPS.map((m) => `
+          <button data-map="${m}" class="map-tab-btn px-4 py-2 rounded-xl font-esport text-lg font-bold tracking-wider whitespace-nowrap border transition ${
+            m === activeMap ? 'bg-neonred border-neonred text-white shadow-neon' : 'bg-anthracite border-white/10 text-gray-400 hover:text-white'
+          }">${m}</button>`).join('');
+
+        tabsEl.querySelectorAll('.map-tab-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            activeMap = btn.dataset.map;
+            renderStrategy();
+          });
+        });
+
+        const data = state.maps[activeMap] || { primaryName: '', primaryDetails: '', backupName: '', backupDetails: '', rotation: '' };
+        document.getElementById('activeMapTitle').textContent = activeMap.toUpperCase();
+        document.getElementById('mapPrimaryName').value = data.primaryName;
+        document.getElementById('mapPrimaryDetails').value = data.primaryDetails;
+        document.getElementById('mapBackupName').value = data.backupName;
+        document.getElementById('mapBackupDetails').value = data.backupDetails;
+        document.getElementById('mapRotation').value = data.rotation;
+
+        // Rules
+        const rulesEl = document.getElementById('rulesList');
+        rulesEl.innerHTML = state.rules.map((r) => `
+          <div class="flex items-center justify-between gap-2 bg-carbon border border-white/10 rounded-xl px-3.5 py-2.5">
+            <label class="flex items-center gap-3 cursor-pointer flex-1 text-xs font-medium ${r.checked ? 'line-through text-gray-500' : 'text-gray-100'}">
+              <input type="checkbox" data-rule-id="${r.id}" ${r.checked ? 'checked' : ''} class="rule-check accent-neonred w-4 h-4 rounded" />
+              <span>${r.text}</span>
+            </label>
+            <button data-del-rule="${r.id}" class="del-rule-btn text-gray-500 hover:text-neonred text-xs font-bold px-1.5">✕</button>
+          </div>`).join('');
+
+        rulesEl.querySelectorAll('.rule-check').forEach((cb) => {
+          cb.addEventListener('change', () => {
+            const rule = state.rules.find((r) => r.id === cb.dataset.ruleId);
+            if (rule) rule.checked = cb.checked;
+            saveData();
+            renderStrategy();
+          });
+        });
+
+        rulesEl.querySelectorAll('.del-rule-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.rules = state.rules.filter((r) => r.id !== btn.dataset.delRule);
+            saveData();
+            renderStrategy();
+            renderDashboard();
+          });
+        });
+
+        // Debriefs
+        const debriefEl = document.getElementById('debriefList');
+        if (!state.debriefs.length) {
+          debriefEl.innerHTML = '<div class="text-xs text-gray-500 italic">Aucun débrief enregistré pour le moment.</div>';
+        } else {
+          debriefEl.innerHTML = state.debriefs.map((d) => `
+            <div class="rounded-xl bg-carbon border border-white/10 p-3.5 flex flex-wrap items-start justify-between gap-2">
+              <div class="space-y-1 flex-1">
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                  <span class="font-bold text-gray-400">📅 ${d.date}</span>
+                  <span class="px-2 py-0.5 rounded bg-amberpro/15 text-amberpro font-bold">${d.rank}</span>
+                  <span class="px-2 py-0.5 rounded bg-neonred/15 text-neonred font-bold">💀 ${d.kills} Kills</span>
+                </div>
+                <div class="text-xs text-gray-200"><strong class="text-neonred">À corriger :</strong> ${d.error}</div>
+              </div>
+              <button data-del-debrief="${d.id}" class="del-debrief-btn text-gray-500 hover:text-neonred text-xs font-bold px-2">✕</button>
+            </div>`).join('');
+
+          debriefEl.querySelectorAll('.del-debrief-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              state.debriefs = state.debriefs.filter((d) => d.id !== btn.dataset.delDebrief);
+              saveData();
+              renderStrategy();
+            });
+          });
+        }
+      }
+
+      // Render Roster & Duplicate Check
+      function renderRoster() {
+        const grid = document.getElementById('rosterGrid');
+        const activeCounts = {};
+        const petCounts = {};
+
+        state.roster.filter((p) => p.role !== 'Remplaçant').forEach((p) => {
+          const a = p.active.trim().toLowerCase();
+          const pet = p.pet.trim().toLowerCase();
+          if (a) activeCounts[a] = (activeCounts[a] || 0) + 1;
+          if (pet) petCounts[pet] = (petCounts[pet] || 0) + 1;
+        });
+
+        const dupActives = Object.keys(activeCounts).filter((k) => activeCounts[k] > 1);
+        const dupPets = Object.keys(petCounts).filter((k) => petCounts[k] > 1);
+        const warnEl = document.getElementById('duplicateWarning');
+
+        if (dupActives.length || dupPets.length) {
+          warnEl.classList.remove('hidden');
+          const msgs = [];
+          if (dupActives.length) msgs.push(`Compétence active en doublon chez les titulaires : ${dupActives.join(', ').toUpperCase()}`);
+          if (dupPets.length) msgs.push(`Familier en doublon chez les titulaires : ${dupPets.join(', ').toUpperCase()}`);
+          warnEl.textContent = `⚠️ ATTENTION SYNERGIE : ${msgs.join(' • ')}`;
+        } else {
+          warnEl.classList.add('hidden');
+        }
+
+        const roleColor = (role) => {
+          if (role === 'IGL') return 'bg-amberpro/20 text-amberpro border-amberpro/40';
+          if (role === 'Rusher') return 'bg-neonred/20 text-neonred border-neonred/40';
+          if (role.includes('Support')) return 'bg-sky-500/20 text-sky-400 border-sky-500/40';
+          if (role === 'Flanker') return 'bg-purple-500/20 text-purple-400 border-purple-500/40';
+          return 'bg-white/10 text-gray-300 border-white/20';
+        };
+
+        grid.innerHTML = state.roster.map((p) => `
+          <div class="rounded-2xl bg-anthracite glass-border p-4 flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="inline-block px-2.5 py-0.5 rounded-md border text-[10px] font-extrabold uppercase tracking-wider ${roleColor(p.role)}">${p.role}</span>
+                  <h3 class="font-esport text-3xl font-extrabold text-white leading-tight mt-1">${p.name}</h3>
+                </div>
+                <button data-edit-player="${p.id}" class="edit-player-btn px-2.5 py-1.5 rounded-lg bg-panel hover:bg-white/10 border border-white/10 text-xs font-semibold text-gray-300">✏️ Éditer</button>
+              </div>
+
+              <div class="mt-2 flex items-center justify-between bg-carbon border border-white/10 rounded-xl px-3 py-2">
+                <div class="text-xs text-gray-400">ID FF : <span class="font-mono font-bold text-white">${p.ffId}</span></div>
+                <button data-copy-id="${p.ffId}" class="copy-id-btn px-2.5 py-1 rounded-lg bg-panel hover:bg-neonred text-[11px] font-bold text-white transition">📋 Copier l'ID</button>
+              </div>
+
+              <div class="mt-3 grid grid-cols-2 gap-2 text-xs">
+                <div class="bg-carbon rounded-xl p-2.5 border border-white/5">
+                  <div class="text-[10px] font-bold uppercase text-neonred">Active</div>
+                  <div class="font-bold text-white mt-0.5">⚡ ${p.active}</div>
+                </div>
+                <div class="bg-carbon rounded-xl p-2.5 border border-white/5">
+                  <div class="text-[10px] font-bold uppercase text-amberpro">Familier</div>
+                  <div class="font-bold text-white mt-0.5">🐾 ${p.pet}</div>
+                </div>
+              </div>
+
+              <div class="mt-2 bg-carbon rounded-xl p-2.5 border border-white/5 text-xs">
+                <div class="text-[10px] font-bold uppercase text-gray-400 mb-1">Passives assignées</div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${p.passives.split(',').map((s) => `<span class="px-2 py-0.5 rounded bg-panel text-gray-200 text-[11px] font-semibold">${s.trim()}</span>`).join('')}
+                </div>
+              </div>
+            </div>
+          </div>`).join('');
+
+        grid.querySelectorAll('.copy-id-btn').forEach((btn) => {
+          btn.addEventListener('click', () => copyText(btn.dataset.copyId, `ID ${btn.dataset.copyId} copié !`));
+        });
+
+        grid.querySelectorAll('.edit-player-btn').forEach((btn) => {
+          btn.addEventListener('click', () => openPlayerModal(btn.dataset.editPlayer));
+        });
+      }
+
+      // Share Messenger Recap
+      function buildMessengerRecap(slotKey) {
+        const day = getTodayDayName();
+        const slot = SLOTS[slotKey];
+        const lineup = getSlotLineup(day, slotKey);
+        const statusTxt = lineup.status === 'complete'
+          ? '✅ LINE-UP COMPLÈTE (4/4)'
+          : lineup.status === 'sub_active'
+            ? '🟡 REMPLAÇANT ACTIVÉ (4/4)'
+            : `🚨 JOUEUR MANQUANT (${lineup.starters.length}/4)`;
+
+        const lines = [
+          `🔥 ITREIGN E-SPORT — RÉCAP SCRIM 🔥`,
+          `📅 ${day} | Session ${slot.label}`,
+          `⏰ Check-in : ${slot.checkin} | Lobby : ${slot.lobby}`,
+          `📊 Statut : ${statusTxt}`,
+          ``,
+          `🎯 TITULAIRES CONFIRMÉS :`
+        ];
+
+        for (let i = 0; i < 4; i++) {
+          const p = lineup.starters[i];
+          lines.push(p ? `  ${i + 1}. ${p.name} (${p.role})${p.promotedSub ? ' [SUB]' : ''}` : `  ${i + 1}. [PLACE LIBRE — BESOIN JOUEUR]`);
+        }
+
+        lines.push(``);
+        lines.push(`🛡️ Remplaçant actif : ${lineup.activeSub ? lineup.activeSub.name : 'Aucun'}`);
+        lines.push(`⚡ Consigne : IGL unique, Top 5 prioritaire, zéro tilt !`);
+        return lines.join('\n');
+      }
+
+      function openShareModal() {
+        shareSlot = getUpcomingSlotInfo().slotKey;
+        updateShareModal();
+        document.getElementById('shareModal').classList.remove('hidden');
+      }
+
+      function updateShareModal() {
+        document.querySelectorAll('.share-slot-btn').forEach((b) => {
+          const active = b.dataset.shareSlot === shareSlot;
+          b.className = `share-slot-btn flex-1 py-2 rounded-lg text-xs font-bold border transition ${
+            active ? 'bg-neonred border-neonred text-white' : 'bg-carbon border-white/10 text-gray-400'
+          }`;
+        });
+        document.getElementById('sharePreviewText').value = buildMessengerRecap(shareSlot);
+      }
+
+      // Player Modal
+      function openPlayerModal(playerId = null) {
+        const modal = document.getElementById('playerModal');
+        const delBtn = document.getElementById('deletePlayerBtn');
+        if (playerId) {
+          const p = state.roster.find((x) => x.id === playerId);
+          document.getElementById('playerModalTitle').textContent = `ÉDITER ${p.name}`;
+          document.getElementById('editPlayerId').value = p.id;
+          document.getElementById('pName').value = p.name;
+          document.getElementById('pFfId').value = p.ffId;
+          document.getElementById('pRole').value = p.role;
+          document.getElementById('pActive').value = p.active;
+          document.getElementById('pPet').value = p.pet;
+          document.getElementById('pPassives').value = p.passives;
+          delBtn.classList.remove('hidden');
+        } else {
+          document.getElementById('playerModalTitle').textContent = 'AJOUTER UN JOUEUR';
+          document.getElementById('playerForm').reset();
+          document.getElementById('editPlayerId').value = '';
+          delBtn.classList.add('hidden');
+        }
+        modal.classList.remove('hidden');
+      }
+
+      // Event Bindings
+      document.querySelectorAll('[data-tab]').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      document.querySelectorAll('[data-jump]').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.jump));
+      });
+
+      document.querySelectorAll('.dash-slot-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          dashSlotMode = btn.dataset.dashSlot;
+          renderDashboard();
+        });
+      });
+
+      ['desktopPlayerSelect', 'mobilePlayerSelect'].forEach((id) => {
+        document.getElementById(id).addEventListener('change', (e) => {
+          state.activePlayerId = e.target.value;
+          saveData();
+          renderPlayerSelectors();
+          renderDashboard();
+          renderCalendar();
+        });
+      });
+
+      document.getElementById('quickCheckinBtn').addEventListener('click', () => {
+        const info = getUpcomingSlotInfo();
+        if (!state.availability[info.day]) state.availability[info.day] = { afternoon: {}, evening: {} };
+        if (!state.availability[info.day][info.slotKey]) state.availability[info.day][info.slotKey] = {};
+        state.availability[info.day][info.slotKey][state.activePlayerId] = 'present';
+        saveData();
+        renderDashboard();
+        renderCalendar();
+        toast(`✅ Présence confirmée pour ${info.day} ${SLOTS[info.slotKey].short} !`);
+      });
+
+      document.getElementById('resetWeekBtn').addEventListener('click', () => {
+        if (!confirm('Réinitialiser toutes les disponibilités de la semaine ?')) return;
+        DAYS.forEach((day) => {
+          state.availability[day] = { afternoon: {}, evening: {} };
+        });
+        saveData();
+        renderCalendar();
+        renderDashboard();
+        toast('Semaine réinitialisée !');
+      });
+
+      // Map auto-save inputs
+      ['mapPrimaryName', 'mapPrimaryDetails', 'mapBackupName', 'mapBackupDetails', 'mapRotation'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', () => {
+          state.maps[activeMap] = {
+            primaryName: document.getElementById('mapPrimaryName').value,
+            primaryDetails: document.getElementById('mapPrimaryDetails').value,
+            backupName: document.getElementById('mapBackupName').value,
+            backupDetails: document.getElementById('mapBackupDetails').value,
+            rotation: document.getElementById('mapRotation').value
+          };
+          saveData();
+          const ind = document.getElementById('mapSaveIndicator');
+          ind.textContent = '✓ Sauvegardé';
+        });
+      });
+
+      document.getElementById('addRuleForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('newRuleInput');
+        if (!input.value.trim()) return;
+        state.rules.push({ id: 'r' + Date.now(), text: input.value.trim(), checked: false });
+        input.value = '';
+        saveData();
+        renderStrategy();
+        renderDashboard();
+      });
+
+      document.getElementById('resetRulesBtn').addEventListener('click', () => {
+        state.rules.forEach((r) => (r.checked = false));
+        saveData();
+        renderStrategy();
+      });
+
+      document.getElementById('debriefDate').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('debriefForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.debriefs.unshift({
+          id: 'd' + Date.now(),
+          date: document.getElementById('debriefDate').value,
+          rank: document.getElementById('debriefRank').value.trim(),
+          kills: parseInt(document.getElementById('debriefKills').value, 10) || 0,
+          error: document.getElementById('debriefError').value.trim()
+        });
+        document.getElementById('debriefRank').value = '';
+        document.getElementById('debriefKills').value = '';
+        document.getElementById('debriefError').value = '';
+        saveData();
+        renderStrategy();
+        toast('Débrief enregistré !');
+      });
+
+      // Roster Form
+      document.getElementById('addPlayerBtn').addEventListener('click', () => openPlayerModal(null));
+      document.getElementById('playerForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('editPlayerId').value;
+        const payload = {
+          id: id || 'p' + Date.now(),
+          name: document.getElementById('pName').value.trim(),
+          ffId: document.getElementById('pFfId').value.trim(),
+          role: document.getElementById('pRole').value,
+          active: document.getElementById('pActive').value.trim(),
+          pet: document.getElementById('pPet').value.trim(),
+          passives: document.getElementById('pPassives').value.trim()
+        };
+        if (id) {
+          const idx = state.roster.findIndex((p) => p.id === id);
+          if (idx !== -1) state.roster[idx] = payload;
+        } else {
+          state.roster.push(payload);
+        }
+        saveData();
+        document.getElementById('playerModal').classList.add('hidden');
+        renderPlayerSelectors();
+        renderRoster();
+        renderCalendar();
+        renderDashboard();
+        toast('Roster mis à jour !');
+      });
+
+      document.getElementById('deletePlayerBtn').addEventListener('click', () => {
+        const id = document.getElementById('editPlayerId').value;
+        if (!confirm('Supprimer ce joueur du roster ?')) return;
+        state.roster = state.roster.filter((p) => p.id !== id);
+        saveData();
+        document.getElementById('playerModal').classList.add('hidden');
+        renderPlayerSelectors();
+        renderRoster();
+        renderCalendar();
+        renderDashboard();
+        toast('Joueur supprimé');
+      });
+
+      // Share & Sync Modals
+      document.getElementById('openShareBtnDesktop').addEventListener('click', openShareModal);
+      document.getElementById('openShareBtnHero').addEventListener('click', openShareModal);
+      document.querySelectorAll('.share-slot-btn').forEach((b) => {
+        b.addEventListener('click', () => {
+          shareSlot = b.dataset.shareSlot;
+          updateShareModal();
+        });
+      });
+      document.getElementById('copyShareBtn').addEventListener('click', () => {
+        copyText(document.getElementById('sharePreviewText').value, 'Récap Messenger copié !');
+      });
+
+      const openSync = () => {
+        document.getElementById('fbConfigInput').value = state.firebaseConfig || '';
+        document.getElementById('fbStatusBadge').textContent = state.firebaseConfig ? 'Config prête' : 'LocalStorage';
+        document.getElementById('syncModal').classList.remove('hidden');
+      };
+      document.getElementById('openSyncBtnDesktop').addEventListener('click', openSync);
+      document.getElementById('openSyncBtnMobile').addEventListener('click', openSync);
+
+      document.getElementById('exportJsonBtn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `itreign_esport_backup_${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        toast('Sauvegarde JSON exportée !');
+      });
+
+      document.getElementById('importJsonBtn').addEventListener('click', () => document.getElementById('importJsonInput').click());
+      document.getElementById('importJsonInput').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            state = Object.assign(getDefaultData(), JSON.parse(reader.result));
+            saveData();
+            initRender();
+            document.getElementById('syncModal').classList.add('hidden');
+            toast('Données importées avec succès !');
+          } catch {
+            toast('Fichier JSON invalide');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('saveFbConfigBtn').addEventListener('click', () => {
+        const raw = document.getElementById('fbConfigInput').value.trim();
+        if (raw) {
+          try { JSON.parse(raw); } catch { return toast('JSON Firebase invalide'); }
+        }
+        state.firebaseConfig = raw;
+        saveData();
+        document.getElementById('fbStatusBadge').textContent = raw ? 'Config prête' : 'LocalStorage';
+        toast('Configuration Firebase enregistrée');
+      });
+
+      document.getElementById('factoryResetBtn').addEventListener('click', () => {
+        if (!confirm('Réinitialiser toute l\'application avec les données démo ITREIGN ?')) return;
+        state = getDefaultData();
+        saveData();
+        initRender();
+        document.getElementById('syncModal').classList.add('hidden');
+        toast('Application réinitialisée');
+      });
+
+      document.querySelectorAll('.close-modal').forEach((btn) => {
+        btn.addEventListener('click', () => btn.closest('.fixed').classList.add('hidden'));
+      });
+
+      // Init
+      function initRender() {
+        renderPlayerSelectors();
+        renderDashboard();
+        renderCalendar();
+        renderStrategy();
+        renderRoster();
+        switchTab(activeTab);
+      }
+
+      initRender();
+      setInterval(updateCountdownTick, 1000);
+    })();
+  </script>
+</body>
+</html>
