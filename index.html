@@ -88,6 +88,7 @@
         <span class="sync-dot w-2 h-2 rounded-full bg-amberpro animate-pulse"></span>
         <span class="sync-label text-amberpro">Connexion Firestore...</span>
       </div>
+      <div class="mt-2" id="desktopAdminBox"></div>
     </div>
 
     <!-- Active Player Switcher (Desktop) -->
@@ -137,8 +138,9 @@
         </div>
       </div>
     </div>
-    <div class="flex items-center gap-2">
-      <select id="mobilePlayerSelect" class="bg-panel border border-white/15 rounded-lg px-2.5 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-neonred max-w-[115px]"></select>
+    <div class="flex items-center gap-1.5">
+      <div id="mobileAdminBox" class="flex items-center gap-1"></div>
+      <select id="mobilePlayerSelect" class="bg-panel border border-white/15 rounded-lg px-2 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-neonred max-w-[100px]"></select>
       <button id="openSyncBtnMobile" class="p-2 rounded-lg bg-panel border border-white/10 text-gray-300 text-xs" title="Sauvegarde / Cloud">☁️</button>
     </div>
   </header>
@@ -463,7 +465,7 @@
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-[11px] font-bold uppercase text-neonred mb-1">Compétence Active</label>
-            <input type="text" id="pActive" required placeholder="Ex: Tatsuya, Orion, Dimitri..." class="w-full bg-carbon border border-white/10 rounded-lg px-3 py-2 text-sm text-white" />
+            <select id="pActive" required class="w-full bg-carbon border border-white/10 rounded-lg px-2.5 py-2 text-xs font-semibold text-white"></select>
           </div>
           <div>
             <label class="block text-[11px] font-bold uppercase text-amberpro mb-1">Familier (Pet)</label>
@@ -528,6 +530,52 @@
     </div>
   </div>
 
+  <!-- MODAL: ADMIN LOGIN -->
+  <div id="adminLoginModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-anthracite border border-white/15 rounded-2xl max-w-sm w-full p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-esport text-2xl font-extrabold text-white">🔒 LOG TO ADMIN</h3>
+        <button class="close-modal text-gray-400 hover:text-white text-xl font-bold">✕</button>
+      </div>
+      <p class="text-xs text-gray-400">Accès réservé au Capitaine / IGL pour gérer les sanctions, stratégies, roster et réinitialisations.</p>
+      <form id="adminLoginForm" class="space-y-3">
+        <div>
+          <label class="block text-[11px] font-bold uppercase text-gray-400 mb-1">Mot de passe Admin</label>
+          <input type="password" id="adminPwdInput" required autocomplete="current-password" placeholder="Entrez le mot de passe..." class="w-full bg-carbon border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-neonred" />
+          <div id="adminLoginError" class="hidden mt-1.5 text-xs font-bold text-neonred">❌ Mot de passe incorrect.</div>
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-neonred hover:bg-red-500 text-white font-bold text-xs uppercase tracking-wider shadow-neon transition">
+          Valider
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CHANGE ADMIN PASSWORD -->
+  <div id="changePwdModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-anthracite border border-white/15 rounded-2xl max-w-sm w-full p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-esport text-2xl font-extrabold text-amberpro">🔑 CHANGER MDP ADMIN</h3>
+        <button class="close-modal text-gray-400 hover:text-white text-xl font-bold">✕</button>
+      </div>
+      <p class="text-xs text-gray-400">Le nouveau mot de passe sera synchronisé immédiatement sur Firestore (<code class="text-amberpro">teams/itreign</code>) pour tous les appareils.</p>
+      <form id="changePwdForm" class="space-y-3">
+        <div>
+          <label class="block text-[11px] font-bold uppercase text-gray-400 mb-1">Nouveau mot de passe</label>
+          <input type="password" id="newAdminPwd" required minlength="4" placeholder="Minimum 4 caractères" class="w-full bg-carbon border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amberpro" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold uppercase text-gray-400 mb-1">Confirmer le mot de passe</label>
+          <input type="password" id="confirmAdminPwd" required minlength="4" placeholder="Retapez le mot de passe" class="w-full bg-carbon border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amberpro" />
+          <div id="changePwdError" class="hidden mt-1.5 text-xs font-bold text-neonred"></div>
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-amberpro hover:bg-amber-400 text-carbon font-extrabold text-xs uppercase tracking-wider transition">
+          Enregistrer le nouveau MDP
+        </button>
+      </form>
+    </div>
+  </div>
+
   <!-- MODAL: SYNC / BACKUP / FIREBASE -->
   <div id="syncModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-anthracite border border-white/15 rounded-2xl max-w-md w-full p-5 space-y-4">
@@ -584,6 +632,11 @@
     (() => {
       const DAYS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
       const MAPS = ['Bermude', 'Purgatoire', 'Alpine', 'Kalahari', 'Nexterra'];
+      const FF_ACTIVES = [
+        'A124', 'Alok', 'Chrono', 'Clu', 'Dimitri', 'Homer', 'Ignis', 'Iris',
+        'K (Capitaine Booyah)', 'Kassie', 'Kenta', 'Koda', 'Orion', 'Ryden',
+        'Santino', 'Skyler', 'Steffie', 'Tatsuya', 'Wukong', 'Xayne'
+      ];
       const FF_PETS = [
         'Agent Hop', 'Arvon', 'Beanie', 'Beaston', 'Detective Panda', 'Dr. Beanie', 'Dreki',
         'Falco', 'Fang', 'Finn', 'Flash', 'Hoot', 'Kactus', 'Kitty', 'Mechanical Pup', 'Moony',
@@ -602,6 +655,14 @@
           ? raw
           : String(raw || '').split(',').map((s) => s.trim()).filter(Boolean);
         return [list[0] || '', list[1] || '', list[2] || ''];
+      }
+
+      function buildActiveOptionsHtml(selected) {
+        const opts = ['<option value="">-- Choisir une compétence active --</option>'];
+        FF_ACTIVES.forEach((skill) => {
+          opts.push(`<option value="${skill}" ${skill === selected ? 'selected' : ''}>${skill}</option>`);
+        });
+        return opts.join('');
       }
 
       function buildPetOptionsHtml(selected) {
@@ -707,10 +768,13 @@
           ],
           sanctions: [
             { id: 'sc1', playerId: 'p4', playerName: 'Kael', reason: 'Retard au lobby après H-15 (14h45 / 20h15)', points: 1, date: new Date().toISOString().slice(0, 10), active: true }
-          ]
+          ],
+          adminPassword: 'itreign2026'
         };
       }
 
+      const ADMIN_SESSION_KEY = 'itreign_admin_auth';
+      let isAdmin = sessionStorage.getItem(ADMIN_SESSION_KEY) === 'true';
       let state = getDefaultData();
       let activeTab = 'dashboard';
       let dashSlotMode = 'auto'; // 'auto' | 'afternoon' | 'evening'
@@ -754,8 +818,113 @@
           rules: state.rules,
           debriefs: state.debriefs,
           sanctions: state.sanctions || [],
+          adminPassword: state.adminPassword || 'itreign2026',
           updatedAt: new Date().toISOString()
         };
+      }
+
+      function renderAdminControls() {
+        const dBox = document.getElementById('desktopAdminBox');
+        const mBox = document.getElementById('mobileAdminBox');
+
+        if (isAdmin) {
+          if (dBox) {
+            dBox.innerHTML = `
+              <div class="rounded-lg bg-emerald-500/15 border border-emerald-500/40 p-2 space-y-1.5">
+                <div class="flex items-center justify-between text-[11px] font-extrabold text-emerald-400">
+                  <span>🔓 Admin Actif</span>
+                </div>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <button type="button" class="open-change-pwd-btn py-1 px-2 rounded-md bg-panel hover:bg-white/10 border border-white/10 text-[10px] font-bold text-amberpro transition">🔑 Changer MDP</button>
+                  <button type="button" class="admin-logout-btn py-1 px-2 rounded-md bg-red-950/60 hover:bg-neonred/30 border border-neonred/40 text-[10px] font-bold text-red-300 transition">Déconnexion</button>
+                </div>
+              </div>`;
+          }
+          if (mBox) {
+            mBox.innerHTML = `
+              <span class="px-1.5 py-1 rounded-md bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 text-[10px] font-extrabold whitespace-nowrap">🔓 Admin</span>
+              <button type="button" class="open-change-pwd-btn p-1.5 rounded-lg bg-panel border border-white/10 text-amberpro text-[11px]" title="Changer MDP">🔑</button>
+              <button type="button" class="admin-logout-btn p-1.5 rounded-lg bg-red-950/60 border border-neonred/40 text-red-300 text-[11px]" title="Déconnexion">🚪</button>`;
+          }
+        } else {
+          if (dBox) {
+            dBox.innerHTML = `
+              <button type="button" class="open-admin-login-btn w-full py-1.5 px-2.5 rounded-lg bg-panel/80 hover:bg-white/10 border border-white/10 text-[11px] font-bold text-gray-300 hover:text-white transition flex items-center justify-center gap-1.5">
+                <span>🔒</span> Log to Admin
+              </button>`;
+          }
+          if (mBox) {
+            mBox.innerHTML = `
+              <button type="button" class="open-admin-login-btn px-2 py-1.5 rounded-lg bg-panel border border-white/10 text-[10px] font-bold text-gray-300 whitespace-nowrap">🔒 Admin</button>`;
+          }
+        }
+
+        document.querySelectorAll('.open-admin-login-btn').forEach((b) => {
+          b.addEventListener('click', () => {
+            document.getElementById('adminPwdInput').value = '';
+            document.getElementById('adminLoginError').classList.add('hidden');
+            document.getElementById('adminLoginModal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('adminPwdInput').focus(), 50);
+          });
+        });
+
+        document.querySelectorAll('.open-change-pwd-btn').forEach((b) => {
+          b.addEventListener('click', () => {
+            if (!isAdmin) return;
+            document.getElementById('newAdminPwd').value = '';
+            document.getElementById('confirmAdminPwd').value = '';
+            document.getElementById('changePwdError').classList.add('hidden');
+            document.getElementById('changePwdModal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('newAdminPwd').focus(), 50);
+          });
+        });
+
+        document.querySelectorAll('.admin-logout-btn').forEach((b) => {
+          b.addEventListener('click', () => {
+            isAdmin = false;
+            sessionStorage.removeItem(ADMIN_SESSION_KEY);
+            applyAdminPermissions();
+            toast('🔒 Déconnecté du mode Admin');
+          });
+        });
+      }
+
+      function applyAdminPermissions() {
+        renderAdminControls();
+
+        const adminOnlyIds = [
+          'resetWeekBtn',
+          'addPlayerBtn',
+          'openSanctionModalBtn',
+          'resetAllSanctionsBtn',
+          'addRuleForm',
+          'resetRulesBtn',
+          'debriefForm',
+          'importJsonBtn',
+          'factoryResetBtn'
+        ];
+        adminOnlyIds.forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.classList.toggle('hidden', !isAdmin);
+        });
+
+        const mapIds = ['mapPrimaryName', 'mapPrimaryDetails', 'mapBackupName', 'mapBackupDetails', 'mapRotation'];
+        mapIds.forEach((id) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.readOnly = !isAdmin;
+          el.classList.toggle('opacity-80', !isAdmin);
+          el.classList.toggle('cursor-default', !isAdmin);
+        });
+
+        const mapInd = document.getElementById('mapSaveIndicator');
+        if (mapInd) {
+          mapInd.textContent = isAdmin ? '✓ Édition Admin active' : '🔒 Lecture seule (Admin)';
+          mapInd.className = `text-[11px] font-bold ${isAdmin ? 'text-emerald-400' : 'text-gray-400'}`;
+        }
+
+        renderStrategy();
+        renderRoster();
       }
 
       async function saveData() {
@@ -1290,15 +1459,16 @@
         const rulesEl = document.getElementById('rulesList');
         rulesEl.innerHTML = state.rules.map((r) => `
           <div class="flex items-center justify-between gap-2 bg-carbon border border-white/10 rounded-xl px-3.5 py-2.5">
-            <label class="flex items-center gap-3 cursor-pointer flex-1 text-xs font-medium ${r.checked ? 'line-through text-gray-500' : 'text-gray-100'}">
-              <input type="checkbox" data-rule-id="${r.id}" ${r.checked ? 'checked' : ''} class="rule-check accent-neonred w-4 h-4 rounded" />
+            <label class="flex items-center gap-3 ${isAdmin ? 'cursor-pointer' : 'cursor-default'} flex-1 text-xs font-medium ${r.checked ? 'line-through text-gray-500' : 'text-gray-100'}">
+              <input type="checkbox" data-rule-id="${r.id}" ${r.checked ? 'checked' : ''} ${isAdmin ? '' : 'disabled'} class="rule-check accent-neonred w-4 h-4 rounded" />
               <span>${r.text}</span>
             </label>
-            <button data-del-rule="${r.id}" class="del-rule-btn text-gray-500 hover:text-neonred text-xs font-bold px-1.5">✕</button>
+            ${isAdmin ? `<button data-del-rule="${r.id}" class="del-rule-btn text-gray-500 hover:text-neonred text-xs font-bold px-1.5">✕</button>` : ''}
           </div>`).join('');
 
         rulesEl.querySelectorAll('.rule-check').forEach((cb) => {
           cb.addEventListener('change', () => {
+            if (!isAdmin) return;
             const rule = state.rules.find((r) => r.id === cb.dataset.ruleId);
             if (rule) rule.checked = cb.checked;
             saveData();
@@ -1308,6 +1478,7 @@
 
         rulesEl.querySelectorAll('.del-rule-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
+            if (!isAdmin) return;
             state.rules = state.rules.filter((r) => r.id !== btn.dataset.delRule);
             saveData();
             renderStrategy();
@@ -1330,11 +1501,12 @@
                 </div>
                 <div class="text-xs text-gray-200"><strong class="text-neonred">À corriger :</strong> ${d.error}</div>
               </div>
-              <button data-del-debrief="${d.id}" class="del-debrief-btn text-gray-500 hover:text-neonred text-xs font-bold px-2">✕</button>
+              ${isAdmin ? `<button data-del-debrief="${d.id}" class="del-debrief-btn text-gray-500 hover:text-neonred text-xs font-bold px-2">✕</button>` : ''}
             </div>`).join('');
 
           debriefEl.querySelectorAll('.del-debrief-btn').forEach((btn) => {
             btn.addEventListener('click', () => {
+              if (!isAdmin) return;
               state.debriefs = state.debriefs.filter((d) => d.id !== btn.dataset.delDebrief);
               saveData();
               renderStrategy();
@@ -1349,13 +1521,10 @@
         const activeCounts = {};
         const petCounts = {};
 
-        state.roster.filter((p) => p.role !== 'Remplaçant').forEach((p) => {
-          const a = (p.active || '').trim().toLowerCase();
-          if (a) activeCounts[a] = (activeCounts[a] || 0) + 1;
-        });
-
         state.roster.forEach((p) => {
+          const a = (p.active || '').trim().toLowerCase();
           const pet = (p.pet || '').trim().toLowerCase();
+          if (a) activeCounts[a] = (activeCounts[a] || 0) + 1;
           if (pet) petCounts[pet] = (petCounts[pet] || 0) + 1;
         });
 
@@ -1366,7 +1535,7 @@
         if (dupActives.length || dupPets.length) {
           warnEl.classList.remove('hidden');
           const msgs = [];
-          if (dupActives.length) msgs.push(`Compétence active en doublon chez les titulaires : ${dupActives.join(', ').toUpperCase()}`);
+          if (dupActives.length) msgs.push(`Compétence active en doublon dans l'équipe : ${dupActives.join(', ').toUpperCase()}`);
           if (dupPets.length) msgs.push(`⚠️ Familier déjà pris dans la squad : ${dupPets.join(', ').toUpperCase()}`);
           warnEl.textContent = `⚠️ ATTENTION SYNERGIE : ${msgs.join(' • ')}`;
         } else {
@@ -1385,6 +1554,9 @@
           const pts = getPlayerPenaltyPoints(p.id);
           const tier = getPenaltyTier(pts);
           const passives = parsePassives(p.passives);
+          const activeConflictMate = p.active
+            ? state.roster.find((other) => other.id !== p.id && (other.active || '').trim().toLowerCase() === p.active.trim().toLowerCase())
+            : null;
           const isDupPet = p.pet && petCounts[p.pet.trim().toLowerCase()] > 1;
           return `
           <div class="rounded-2xl bg-anthracite glass-border p-4 flex flex-col justify-between gap-3">
@@ -1397,16 +1569,17 @@
                   </div>
                   <h3 class="font-esport text-3xl font-extrabold text-white leading-tight mt-1">${p.name}</h3>
                 </div>
+                ${isAdmin ? `
                 <div class="flex items-center gap-1.5">
                   <button data-sanction-player="${p.id}" class="quick-sanction-btn px-2 py-1.5 rounded-lg bg-neonred/15 hover:bg-neonred/30 border border-neonred/40 text-xs font-bold text-neonred" title="Sanctionner">⚖️</button>
                   <button data-edit-player="${p.id}" class="edit-player-btn px-2.5 py-1.5 rounded-lg bg-panel hover:bg-white/10 border border-white/10 text-xs font-semibold text-gray-300">✏️</button>
-                </div>
+                </div>` : ''}
               </div>
 
               ${pts > 0 ? `
                 <div class="mt-2 rounded-xl border px-3 py-1.5 text-[11px] font-bold flex items-center justify-between gap-2 ${tier.cls}">
                   <span>${tier.emoji} ${tier.full}</span>
-                  <button data-clear-player="${p.id}" class="clear-player-sanctions-btn underline text-[10px] uppercase tracking-wider hover:text-white shrink-0">Lever</button>
+                  ${isAdmin ? `<button data-clear-player="${p.id}" class="clear-player-sanctions-btn underline text-[10px] uppercase tracking-wider hover:text-white shrink-0">Lever</button>` : ''}
                 </div>` : ''}
 
               <div class="mt-2 flex items-center justify-between bg-carbon border border-white/10 rounded-xl px-3 py-2">
@@ -1415,9 +1588,12 @@
               </div>
 
               <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                <div class="bg-carbon rounded-xl p-2.5 border border-white/5">
-                  <div class="text-[10px] font-bold uppercase text-neonred">Active</div>
-                  <div class="font-bold text-white mt-1">⚡ ${p.active}</div>
+                <div class="bg-carbon rounded-xl p-2.5 border ${activeConflictMate ? 'border-neonred/70' : 'border-white/5'}">
+                  <div class="text-[10px] font-bold uppercase text-neonred mb-1">⚡ Compétence Active</div>
+                  <select data-active-player="${p.id}" class="roster-active-select w-full bg-panel border ${activeConflictMate ? 'border-neonred' : 'border-white/10'} rounded-lg px-2 py-1.5 text-xs font-semibold text-white focus:outline-none focus:border-neonred">
+                    ${buildActiveOptionsHtml(p.active || '')}
+                  </select>
+                  ${activeConflictMate ? `<div class="mt-1 text-[10px] font-bold text-neonred">⚠️ Compétence active déjà prise par ${activeConflictMate.name}</div>` : ''}
                 </div>
                 <div class="bg-carbon rounded-xl p-2.5 border ${isDupPet ? 'border-amberpro/60' : 'border-white/5'}">
                   <div class="text-[10px] font-bold uppercase text-amberpro mb-1">🐾 Familier (Pet)</div>
@@ -1440,6 +1616,25 @@
             </div>
           </div>`;
         }).join('');
+
+        grid.querySelectorAll('.roster-active-select').forEach((sel) => {
+          sel.addEventListener('change', () => {
+            const p = state.roster.find((x) => x.id === sel.dataset.activePlayer);
+            if (!p) return;
+            p.active = sel.value;
+            saveData();
+            renderRoster();
+            renderDashboard();
+            const conflict = p.active
+              ? state.roster.find((other) => other.id !== p.id && (other.active || '').trim().toLowerCase() === p.active.trim().toLowerCase())
+              : null;
+            if (conflict) {
+              toast(`⚠️ Compétence active déjà prise par ${conflict.name}`);
+            } else {
+              toast(`⚡ Active de ${p.name} mise à jour`);
+            }
+          });
+        });
 
         grid.querySelectorAll('.roster-pet-select').forEach((sel) => {
           sel.addEventListener('change', () => {
@@ -1526,10 +1721,11 @@
                 </div>
                 <div class="text-xs text-gray-300">${s.reason}</div>
               </div>
+              ${isAdmin ? `
               <div class="flex items-center gap-1.5">
                 ${isActive ? `<button data-lift-sanction="${s.id}" class="lift-sanction-btn px-2.5 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/40 border border-emerald-500/40 text-emerald-400 text-[11px] font-bold transition">✓ Lever</button>` : ''}
                 <button data-del-sanction="${s.id}" class="del-sanction-btn text-gray-500 hover:text-neonred text-xs font-bold px-1.5" title="Supprimer de l'historique">✕</button>
-              </div>
+              </div>` : ''}
             </div>`;
         }).join('');
 
@@ -1655,7 +1851,7 @@
           document.getElementById('pName').value = p.name;
           document.getElementById('pFfId').value = p.ffId;
           document.getElementById('pRole').value = p.role;
-          document.getElementById('pActive').value = p.active;
+          document.getElementById('pActive').innerHTML = buildActiveOptionsHtml(p.active || '');
           document.getElementById('pPet').innerHTML = buildPetOptionsHtml(p.pet || '');
           syncModalPassiveSelects(parsePassives(p.passives));
           delBtn.classList.remove('hidden');
@@ -1663,6 +1859,7 @@
           document.getElementById('playerModalTitle').textContent = 'AJOUTER UN JOUEUR';
           document.getElementById('playerForm').reset();
           document.getElementById('editPlayerId').value = '';
+          document.getElementById('pActive').innerHTML = buildActiveOptionsHtml('');
           document.getElementById('pPet').innerHTML = buildPetOptionsHtml('');
           syncModalPassiveSelects(['', '', '']);
           delBtn.classList.add('hidden');
@@ -1731,8 +1928,50 @@
         toast(`🔴 Présence annulée (${info.day} ${SLOTS[info.slotKey].short}) — Remplaçant mis en avant`);
       });
 
+      // Admin Login & Change Password Handlers
+      document.getElementById('adminLoginForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const entered = document.getElementById('adminPwdInput').value;
+        const expected = state.adminPassword || 'itreign2026';
+        if (entered === expected) {
+          isAdmin = true;
+          sessionStorage.setItem(ADMIN_SESSION_KEY, 'true');
+          document.getElementById('adminLoginModal').classList.add('hidden');
+          applyAdminPermissions();
+          toast('🔓 Mode Admin activé !');
+        } else {
+          document.getElementById('adminLoginError').classList.remove('hidden');
+        }
+      });
+
+      document.getElementById('changePwdForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!isAdmin) return;
+        const p1 = document.getElementById('newAdminPwd').value.trim();
+        const p2 = document.getElementById('confirmAdminPwd').value.trim();
+        const errEl = document.getElementById('changePwdError');
+        if (p1.length < 4) {
+          errEl.textContent = '❌ Minimum 4 caractères requis.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        if (p1 !== p2) {
+          errEl.textContent = '❌ Les deux mots de passe ne correspondent pas.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        errEl.classList.add('hidden');
+        state.adminPassword = p1;
+        await saveData();
+        document.getElementById('changePwdModal').classList.add('hidden');
+        toast('🔑 Mot de passe Admin mis à jour sur Firestore !');
+      });
+
       // Sanctions Modal Bindings
-      document.getElementById('openSanctionModalBtn').addEventListener('click', () => openSanctionModal());
+      document.getElementById('openSanctionModalBtn').addEventListener('click', () => {
+        if (!isAdmin) return toast('🔒 Action réservée à l\'Admin');
+        openSanctionModal();
+      });
       document.getElementById('sanctionReasonSelect').addEventListener('change', (e) => {
         const isCustom = e.target.value.startsWith('custom|');
         document.getElementById('customReasonWrap').classList.toggle('hidden', !isCustom);
@@ -1781,6 +2020,7 @@
       });
 
       document.getElementById('resetWeekBtn').addEventListener('click', () => {
+        if (!isAdmin) return toast('🔒 Action réservée à l\'Admin');
         if (!confirm('Réinitialiser toutes les disponibilités de la semaine ?')) return;
         DAYS.forEach((day) => {
           state.availability[day] = { afternoon: {}, evening: {} };
@@ -1791,9 +2031,10 @@
         toast('Semaine réinitialisée !');
       });
 
-      // Map auto-save inputs (debounced Firestore sync)
+      // Map auto-save inputs (debounced Firestore sync, Admin only)
       ['mapPrimaryName', 'mapPrimaryDetails', 'mapBackupName', 'mapBackupDetails', 'mapRotation'].forEach((id) => {
         document.getElementById(id).addEventListener('input', () => {
+          if (!isAdmin) return;
           state.maps[activeMap] = {
             primaryName: document.getElementById('mapPrimaryName').value,
             primaryDetails: document.getElementById('mapPrimaryDetails').value,
@@ -1941,10 +2182,13 @@
       });
 
       document.getElementById('factoryResetBtn').addEventListener('click', async () => {
+        if (!isAdmin) return toast('🔒 Action réservée à l\'Admin');
         if (!confirm('Réinitialiser toute l\'équipe sur Firestore avec les données démo ITREIGN ?')) return;
         const currentPlayer = state.activePlayerId;
+        const currentPwd = state.adminPassword || 'itreign2026';
         state = getDefaultData();
         state.activePlayerId = currentPlayer;
+        state.adminPassword = currentPwd;
         await saveData();
         initRender();
         document.getElementById('syncModal').classList.add('hidden');
@@ -1960,8 +2204,7 @@
         renderPlayerSelectors();
         renderDashboard();
         renderCalendar();
-        renderStrategy();
-        renderRoster();
+        applyAdminPermissions();
         switchTab(activeTab);
       }
 
