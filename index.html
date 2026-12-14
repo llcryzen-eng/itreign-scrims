@@ -84,6 +84,10 @@
           <div class="text-[11px] font-bold tracking-[0.2em] text-neonred uppercase">E-SPORT • FREE FIRE</div>
         </div>
       </div>
+      <div class="mt-3 flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-carbon/80 border border-white/10 text-[11px] font-semibold" id="desktopSyncStatus">
+        <span class="sync-dot w-2 h-2 rounded-full bg-amberpro animate-pulse"></span>
+        <span class="sync-label text-amberpro">Connexion Firestore...</span>
+      </div>
     </div>
 
     <!-- Active Player Switcher (Desktop) -->
@@ -127,6 +131,10 @@
       <div class="w-8 h-8 rounded-lg neon-stripe flex items-center justify-center font-esport text-xl font-extrabold text-carbon">IT</div>
       <div>
         <div class="font-esport text-xl font-extrabold leading-none">ITREIGN <span class="text-neonred">E-SPORT</span></div>
+        <div class="flex items-center gap-1.5 mt-0.5 text-[10px] font-semibold" id="mobileSyncStatus">
+          <span class="sync-dot w-1.5 h-1.5 rounded-full bg-amberpro animate-pulse"></span>
+          <span class="sync-label text-amberpro">Connexion...</span>
+        </div>
       </div>
     </div>
     <div class="flex items-center gap-2">
@@ -179,6 +187,7 @@
             <button id="quickCheckinBtn" class="w-full py-4 px-5 rounded-xl bg-neonred hover:bg-red-500 active:scale-[0.99] text-white font-esport text-2xl font-extrabold tracking-wider shadow-neon transition flex items-center justify-center gap-2">
               <span>✅</span> CONFIRMER MA PRÉSENCE
             </button>
+            <button id="quickCancelBtn" class="hidden w-full py-2.5 px-4 rounded-xl border text-xs font-bold uppercase tracking-wider transition flex items-center justify-center gap-2"></button>
             <button id="openShareBtnHero" class="w-full py-2.5 px-4 rounded-xl bg-panel hover:bg-white/10 border border-white/10 text-gray-200 font-bold text-xs uppercase tracking-wider transition flex items-center justify-center gap-2">
               <span>📲</span> Partager le récap du jour (Messenger)
             </button>
@@ -351,6 +360,35 @@
 
       <!-- Player Cards Grid -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="rosterGrid"></div>
+
+      <!-- DISCIPLINE & SANCTIONS SECTION -->
+      <div class="rounded-2xl bg-anthracite glass-border p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-esport text-2xl font-extrabold text-white">⚖️ DISCIPLINE & SANCTIONS</h2>
+            <p class="text-xs text-gray-400">Suivi des infractions Capitaine / IGL • Synchronisé en temps réel</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="openSanctionModalBtn" class="px-3.5 py-2 rounded-xl bg-neonred hover:bg-red-500 text-white font-bold text-xs uppercase tracking-wider shadow-neon transition">
+              + Sanctionner
+            </button>
+            <button id="resetAllSanctionsBtn" class="px-3.5 py-2 rounded-xl bg-panel hover:bg-white/10 border border-white/10 text-gray-300 font-bold text-xs uppercase tracking-wider transition">
+              ✓ Lever toutes les sanctions
+            </button>
+          </div>
+        </div>
+
+        <!-- Penalty Scale Legend -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-2 text-[11px] font-semibold">
+          <div class="rounded-lg bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-1.5 text-emerald-400">🟢 0 pt : Clean</div>
+          <div class="rounded-lg bg-amberpro/10 border border-amberpro/30 px-2.5 py-1.5 text-amberpro">🟡 1 pt : Avertissement</div>
+          <div class="rounded-lg bg-orange-500/15 border border-orange-500/40 px-2.5 py-1.5 text-orange-400">🟠 2 pts : Banc prochain scrim</div>
+          <div class="rounded-lg bg-neonred/15 border border-neonred/40 px-2.5 py-1.5 text-neonred">🔴 3+ pts : Suspendu 24h/48h</div>
+        </div>
+
+        <!-- Sanctions History -->
+        <div class="space-y-2" id="sanctionsHistoryList"></div>
+      </div>
     </section>
 
   </main>
@@ -444,6 +482,48 @@
     </div>
   </div>
 
+  <!-- MODAL: ADD SANCTION (CAPITAINE / IGL) -->
+  <div id="sanctionModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-anthracite border border-white/15 rounded-2xl max-w-md w-full p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-esport text-2xl font-extrabold text-neonred">⚖️ APPLIQUER UNE SANCTION</h3>
+        <button class="close-modal text-gray-400 hover:text-white text-xl font-bold">✕</button>
+      </div>
+      <form id="sanctionForm" class="space-y-3">
+        <div>
+          <label class="block text-[11px] font-bold uppercase text-gray-400 mb-1">Joueur concerné</label>
+          <select id="sanctionPlayerSelect" required class="w-full bg-carbon border border-white/10 rounded-lg px-3 py-2 text-sm font-semibold text-white"></select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold uppercase text-gray-400 mb-1">Motif de l'infraction</label>
+          <select id="sanctionReasonSelect" required class="w-full bg-carbon border border-white/10 rounded-lg px-3 py-2 text-xs font-semibold text-white">
+            <option value="Absence non justifiée après confirmation|2">Absence non justifiée après confirmation (+2 pts)</option>
+            <option value="Retard au lobby après H-15 (14h45 / 20h15)|1">Retard au lobby après H-15 (14h45 / 20h15) (+1 pt)</option>
+            <option value="Annulation tardive / Non-respect des appels IGL|1">Annulation tardive / Non-respect des appels IGL (+1 pt)</option>
+            <option value="custom|1">Motif personnalisé...</option>
+          </select>
+        </div>
+        <div id="customReasonWrap" class="hidden space-y-2">
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-gray-400 mb-1">Préciser le motif</label>
+            <input type="text" id="sanctionCustomReason" placeholder="Ex: Toxicité vocale / AFK en game" class="w-full bg-carbon border border-white/10 rounded-lg px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-gray-400 mb-1">Points de pénalité</label>
+            <select id="sanctionCustomPoints" class="w-full bg-carbon border border-white/10 rounded-lg px-3 py-2 text-sm text-white">
+              <option value="1">+1 pt (Avertissement)</option>
+              <option value="2">+2 pts (Banc au prochain scrim)</option>
+              <option value="3">+3 pts (Suspension immédiate 24h/48h)</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-neonred hover:bg-red-500 text-white font-bold text-xs uppercase tracking-wider shadow-neon transition">
+          Valider la sanction
+        </button>
+      </form>
+    </div>
+  </div>
+
   <!-- MODAL: SYNC / BACKUP / FIREBASE -->
   <div id="syncModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-anthracite border border-white/15 rounded-2xl max-w-md w-full p-5 space-y-4">
@@ -451,7 +531,7 @@
         <h3 class="font-esport text-2xl font-extrabold text-white">☁️ SAUVEGARDE & CLOUD</h3>
         <button class="close-modal text-gray-400 hover:text-white text-xl font-bold">✕</button>
       </div>
-      <p class="text-xs text-gray-400">Toutes vos données sont automatiquement enregistrées dans le navigateur (LocalStorage). Exportez un fichier JSON pour partager ou sauvegarder l'état de l'équipe.</p>
+      <p class="text-xs text-gray-400">Synchronisation temps réel active sur Firebase Firestore (<code class="text-amberpro">teams/itreign</code>). Toutes les modifications sont partagées instantanément avec l'équipe.</p>
       <div class="grid grid-cols-2 gap-2.5">
         <button id="exportJsonBtn" class="py-2.5 rounded-xl bg-panel hover:bg-white/10 border border-white/10 text-xs font-bold text-white">⬇ Exporter JSON</button>
         <button id="importJsonBtn" class="py-2.5 rounded-xl bg-panel hover:bg-white/10 border border-white/10 text-xs font-bold text-white">⬆ Importer JSON</button>
@@ -460,11 +540,13 @@
 
       <div class="border-t border-white/10 pt-3 space-y-2">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-bold uppercase tracking-wider text-amberpro">🔥 Firebase Firestore (Optionnel)</span>
-          <span class="text-[10px] px-2 py-0.5 rounded bg-panel text-gray-400" id="fbStatusBadge">LocalStorage</span>
+          <span class="text-xs font-bold uppercase tracking-wider text-amberpro">🔥 Firebase Firestore</span>
+          <span class="text-[10px] px-2 py-0.5 rounded bg-panel text-amberpro font-bold" id="fbStatusBadge">Connexion...</span>
         </div>
-        <textarea id="fbConfigInput" rows="4" class="w-full bg-carbon border border-white/10 rounded-xl p-2.5 text-[11px] font-mono text-gray-300" placeholder='Colle ton firebaseConfig JSON ici : {"apiKey":"...","projectId":"..."}'></textarea>
-        <button id="saveFbConfigBtn" class="w-full py-2 rounded-xl bg-amberpro/20 hover:bg-amberpro/30 border border-amberpro/40 text-amberpro font-bold text-xs uppercase">Enregistrer config Firebase</button>
+        <div class="rounded-xl bg-carbon border border-white/10 p-3 text-[11px] text-gray-300 space-y-1 font-mono">
+          <div>Projet : <span class="text-white">itreign-scrims</span></div>
+          <div>Document : <span class="text-emerald-400">teams/itreign</span></div>
+        </div>
       </div>
 
       <div class="border-t border-white/10 pt-3">
@@ -478,9 +560,24 @@
   <!-- TOAST -->
   <div id="toast" class="fixed bottom-20 md:bottom-6 right-4 md:right-6 z-50 px-4 py-2.5 rounded-xl bg-panel border border-neonred text-white text-xs font-bold shadow-neon opacity-0 pointer-events-none transition-all duration-200 translate-y-2"></div>
 
-  <script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, doc, getDoc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyB1GHHWPLtLNKYMYI2WVqbtfswcXC54afc",
+      authDomain: "itreign-scrims.firebaseapp.com",
+      projectId: "itreign-scrims",
+      storageBucket: "itreign-scrims.firebasestorage.app",
+      messagingSenderId: "377070713958",
+      appId: "1:377070713958:web:c2b2380dfe5ed49eed01a7"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const teamDocRef = doc(db, "teams", "itreign");
+
     (() => {
-      const STORAGE_KEY = 'itreign_esport_hub_v1';
       const DAYS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
       const MAPS = ['Bermude', 'Purgatoire', 'Alpine', 'Kalahari', 'Nexterra'];
 
@@ -567,28 +664,79 @@
           debriefs: [
             { id: 'd1', date: new Date().toISOString().slice(0, 10), rank: 'Top 2.8', kills: 27, error: 'Rotation trop lente en Zone 3 sur Purgatoire (pris en sandwich sur le pont).' }
           ],
-          firebaseConfig: ''
+          sanctions: [
+            { id: 'sc1', playerId: 'p4', playerName: 'Kael', reason: 'Retard au lobby après H-15 (14h45 / 20h15)', points: 1, date: new Date().toISOString().slice(0, 10), active: true }
+          ]
         };
       }
 
-      function loadData() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return getDefaultData();
-          return Object.assign(getDefaultData(), JSON.parse(raw));
-        } catch {
-          return getDefaultData();
-        }
-      }
-
-      let state = loadData();
+      let state = getDefaultData();
       let activeTab = 'dashboard';
       let dashSlotMode = 'auto'; // 'auto' | 'afternoon' | 'evening'
       let activeMap = 'Bermude';
       let shareSlot = 'afternoon';
+      let isInitializingDoc = false;
+      let mapSaveDebounce = null;
 
-      function saveData() {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      function setSyncStatus(status, customText) {
+        const configs = {
+          connecting: { dot: 'bg-amberpro animate-pulse', text: 'text-amberpro', label: customText || 'Connexion Firestore...' },
+          online:     { dot: 'bg-emerald-400', text: 'text-emerald-400', label: customText || 'Synchro en direct' },
+          saving:     { dot: 'bg-sky-400 animate-pulse', text: 'text-sky-400', label: customText || 'Enregistrement...' },
+          error:      { dot: 'bg-neonred', text: 'text-neonred', label: customText || 'Erreur réseau' }
+        };
+        const cfg = configs[status] || configs.connecting;
+
+        ['desktopSyncStatus', 'mobileSyncStatus'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          const dot = el.querySelector('.sync-dot');
+          const lbl = el.querySelector('.sync-label');
+          const sizeClass = id === 'mobileSyncStatus' ? 'w-1.5 h-1.5' : 'w-2 h-2';
+          dot.className = `sync-dot ${sizeClass} rounded-full ${cfg.dot}`;
+          lbl.className = `sync-label ${cfg.text}`;
+          lbl.textContent = cfg.label;
+        });
+
+        const modalBadge = document.getElementById('fbStatusBadge');
+        if (modalBadge) {
+          modalBadge.textContent = cfg.label;
+          modalBadge.className = `text-[10px] px-2 py-0.5 rounded bg-panel font-bold ${cfg.text}`;
+        }
+      }
+
+      function getTeamPayload() {
+        return {
+          roster: state.roster,
+          availability: state.availability,
+          maps: state.maps,
+          rules: state.rules,
+          debriefs: state.debriefs,
+          sanctions: state.sanctions || [],
+          updatedAt: new Date().toISOString()
+        };
+      }
+
+      async function saveData() {
+        setSyncStatus('saving');
+        try {
+          await setDoc(teamDocRef, getTeamPayload());
+          setSyncStatus('online');
+        } catch (err) {
+          console.error('Firestore write error:', err);
+          setSyncStatus('error', 'Erreur réseau');
+          toast('⚠️ Erreur de synchronisation Firestore');
+        }
+      }
+
+      function debouncedSaveData() {
+        clearTimeout(mapSaveDebounce);
+        const ind = document.getElementById('mapSaveIndicator');
+        if (ind) ind.textContent = '⏳ Synchro...';
+        mapSaveDebounce = setTimeout(async () => {
+          await saveData();
+          if (ind) ind.textContent = '✓ Synchronisé';
+        }, 350);
       }
 
       // Toast
@@ -683,6 +831,112 @@
         return { starters, activeSub, presentCount: present.length, status };
       }
 
+      async function canConfirmStarterInFirestore(day, slotKey, playerId) {
+        try {
+          const snap = await getDoc(teamDocRef);
+          if (snap.exists()) {
+            const remote = snap.data();
+            const remoteRoster = remote.roster || state.roster;
+            const remoteAvail = remote.availability?.[day]?.[slotKey] || {};
+            const otherPresentCount = remoteRoster.filter((p) => p.id !== playerId && remoteAvail[p.id] === 'present').length;
+            if (otherPresentCount >= 4) {
+              const currentPlayer = state.activePlayerId;
+              state = Object.assign(getDefaultData(), remote);
+              state.activePlayerId = currentPlayer;
+              renderDashboard();
+              renderCalendar();
+              toast('🔒 Complet (4/4) — 4 titulaires sont déjà enregistrés');
+              return false;
+            }
+          }
+          return true;
+        } catch (err) {
+          console.error('Firestore pre-check error:', err);
+          const localAvail = state.availability?.[day]?.[slotKey] || {};
+          const localOtherCount = state.roster.filter((p) => p.id !== playerId && localAvail[p.id] === 'present').length;
+          if (localOtherCount >= 4) {
+            toast('🔒 Complet (4/4) — 4 titulaires sont déjà enregistrés');
+            return false;
+          }
+          return true;
+        }
+      }
+
+      // H-45 Cancel Lock Helper
+      function isSlotCancelLocked(day, slotKey, isTomorrow = false) {
+        if (isTomorrow || day !== getTodayDayName()) return false;
+        const slot = SLOTS[slotKey];
+        const now = new Date();
+        const lockTime = new Date(now);
+        lockTime.setHours(slot.checkinH, slot.checkinM, 0, 0);
+        return now >= lockTime;
+      }
+
+      // Penalty Helpers
+      function getPlayerPenaltyPoints(playerId) {
+        return (state.sanctions || [])
+          .filter((s) => s.active !== false && s.playerId === playerId)
+          .reduce((sum, s) => sum + (Number(s.points) || 0), 0);
+      }
+
+      function getPenaltyTier(points) {
+        if (points <= 0) {
+          return {
+            emoji: '🟢',
+            short: 'Clean',
+            full: 'Clean',
+            cls: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/35'
+          };
+        }
+        if (points === 1) {
+          return {
+            emoji: '🟡',
+            short: 'Avertissement',
+            full: 'Avertissement (1er rappel)',
+            cls: 'bg-amberpro/15 text-amberpro border-amberpro/40'
+          };
+        }
+        if (points === 2) {
+          return {
+            emoji: '🟠',
+            short: 'Banc prochain scrim',
+            full: 'Banc au prochain scrim (Remplaçant prioritaire)',
+            cls: 'bg-orange-500/20 text-orange-400 border-orange-500/45'
+          };
+        }
+        return {
+          emoji: '🔴',
+          short: 'Suspendu (24h/48h)',
+          full: 'Suspendu de scrims (24h/48h)',
+          cls: 'bg-neonred/20 text-neonred border-neonred/50'
+        };
+      }
+
+      function updateCancelButtonState() {
+        const info = getUpcomingSlotInfo();
+        const activeP = state.roster.find((p) => p.id === state.activePlayerId);
+        const curStatus = activeP && state.availability[info.day]?.[info.slotKey]?.[activeP.id];
+        const cancelBtn = document.getElementById('quickCancelBtn');
+        if (!cancelBtn) return;
+
+        if (curStatus !== 'present') {
+          cancelBtn.classList.add('hidden');
+          return;
+        }
+
+        cancelBtn.classList.remove('hidden');
+        const locked = isSlotCancelLocked(info.day, info.slotKey, info.isTomorrow);
+        if (locked) {
+          cancelBtn.disabled = true;
+          cancelBtn.className = 'w-full py-2.5 px-3 rounded-xl bg-panel/60 border border-white/10 text-gray-500 text-[11px] font-bold cursor-not-allowed flex items-center justify-center gap-1.5 text-center';
+          cancelBtn.innerHTML = '<span>🔒</span> Verrouillé (H-45 dépassé) — Contacter le capitaine/IGL';
+        } else {
+          cancelBtn.disabled = false;
+          cancelBtn.className = 'w-full py-2.5 px-4 rounded-xl bg-red-950/60 hover:bg-neonred/25 border border-neonred/40 text-red-300 hover:text-white text-xs font-bold uppercase tracking-wider transition flex items-center justify-center gap-2 cursor-pointer';
+          cancelBtn.innerHTML = '<span>✖️</span> Annuler ma présence';
+        }
+      }
+
       // Navigation
       function switchTab(tab) {
         activeTab = tab;
@@ -755,13 +1009,21 @@
         const activeP = state.roster.find((p) => p.id === state.activePlayerId);
         const curStatus = activeP && state.availability[info.day]?.[info.slotKey]?.[activeP.id];
         const btn = document.getElementById('quickCheckinBtn');
+        const isSlotFullForMe = curStatus !== 'present' && lineup.presentCount >= 4;
         if (curStatus === 'present') {
+          btn.disabled = false;
           btn.innerHTML = `<span>🟢</span> ${activeP.name} CONFIRMÉ(E) !`;
           btn.className = 'w-full py-4 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-esport text-2xl font-extrabold tracking-wider transition flex items-center justify-center gap-2';
+        } else if (isSlotFullForMe) {
+          btn.disabled = true;
+          btn.innerHTML = `<span>🔒</span> COMPLET (4/4)`;
+          btn.className = 'w-full py-4 px-5 rounded-xl bg-panel/60 border border-white/10 text-gray-500 font-esport text-2xl font-extrabold tracking-wider cursor-not-allowed flex items-center justify-center gap-2';
         } else {
+          btn.disabled = false;
           btn.innerHTML = `<span>✅</span> CONFIRMER MA PRÉSENCE (${activeP ? activeP.name : ''})`;
           btn.className = 'w-full py-4 px-5 rounded-xl bg-neonred hover:bg-red-500 active:scale-[0.99] text-white font-esport text-2xl font-extrabold tracking-wider shadow-neon transition flex items-center justify-center gap-2';
         }
+        updateCancelButtonState();
 
         // Starters Grid (4 slots)
         const grid = document.getElementById('startersGrid');
@@ -864,6 +1126,7 @@
             phaseEl.textContent = `Début du scrim (${slot.short}) dans`;
           }
         }
+        updateCancelButtonState();
       }
 
       // Render Weekly Calendar
@@ -884,6 +1147,7 @@
             const presentCount = state.roster.filter((p) => avail[p.id] === 'present').length;
             const myStatus = avail[state.activePlayerId] || 'absent';
             const alertMissing = presentCount < 4;
+            const isFullForMe = myStatus !== 'present' && presentCount >= 4;
 
             const pills = state.roster.map((p) => {
               const st = avail[p.id] || 'absent';
@@ -906,7 +1170,7 @@
                     </div>
                   </div>
                   <div class="flex gap-1">
-                    <button data-day="${day}" data-slot="${slotKey}" data-status="present" class="cal-status-btn px-2.5 py-1.5 rounded-lg text-xs font-bold border transition ${myStatus === 'present' ? 'bg-emerald-600 border-emerald-400 text-white' : 'bg-panel border-white/10 text-gray-400 hover:text-white'}">🟢</button>
+                    <button data-day="${day}" data-slot="${slotKey}" data-status="present" ${isFullForMe ? 'disabled' : ''} class="cal-status-btn px-2.5 py-1.5 rounded-lg text-xs font-bold border transition ${myStatus === 'present' ? 'bg-emerald-600 border-emerald-400 text-white' : isFullForMe ? 'bg-panel/50 border-white/10 text-gray-500 cursor-not-allowed' : 'bg-panel border-white/10 text-gray-400 hover:text-white'}">${isFullForMe ? 'Complet (4/4)' : '🟢'}</button>
                     <button data-day="${day}" data-slot="${slotKey}" data-status="sub" class="cal-status-btn px-2.5 py-1.5 rounded-lg text-xs font-bold border transition ${myStatus === 'sub' ? 'bg-amberpro border-amber-300 text-carbon' : 'bg-panel border-white/10 text-gray-400 hover:text-white'}">🟡</button>
                     <button data-day="${day}" data-slot="${slotKey}" data-status="absent" class="cal-status-btn px-2.5 py-1.5 rounded-lg text-xs font-bold border transition ${myStatus === 'absent' ? 'bg-neonred border-red-400 text-white' : 'bg-panel border-white/10 text-gray-400 hover:text-white'}">🔴</button>
                   </div>
@@ -929,8 +1193,18 @@
         });
 
         grid.querySelectorAll('.cal-status-btn').forEach((btn) => {
-          btn.addEventListener('click', () => {
+          btn.addEventListener('click', async () => {
+            if (btn.disabled) return;
             const { day, slot, status } = btn.dataset;
+            const currentSt = state.availability[day]?.[slot]?.[state.activePlayerId] || 'absent';
+            if (currentSt === 'present' && status !== 'present' && isSlotCancelLocked(day, slot, false)) {
+              toast('🔒 Verrouillé (H-45 dépassé) — Contacter le capitaine/IGL');
+              return;
+            }
+            if (status === 'present' && currentSt !== 'present') {
+              const allowed = await canConfirmStarterInFirestore(day, slot, state.activePlayerId);
+              if (!allowed) return;
+            }
             if (!state.availability[day]) state.availability[day] = { afternoon: {}, evening: {} };
             if (!state.availability[day][slot]) state.availability[day][slot] = {};
             state.availability[day][slot][state.activePlayerId] = status;
@@ -959,11 +1233,17 @@
 
         const data = state.maps[activeMap] || { primaryName: '', primaryDetails: '', backupName: '', backupDetails: '', rotation: '' };
         document.getElementById('activeMapTitle').textContent = activeMap.toUpperCase();
-        document.getElementById('mapPrimaryName').value = data.primaryName;
-        document.getElementById('mapPrimaryDetails').value = data.primaryDetails;
-        document.getElementById('mapBackupName').value = data.backupName;
-        document.getElementById('mapBackupDetails').value = data.backupDetails;
-        document.getElementById('mapRotation').value = data.rotation;
+        const mapFieldBindings = [
+          ['mapPrimaryName', data.primaryName],
+          ['mapPrimaryDetails', data.primaryDetails],
+          ['mapBackupName', data.backupName],
+          ['mapBackupDetails', data.backupDetails],
+          ['mapRotation', data.rotation]
+        ];
+        mapFieldBindings.forEach(([elId, val]) => {
+          const el = document.getElementById(elId);
+          if (document.activeElement !== el) el.value = val || '';
+        });
 
         // Rules
         const rulesEl = document.getElementById('rulesList');
@@ -1057,16 +1337,31 @@
           return 'bg-white/10 text-gray-300 border-white/20';
         };
 
-        grid.innerHTML = state.roster.map((p) => `
+        grid.innerHTML = state.roster.map((p) => {
+          const pts = getPlayerPenaltyPoints(p.id);
+          const tier = getPenaltyTier(pts);
+          return `
           <div class="rounded-2xl bg-anthracite glass-border p-4 flex flex-col justify-between gap-3">
             <div>
               <div class="flex items-start justify-between gap-2">
                 <div>
-                  <span class="inline-block px-2.5 py-0.5 rounded-md border text-[10px] font-extrabold uppercase tracking-wider ${roleColor(p.role)}">${p.role}</span>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="inline-block px-2.5 py-0.5 rounded-md border text-[10px] font-extrabold uppercase tracking-wider ${roleColor(p.role)}">${p.role}</span>
+                    <span class="inline-block px-2 py-0.5 rounded-md border text-[10px] font-extrabold ${tier.cls}">${tier.emoji} ${pts} pt${pts > 1 ? 's' : ''} • ${tier.short}</span>
+                  </div>
                   <h3 class="font-esport text-3xl font-extrabold text-white leading-tight mt-1">${p.name}</h3>
                 </div>
-                <button data-edit-player="${p.id}" class="edit-player-btn px-2.5 py-1.5 rounded-lg bg-panel hover:bg-white/10 border border-white/10 text-xs font-semibold text-gray-300">✏️ Éditer</button>
+                <div class="flex items-center gap-1.5">
+                  <button data-sanction-player="${p.id}" class="quick-sanction-btn px-2 py-1.5 rounded-lg bg-neonred/15 hover:bg-neonred/30 border border-neonred/40 text-xs font-bold text-neonred" title="Sanctionner">⚖️</button>
+                  <button data-edit-player="${p.id}" class="edit-player-btn px-2.5 py-1.5 rounded-lg bg-panel hover:bg-white/10 border border-white/10 text-xs font-semibold text-gray-300">✏️</button>
+                </div>
               </div>
+
+              ${pts > 0 ? `
+                <div class="mt-2 rounded-xl border px-3 py-1.5 text-[11px] font-bold flex items-center justify-between gap-2 ${tier.cls}">
+                  <span>${tier.emoji} ${tier.full}</span>
+                  <button data-clear-player="${p.id}" class="clear-player-sanctions-btn underline text-[10px] uppercase tracking-wider hover:text-white shrink-0">Lever</button>
+                </div>` : ''}
 
               <div class="mt-2 flex items-center justify-between bg-carbon border border-white/10 rounded-xl px-3 py-2">
                 <div class="text-xs text-gray-400">ID FF : <span class="font-mono font-bold text-white">${p.ffId}</span></div>
@@ -1091,7 +1386,8 @@
                 </div>
               </div>
             </div>
-          </div>`).join('');
+          </div>`;
+        }).join('');
 
         grid.querySelectorAll('.copy-id-btn').forEach((btn) => {
           btn.addEventListener('click', () => copyText(btn.dataset.copyId, `ID ${btn.dataset.copyId} copié !`));
@@ -1100,6 +1396,85 @@
         grid.querySelectorAll('.edit-player-btn').forEach((btn) => {
           btn.addEventListener('click', () => openPlayerModal(btn.dataset.editPlayer));
         });
+
+        grid.querySelectorAll('.quick-sanction-btn').forEach((btn) => {
+          btn.addEventListener('click', () => openSanctionModal(btn.dataset.sanctionPlayer));
+        });
+
+        grid.querySelectorAll('.clear-player-sanctions-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const pid = btn.dataset.clearPlayer;
+            const p = state.roster.find((x) => x.id === pid);
+            if (!confirm(`Lever toutes les sanctions actives de ${p ? p.name : 'ce joueur'} ?`)) return;
+            (state.sanctions || []).forEach((s) => {
+              if (s.playerId === pid) s.active = false;
+            });
+            saveData();
+            renderRoster();
+            toast(`Sanctions levées pour ${p ? p.name : 'le joueur'}`);
+          });
+        });
+
+        renderSanctionsHistory();
+      }
+
+      function renderSanctionsHistory() {
+        const listEl = document.getElementById('sanctionsHistoryList');
+        if (!listEl) return;
+        const sanctions = state.sanctions || [];
+        if (!sanctions.length) {
+          listEl.innerHTML = '<div class="text-xs text-gray-500 italic bg-carbon border border-white/5 rounded-xl p-3">Aucune sanction enregistrée. Discipline irréprochable ! 🟢</div>';
+          return;
+        }
+
+        listEl.innerHTML = sanctions.map((s) => {
+          const isActive = s.active !== false;
+          const pName = state.roster.find((p) => p.id === s.playerId)?.name || s.playerName || 'Joueur';
+          return `
+            <div class="rounded-xl bg-carbon border ${isActive ? 'border-neonred/35' : 'border-white/5 opacity-60'} p-3 flex flex-wrap items-center justify-between gap-2">
+              <div class="space-y-0.5 flex-1">
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                  <span class="text-gray-400 font-semibold">📅 ${s.date}</span>
+                  <span class="font-esport text-lg font-extrabold text-white leading-none">${pName}</span>
+                  <span class="px-2 py-0.5 rounded ${isActive ? 'bg-neonred/20 text-neonred' : 'bg-emerald-500/15 text-emerald-400'} text-[10px] font-extrabold uppercase">
+                    ${isActive ? `+${s.points} pt${s.points > 1 ? 's' : ''}` : '✓ Levée'}
+                  </span>
+                </div>
+                <div class="text-xs text-gray-300">${s.reason}</div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                ${isActive ? `<button data-lift-sanction="${s.id}" class="lift-sanction-btn px-2.5 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/40 border border-emerald-500/40 text-emerald-400 text-[11px] font-bold transition">✓ Lever</button>` : ''}
+                <button data-del-sanction="${s.id}" class="del-sanction-btn text-gray-500 hover:text-neonred text-xs font-bold px-1.5" title="Supprimer de l'historique">✕</button>
+              </div>
+            </div>`;
+        }).join('');
+
+        listEl.querySelectorAll('.lift-sanction-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const s = (state.sanctions || []).find((x) => x.id === btn.dataset.liftSanction);
+            if (s) s.active = false;
+            saveData();
+            renderRoster();
+            toast('Sanction levée !');
+          });
+        });
+
+        listEl.querySelectorAll('.del-sanction-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.sanctions = (state.sanctions || []).filter((x) => x.id !== btn.dataset.delSanction);
+            saveData();
+            renderRoster();
+          });
+        });
+      }
+
+      function openSanctionModal(preselectPlayerId = null) {
+        const sel = document.getElementById('sanctionPlayerSelect');
+        sel.innerHTML = state.roster.map((p) => `<option value="${p.id}" ${p.id === preselectPlayerId ? 'selected' : ''}>${p.name} (${p.role})</option>`).join('');
+        document.getElementById('sanctionReasonSelect').selectedIndex = 0;
+        document.getElementById('customReasonWrap').classList.add('hidden');
+        document.getElementById('sanctionCustomReason').value = '';
+        document.getElementById('sanctionModal').classList.remove('hidden');
       }
 
       // Share Messenger Recap
@@ -1129,6 +1504,21 @@
 
         lines.push(``);
         lines.push(`🛡️ Remplaçant actif : ${lineup.activeSub ? lineup.activeSub.name : 'Aucun'}`);
+
+        const penalizedPlayers = state.roster
+          .map((p) => ({ p, pts: getPlayerPenaltyPoints(p.id) }))
+          .filter((x) => x.pts > 0);
+        if (penalizedPlayers.length > 0) {
+          lines.push(``);
+          lines.push(`⚖️ SANCTIONS ACTIVES :`);
+          penalizedPlayers.forEach(({ p, pts }) => {
+            const t = getPenaltyTier(pts);
+            lines.push(`  • ${p.name} : ${pts} pt${pts > 1 ? 's' : ''} — ${t.emoji} ${t.full}`);
+          });
+        } else {
+          lines.push(`🟢 Discipline : Équipe 100% Clean (0 sanction active)`);
+        }
+
         lines.push(`⚡ Consigne : IGL unique, Top 5 prioritaire, zéro tilt !`);
         return lines.join('\n');
       }
@@ -1192,15 +1582,19 @@
       ['desktopPlayerSelect', 'mobilePlayerSelect'].forEach((id) => {
         document.getElementById(id).addEventListener('change', (e) => {
           state.activePlayerId = e.target.value;
-          saveData();
           renderPlayerSelectors();
           renderDashboard();
           renderCalendar();
         });
       });
 
-      document.getElementById('quickCheckinBtn').addEventListener('click', () => {
+      document.getElementById('quickCheckinBtn').addEventListener('click', async () => {
         const info = getUpcomingSlotInfo();
+        const curStatus = state.availability[info.day]?.[info.slotKey]?.[state.activePlayerId];
+        if (curStatus !== 'present') {
+          const allowed = await canConfirmStarterInFirestore(info.day, info.slotKey, state.activePlayerId);
+          if (!allowed) return;
+        }
         if (!state.availability[info.day]) state.availability[info.day] = { afternoon: {}, evening: {} };
         if (!state.availability[info.day][info.slotKey]) state.availability[info.day][info.slotKey] = {};
         state.availability[info.day][info.slotKey][state.activePlayerId] = 'present';
@@ -1208,6 +1602,71 @@
         renderDashboard();
         renderCalendar();
         toast(`✅ Présence confirmée pour ${info.day} ${SLOTS[info.slotKey].short} !`);
+      });
+
+      document.getElementById('quickCancelBtn').addEventListener('click', () => {
+        const info = getUpcomingSlotInfo();
+        if (isSlotCancelLocked(info.day, info.slotKey, info.isTomorrow)) {
+          toast('🔒 Verrouillé (H-45 dépassé) — Contacter le capitaine/IGL');
+          updateCancelButtonState();
+          return;
+        }
+        if (!state.availability[info.day]) state.availability[info.day] = { afternoon: {}, evening: {} };
+        if (!state.availability[info.day][info.slotKey]) state.availability[info.day][info.slotKey] = {};
+        state.availability[info.day][info.slotKey][state.activePlayerId] = 'absent';
+        saveData();
+        renderDashboard();
+        renderCalendar();
+        toast(`🔴 Présence annulée (${info.day} ${SLOTS[info.slotKey].short}) — Remplaçant mis en avant`);
+      });
+
+      // Sanctions Modal Bindings
+      document.getElementById('openSanctionModalBtn').addEventListener('click', () => openSanctionModal());
+      document.getElementById('sanctionReasonSelect').addEventListener('change', (e) => {
+        const isCustom = e.target.value.startsWith('custom|');
+        document.getElementById('customReasonWrap').classList.toggle('hidden', !isCustom);
+      });
+
+      document.getElementById('sanctionForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const playerId = document.getElementById('sanctionPlayerSelect').value;
+        const player = state.roster.find((p) => p.id === playerId);
+        const rawReason = document.getElementById('sanctionReasonSelect').value;
+        let reason = '';
+        let points = 1;
+
+        if (rawReason.startsWith('custom|')) {
+          reason = document.getElementById('sanctionCustomReason').value.trim();
+          if (!reason) return toast('Veuillez préciser le motif personnalisé');
+          points = parseInt(document.getElementById('sanctionCustomPoints').value, 10) || 1;
+        } else {
+          const [rText, rPts] = rawReason.split('|');
+          reason = rText;
+          points = parseInt(rPts, 10) || 1;
+        }
+
+        if (!state.sanctions) state.sanctions = [];
+        state.sanctions.unshift({
+          id: 'sc' + Date.now(),
+          playerId,
+          playerName: player ? player.name : 'Joueur',
+          reason,
+          points,
+          date: new Date().toISOString().slice(0, 10),
+          active: true
+        });
+        saveData();
+        document.getElementById('sanctionModal').classList.add('hidden');
+        renderRoster();
+        toast(`⚖️ Sanction (+${points} pt${points > 1 ? 's' : ''}) appliquée à ${player ? player.name : 'Joueur'}`);
+      });
+
+      document.getElementById('resetAllSanctionsBtn').addEventListener('click', () => {
+        if (!confirm('Lever toutes les sanctions actives de l\'équipe ?')) return;
+        (state.sanctions || []).forEach((s) => (s.active = false));
+        saveData();
+        renderRoster();
+        toast('🟢 Toutes les sanctions actives ont été levées');
       });
 
       document.getElementById('resetWeekBtn').addEventListener('click', () => {
@@ -1221,7 +1680,7 @@
         toast('Semaine réinitialisée !');
       });
 
-      // Map auto-save inputs
+      // Map auto-save inputs (debounced Firestore sync)
       ['mapPrimaryName', 'mapPrimaryDetails', 'mapBackupName', 'mapBackupDetails', 'mapRotation'].forEach((id) => {
         document.getElementById(id).addEventListener('input', () => {
           state.maps[activeMap] = {
@@ -1231,9 +1690,7 @@
             backupDetails: document.getElementById('mapBackupDetails').value,
             rotation: document.getElementById('mapRotation').value
           };
-          saveData();
-          const ind = document.getElementById('mapSaveIndicator');
-          ind.textContent = '✓ Sauvegardé';
+          debouncedSaveData();
         });
       });
 
@@ -1328,15 +1785,13 @@
       });
 
       const openSync = () => {
-        document.getElementById('fbConfigInput').value = state.firebaseConfig || '';
-        document.getElementById('fbStatusBadge').textContent = state.firebaseConfig ? 'Config prête' : 'LocalStorage';
         document.getElementById('syncModal').classList.remove('hidden');
       };
       document.getElementById('openSyncBtnDesktop').addEventListener('click', openSync);
       document.getElementById('openSyncBtnMobile').addEventListener('click', openSync);
 
       document.getElementById('exportJsonBtn').addEventListener('click', () => {
-        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const blob = new Blob([JSON.stringify(getTeamPayload(), null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
@@ -1351,13 +1806,16 @@
         const file = e.target.files[0];
         if (!file) return;
         const reader = new FileReader();
-        reader.onload = () => {
+        reader.onload = async () => {
           try {
-            state = Object.assign(getDefaultData(), JSON.parse(reader.result));
-            saveData();
+            const parsed = JSON.parse(reader.result);
+            const currentPlayer = state.activePlayerId;
+            state = Object.assign(getDefaultData(), parsed);
+            state.activePlayerId = currentPlayer;
+            await saveData();
             initRender();
             document.getElementById('syncModal').classList.add('hidden');
-            toast('Données importées avec succès !');
+            toast('Données importées et synchronisées sur Firestore !');
           } catch {
             toast('Fichier JSON invalide');
           }
@@ -1366,31 +1824,22 @@
         e.target.value = '';
       });
 
-      document.getElementById('saveFbConfigBtn').addEventListener('click', () => {
-        const raw = document.getElementById('fbConfigInput').value.trim();
-        if (raw) {
-          try { JSON.parse(raw); } catch { return toast('JSON Firebase invalide'); }
-        }
-        state.firebaseConfig = raw;
-        saveData();
-        document.getElementById('fbStatusBadge').textContent = raw ? 'Config prête' : 'LocalStorage';
-        toast('Configuration Firebase enregistrée');
-      });
-
-      document.getElementById('factoryResetBtn').addEventListener('click', () => {
-        if (!confirm('Réinitialiser toute l\'application avec les données démo ITREIGN ?')) return;
+      document.getElementById('factoryResetBtn').addEventListener('click', async () => {
+        if (!confirm('Réinitialiser toute l\'équipe sur Firestore avec les données démo ITREIGN ?')) return;
+        const currentPlayer = state.activePlayerId;
         state = getDefaultData();
-        saveData();
+        state.activePlayerId = currentPlayer;
+        await saveData();
         initRender();
         document.getElementById('syncModal').classList.add('hidden');
-        toast('Application réinitialisée');
+        toast('Données Firestore réinitialisées');
       });
 
       document.querySelectorAll('.close-modal').forEach((btn) => {
         btn.addEventListener('click', () => btn.closest('.fixed').classList.add('hidden'));
       });
 
-      // Init
+      // Init & Real-time Firestore Listener (teams/itreign)
       function initRender() {
         renderPlayerSelectors();
         renderDashboard();
@@ -1400,7 +1849,47 @@
         switchTab(activeTab);
       }
 
+      setSyncStatus('connecting');
       initRender();
+
+      onSnapshot(
+        teamDocRef,
+        async (snap) => {
+          if (!snap.exists()) {
+            if (!isInitializingDoc) {
+              isInitializingDoc = true;
+              setSyncStatus('saving', 'Initialisation...');
+              try {
+                await setDoc(teamDocRef, getTeamPayload());
+                setSyncStatus('online');
+              } catch (err) {
+                console.error('Firestore init error:', err);
+                setSyncStatus('error', 'Erreur réseau');
+              } finally {
+                isInitializingDoc = false;
+              }
+            }
+            return;
+          }
+
+          const remote = snap.data();
+          const currentPlayer = state.activePlayerId;
+          state = Object.assign(getDefaultData(), remote);
+          state.activePlayerId = currentPlayer;
+
+          setSyncStatus('online');
+          renderPlayerSelectors();
+          renderDashboard();
+          renderCalendar();
+          renderStrategy();
+          renderRoster();
+        },
+        (err) => {
+          console.error('Firestore snapshot error:', err);
+          setSyncStatus('error', 'Erreur réseau');
+        }
+      );
+
       setInterval(updateCountdownTick, 1000);
     })();
   </script>
