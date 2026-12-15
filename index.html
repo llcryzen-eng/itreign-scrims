@@ -169,11 +169,11 @@
 
       <!-- Center: Segmented Control (Desktop) -->
       <nav class="hidden md:flex items-center p-1 rounded-xl bg-hudpanel border border-white/10">
-        <button data-tab="dashboard" class="nav-pill px-3 py-1.5 rounded-lg text-xs font-bold transition">Dashboard</button>
+        <button data-tab="dashboard" class="nav-pill px-3 py-1.5 rounded-lg text-xs font-bold transition">Accueil</button>
         <button data-tab="calendar" class="nav-pill px-3 py-1.5 rounded-lg text-xs font-bold transition">Calendrier</button>
         <button data-tab="results" class="nav-pill px-3 py-1.5 rounded-lg text-xs font-bold transition">Résultats</button>
         <button data-tab="strategy" class="nav-pill px-3 py-1.5 rounded-lg text-xs font-bold transition">Stratégies</button>
-        <button data-tab="roster" class="nav-pill px-3 py-1.5 rounded-lg text-xs font-bold transition">Roster</button>
+        <button data-tab="roster" class="nav-pill px-3 py-1.5 rounded-lg text-xs font-bold transition">Équipe</button>
         <button data-tab="comms" class="nav-pill px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5">
           <span>Chat & Support</span>
           <span id="chatUnreadBadgeDesktop" class="hidden px-1.5 py-0.5 rounded-full bg-accent text-white font-mono text-[9px] font-extrabold leading-none">0</span>
@@ -242,8 +242,8 @@
       <!-- NO SCRIM ALERT BANNER (AUTO H-45 INCOMPLETE OR ADMIN MANUAL) -->
       <div id="noScrimBanner" class="hidden rounded-xl bg-accent/20 border-2 border-accent p-4 md:p-5 flex flex-wrap items-center justify-between gap-3">
         <div class="space-y-0.5">
-          <div class="font-esport text-2xl md:text-3xl font-extrabold text-white tracking-wide" id="noScrimTitle">🚫 PAS DE SCRIM — ROSTER INCOMPLET</div>
-          <div class="text-xs font-semibold text-red-200" id="noScrimSubtitle">Moins de 4 joueurs confirmés à H-45.</div>
+          <div class="font-esport text-2xl md:text-3xl font-extrabold text-white tracking-wide" id="noScrimTitle">🚫 PAS DE SCRIM — PAS ASSEZ DE JOUEURS</div>
+          <div class="text-xs font-semibold text-red-200" id="noScrimSubtitle">Moins de 4 joueurs inscrits 45 min avant le match.</div>
         </div>
         <button type="button" id="bannerManageScrimBtn" class="hidden px-3.5 py-2 rounded-lg bg-hudcard hover:bg-white/10 border border-white/20 text-white font-bold text-xs uppercase tracking-wider shrink-0">
           ⚙️ Modifier raison / Réactiver
@@ -252,15 +252,15 @@
 
       <!-- DISCORD CHECK-IN (TOP 12) — OPENS AT H-60 FOR ALL PLAYERS -->
       <div id="discordCheckinLockedBar" class="hud-card px-4 py-2.5 flex items-center justify-between gap-2 text-xs text-slate-400">
-        <span>🎯 <strong class="text-slate-300">Check-in Discord (Top 12)</strong> — Disponible 1h avant le match (<span id="discordUnlockTimeText" class="font-mono text-amberpro">14h00</span>)</span>
+        <span>🎯 <strong class="text-slate-300">Inscription Discord (Top 12)</strong> — Disponible 1h avant le match (<span id="discordUnlockTimeText" class="font-mono text-amberpro">14h00</span>)</span>
       </div>
 
       <div id="discordCheckinCard" class="hidden hud-card border-amberpro/50 p-4 md:p-5 space-y-3 relative overflow-hidden">
         <div id="discordCheckinTopBar" class="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-amberpro via-accent to-transparent"></div>
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <div class="font-mono text-[10px] font-bold uppercase tracking-widest text-amberpro">VALIDATION COLLABORATIVE • OUVERTE À TOUS (H-60)</div>
-            <h2 class="font-esport text-2xl md:text-3xl font-extrabold text-white leading-none mt-0.5">🎯 CHECK-IN DISCORD (TOP 12 REQUIS)</h2>
+            <div class="font-mono text-[10px] font-bold uppercase tracking-widest text-amberpro">MODIFIABLE PAR TOUS LES JOUEURS (1H AVANT)</div>
+            <h2 class="font-esport text-2xl md:text-3xl font-extrabold text-white leading-none mt-0.5">🎯 INSCRIPTION DISCORD (TOP 12)</h2>
           </div>
           <span id="discordCheckinBadge" class="px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-amberpro/15 text-amberpro border border-amberpro/40">⏳ En attente</span>
         </div>
@@ -280,55 +280,19 @@
         <div id="discordCheckinMeta" class="font-mono text-[11px] text-slate-400">En attente de validation par un joueur (H-60)...</div>
       </div>
 
-      <!-- LOBBY & TEAMCODE ACCESS (LOCKED BEFORE H-30 / LIVE AT H-30) -->
-      <div id="lobbyAccessLockedBar" class="hud-card px-4 py-2.5 flex items-center justify-between gap-2 text-xs text-slate-400">
-        <span>🔒 <strong class="text-slate-300">Accès Lobby & Teamcode</strong> — Disponible 30 min avant le match (<span id="lobbyUnlockTimeText" class="font-mono text-amberpro">14h30</span>)</span>
-      </div>
+      <!-- COMPACT LOBBY & TEAMCODE TRIGGER (LOCKED BEFORE H-30 / BUTTON AT H-30) -->
+      <div id="lobbyAccessTriggerRow" class="flex flex-wrap items-center gap-2">
+        <button type="button" id="lobbyAccessLockedBtn" disabled class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-hudcard border border-white/10 text-xs font-bold text-slate-400 opacity-75 cursor-not-allowed">
+          <span>🔒</span>
+          <span>Teamcode, ID & MDP</span>
+          <span class="font-mono text-[10px] text-amberpro">• Disponible 30 min avant (<span id="lobbyUnlockTimeText">14h30</span>)</span>
+        </button>
 
-      <div id="lobbyAccessCard" class="hidden hud-card border-emerald-500/50 p-5 space-y-4 relative overflow-hidden">
-        <div class="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-emerald-400 via-sky-400 to-transparent"></div>
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <div class="flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-              <span class="font-mono text-[10px] font-bold uppercase tracking-widest text-emerald-400">ÉDITION COLLABORATIVE OUVERTE À TOUS</span>
-            </div>
-            <h2 class="font-esport text-2xl md:text-3xl font-extrabold text-white leading-none mt-0.5">🔑 LOBBY & TEAMCODE — ACCÈS EN DIRECT (H-30)</h2>
-          </div>
-          <div class="flex items-center gap-2">
-            <button type="button" id="copyAllLobbyBtn" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase tracking-wider transition">📋 Tout copier</button>
-            <button type="button" id="clearLobbyCodesBtn" class="px-3 py-1.5 rounded-lg bg-hudpanel hover:bg-white/10 border border-white/10 text-slate-300 font-bold text-xs uppercase tracking-wider transition">🧹 Effacer</button>
-          </div>
-        </div>
-
-        <form id="lobbyAccessForm" class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
-          <div class="md:col-span-3">
-            <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">ID Salle (Room ID)</label>
-            <div class="flex gap-1.5">
-              <input type="text" id="lobbyRoomId" inputmode="numeric" placeholder="Ex: 1234567" class="w-full hud-inner px-3 py-2 text-xs font-mono font-bold text-white focus:outline-none focus:border-emerald-400" />
-              <button type="button" id="copyRoomIdBtn" class="px-2.5 py-2 rounded-lg bg-hudpanel hover:bg-emerald-600 border border-white/10 text-xs font-bold text-white shrink-0" title="Copier ID Salle">📋</button>
-            </div>
-          </div>
-          <div class="md:col-span-3">
-            <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Mot de passe (MDP)</label>
-            <div class="flex gap-1.5">
-              <input type="text" id="lobbyRoomPwd" placeholder="Ex: 2026" class="w-full hud-inner px-3 py-2 text-xs font-mono font-bold text-white focus:outline-none focus:border-emerald-400" />
-              <button type="button" id="copyRoomPwdBtn" class="px-2.5 py-2 rounded-lg bg-hudpanel hover:bg-emerald-600 border border-white/10 text-xs font-bold text-white shrink-0" title="Copier MDP">📋</button>
-            </div>
-          </div>
-          <div class="md:col-span-4">
-            <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Teamcode (Regroupement Squad)</label>
-            <div class="flex gap-1.5">
-              <input type="text" id="lobbyTeamcode" inputmode="numeric" placeholder="Ex: 8492014" class="w-full hud-inner px-3 py-2 text-xs font-mono font-bold text-white focus:outline-none focus:border-emerald-400" />
-              <button type="button" id="copyTeamcodeBtn" class="px-2.5 py-2 rounded-lg bg-hudpanel hover:bg-emerald-600 border border-white/10 text-xs font-bold text-white shrink-0" title="Copier Teamcode">📋</button>
-            </div>
-          </div>
-          <div class="md:col-span-2">
-            <button type="submit" id="saveLobbyCodesBtn" class="w-full py-2 px-3 rounded-lg bg-accent hover:bg-red-500 text-white font-bold text-xs uppercase tracking-wider transition">💾 Publier</button>
-          </div>
-        </form>
-
-        <div id="lobbyLastUpdatedText" class="font-mono text-[11px] text-slate-400">En attente des codes du lobby...</div>
+        <button type="button" id="openLobbyModalBtn" class="hidden inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/60 text-emerald-300 hover:text-white text-xs font-extrabold uppercase tracking-wider shadow-lg transition">
+          <span id="lobbyCodesLiveDot" class="hidden w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+          <span>🔑 Voir Teamcode, ID & MDP</span>
+          <span id="lobbyCodesReadyTag" class="hidden px-2 py-0.5 rounded-full bg-emerald-500/25 border border-emerald-400/50 font-mono text-[9px] text-emerald-200 normal-case">Codes prêts</span>
+        </button>
       </div>
 
       <!-- Command Center Hero Banner -->
@@ -371,30 +335,30 @@
               <div id="stepCheckin" class="relative z-10 flex flex-col items-center text-center px-1 py-2 rounded-lg border border-transparent transition">
                 <div class="step-dot w-3 h-3 rounded-full bg-slate-600 ring-4 ring-hudcard mb-2"></div>
                 <div class="font-mono text-sm xl:text-base font-bold text-white" id="timeCheckin">14h15</div>
-                <div class="text-[9px] font-bold uppercase tracking-wider text-slate-400 leading-tight">Check-in</div>
-                <div class="font-mono text-[8px] text-slate-500">H-45</div>
+                <div class="text-[9px] font-bold uppercase tracking-wider text-slate-400 leading-tight">Fin inscr.</div>
+                <div class="font-mono text-[8px] text-slate-500">45 min avant</div>
               </div>
               <div id="stepLobby" class="relative z-10 flex flex-col items-center text-center px-1 py-2 rounded-lg border border-transparent transition">
                 <div class="step-dot w-3 h-3 rounded-full bg-slate-600 ring-4 ring-hudcard mb-2"></div>
                 <div class="font-mono text-sm xl:text-base font-bold text-white" id="timeLobby">14h30</div>
-                <div class="text-[9px] font-bold uppercase tracking-wider text-slate-400 leading-tight">Lobby</div>
-                <div class="font-mono text-[8px] text-slate-500">H-30</div>
+                <div class="text-[9px] font-bold uppercase tracking-wider text-slate-400 leading-tight">Codes Lobby</div>
+                <div class="font-mono text-[8px] text-slate-500">30 min avant</div>
               </div>
               <div id="stepRoom" class="relative z-10 flex flex-col items-center text-center px-1 py-2 rounded-lg border border-transparent transition">
                 <div class="step-dot w-3 h-3 rounded-full bg-slate-600 ring-4 ring-hudcard mb-2"></div>
                 <div class="font-mono text-sm xl:text-base font-bold text-white" id="timeRoom">14h55</div>
-                <div class="text-[9px] font-bold uppercase tracking-wider text-slate-400 leading-tight">En room</div>
-                <div class="font-mono text-[8px] text-slate-500">H-5</div>
+                <div class="text-[9px] font-bold uppercase tracking-wider text-slate-400 leading-tight">En salle</div>
+                <div class="font-mono text-[8px] text-slate-500">5 min avant</div>
               </div>
               <div id="stepStart" class="relative z-10 flex flex-col items-center text-center px-1 py-2 rounded-lg border border-transparent transition">
                 <div class="step-dot w-3 h-3 rounded-full bg-slate-600 ring-4 ring-hudcard mb-2"></div>
                 <div class="font-mono text-sm xl:text-base font-bold text-white" id="timeStart">15h00</div>
-                <div class="text-[9px] font-bold uppercase tracking-wider text-slate-400 leading-tight">Start</div>
-                <div class="font-mono text-[8px] text-slate-500">H-0</div>
+                <div class="text-[9px] font-bold uppercase tracking-wider text-slate-400 leading-tight">Début</div>
+                <div class="font-mono text-[8px] text-slate-500">Lancement</div>
               </div>
             </div>
             <div id="h5RoomAlertBanner" class="hidden mt-2.5 rounded-lg bg-accent/15 border border-accent/60 px-3 py-2 text-[11px] font-bold text-red-200 text-center animate-pulse">
-              ⚠️ H-5 ATTEINT — Toute la squad doit être dans la room maintenant (5 min avant le lancement) !
+              ⚠️ PLUS QUE 5 MINUTES — Toute l'équipe doit être dans la salle maintenant !
             </div>
           </div>
 
@@ -434,8 +398,8 @@
       <div class="hud-card p-5 md:p-6">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
           <div>
-            <h2 class="font-esport text-3xl font-extrabold text-white leading-none">LINE-UP DU JOUR <span class="text-slate-400 text-xl" id="lineupSlotLabel">(15h00)</span></h2>
-            <p class="text-xs text-slate-400 mt-1">4 titulaires maximum + 1 remplaçant actif</p>
+            <h2 class="font-esport text-3xl font-extrabold text-white leading-none">JOUEURS DU JOUR <span class="text-slate-400 text-xl" id="lineupSlotLabel">(15h00)</span></h2>
+            <p class="text-xs text-slate-400 mt-1">4 titulaires maximum + remplaçants en réserve</p>
           </div>
           <span id="lineupStatusBadge" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wider"></span>
         </div>
@@ -521,12 +485,12 @@
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div class="space-y-2">
-            <label class="block text-xs font-bold uppercase tracking-wider text-accent">🎯 Drop Principal</label>
+            <label class="block text-xs font-bold uppercase tracking-wider text-accent">🎯 Zone d'atterrissage principale</label>
             <input type="text" id="mapPrimaryName" class="w-full hud-inner px-3.5 py-2.5 text-sm font-bold text-white focus:outline-none focus:border-accent" />
             <textarea id="mapPrimaryDetails" rows="3" class="w-full hud-inner px-3.5 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-accent"></textarea>
           </div>
           <div class="space-y-2">
-            <label class="block text-xs font-bold uppercase tracking-wider text-amberpro">🛡️ Drop de Secours</label>
+            <label class="block text-xs font-bold uppercase tracking-wider text-amberpro">🛡️ Zone de secours</label>
             <input type="text" id="mapBackupName" class="w-full hud-inner px-3.5 py-2.5 text-sm font-bold text-white focus:outline-none focus:border-amberpro" />
             <textarea id="mapBackupDetails" rows="3" class="w-full hud-inner px-3.5 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-amberpro"></textarea>
           </div>
@@ -555,7 +519,7 @@
 
       <!-- Debrief Journal -->
       <div class="hud-card p-5 space-y-4">
-        <h2 class="font-esport text-2xl font-extrabold text-white">📝 JOURNAL DE DÉBRIEFING</h2>
+        <h2 class="font-esport text-2xl font-extrabold text-white">📝 BILAN APRÈS MATCH</h2>
         <form id="debriefForm" class="grid grid-cols-2 sm:grid-cols-12 gap-2.5 hud-inner p-3.5">
           <div class="col-span-2 sm:col-span-3">
             <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Date</label>
@@ -585,7 +549,7 @@
     <section id="tab-roster" class="tab-panel space-y-6">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 class="font-esport text-4xl font-extrabold text-white leading-none">ROSTER & DISCIPLINE</h1>
+          <h1 class="font-esport text-4xl font-extrabold text-white leading-none">ÉQUIPE & DISCIPLINE</h1>
           <p class="text-xs text-slate-400 mt-1">Joueurs officiels ITREIGN E-SPORT • ID Free Fire & Statut discipline</p>
         </div>
         <button id="addPlayerBtn" class="px-4 py-2 rounded-lg bg-accent hover:bg-red-500 text-white font-bold text-xs uppercase tracking-wider cta-glow transition">
@@ -600,7 +564,7 @@
       <div id="regSection" class="hud-card p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div class="font-mono text-[10px] font-bold uppercase tracking-widest text-amberpro">REGISTRATION TOURNOIS & SCRIMS</div>
+            <div class="font-mono text-[10px] font-bold uppercase tracking-widest text-amberpro">LISTE D'INSCRIPTION (TOURNOIS & SCRIMS)</div>
             <h2 class="font-esport text-3xl font-extrabold text-white leading-none mt-0.5">📋 REG — ITREIGN E-SPORT</h2>
           </div>
           <button type="button" id="copyRegBtn" class="px-4 py-2 rounded-lg bg-accent hover:bg-red-500 text-white font-bold text-xs uppercase tracking-wider cta-glow transition">
@@ -830,16 +794,16 @@
       <span class="text-sm leading-none mb-0.5">⚡</span><span>Accueil</span>
     </button>
     <button data-tab="calendar" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 rounded-lg text-[9px] font-bold transition">
-      <span class="text-sm leading-none mb-0.5">📅</span><span>Scrims</span>
+      <span class="text-sm leading-none mb-0.5">📅</span><span>Planning</span>
     </button>
     <button data-tab="results" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 rounded-lg text-[9px] font-bold transition">
-      <span class="text-sm leading-none mb-0.5">📊</span><span>Stats</span>
+      <span class="text-sm leading-none mb-0.5">📊</span><span>Scores</span>
     </button>
     <button data-tab="strategy" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 rounded-lg text-[9px] font-bold transition">
-      <span class="text-sm leading-none mb-0.5">🗺️</span><span>Strat</span>
+      <span class="text-sm leading-none mb-0.5">🗺️</span><span>Tactique</span>
     </button>
     <button data-tab="roster" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 rounded-lg text-[9px] font-bold transition">
-      <span class="text-sm leading-none mb-0.5">👥</span><span>Roster</span>
+      <span class="text-sm leading-none mb-0.5">👥</span><span>Équipe</span>
     </button>
     <button data-tab="comms" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 rounded-lg text-[9px] font-bold transition relative">
       <span class="text-sm leading-none mb-0.5">💬</span><span>Chat</span>
@@ -849,6 +813,54 @@
   </nav>
 
   <!-- ==================== MODALS ==================== -->
+
+  <!-- MODAL: LOBBY & TEAMCODE ACCESS (COLLABORATIVE H-30) -->
+  <div id="lobbyAccessModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="hud-card border-emerald-500/50 max-w-md w-full p-5 space-y-4 relative overflow-hidden max-h-[90vh] overflow-y-auto">
+      <div class="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-emerald-400 via-sky-400 to-transparent"></div>
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span class="font-mono text-[10px] font-bold uppercase tracking-widest text-emerald-400">MODIFIABLE PAR TOUS LES JOUEURS</span>
+          </div>
+          <h3 class="font-esport text-2xl font-extrabold text-white leading-none mt-0.5">🔑 CODES DU LOBBY (ID, MDP & TEAMCODE)</h3>
+        </div>
+        <button type="button" class="close-modal text-slate-400 hover:text-white text-xl font-bold leading-none px-1">✕</button>
+      </div>
+
+      <form id="lobbyAccessForm" class="space-y-3">
+        <div>
+          <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">ID Salle (Room ID)</label>
+          <div class="flex gap-1.5">
+            <input type="text" id="lobbyRoomId" inputmode="numeric" placeholder="Ex: 1234567" class="w-full hud-inner px-3 py-2 text-xs font-mono font-bold text-white focus:outline-none focus:border-emerald-400" />
+            <button type="button" id="copyRoomIdBtn" class="px-3 py-2 rounded-lg bg-hudpanel hover:bg-emerald-600 border border-white/10 text-xs font-bold text-white shrink-0" title="Copier ID Salle">📋 Copier</button>
+          </div>
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Mot de passe (MDP)</label>
+          <div class="flex gap-1.5">
+            <input type="text" id="lobbyRoomPwd" placeholder="Ex: 2026" class="w-full hud-inner px-3 py-2 text-xs font-mono font-bold text-white focus:outline-none focus:border-emerald-400" />
+            <button type="button" id="copyRoomPwdBtn" class="px-3 py-2 rounded-lg bg-hudpanel hover:bg-emerald-600 border border-white/10 text-xs font-bold text-white shrink-0" title="Copier MDP">📋 Copier</button>
+          </div>
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Teamcode (Regroupement Squad)</label>
+          <div class="flex gap-1.5">
+            <input type="text" id="lobbyTeamcode" inputmode="numeric" placeholder="Ex: 8492014" class="w-full hud-inner px-3 py-2 text-xs font-mono font-bold text-white focus:outline-none focus:border-emerald-400" />
+            <button type="button" id="copyTeamcodeBtn" class="px-3 py-2 rounded-lg bg-hudpanel hover:bg-emerald-600 border border-white/10 text-xs font-bold text-white shrink-0" title="Copier Teamcode">📋 Copier</button>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <button type="submit" id="saveLobbyCodesBtn" class="flex-1 py-2.5 px-3 rounded-lg bg-accent hover:bg-red-500 text-white font-bold text-xs uppercase tracking-wider transition">💾 Enregistrer</button>
+          <button type="button" id="copyAllLobbyBtn" class="py-2.5 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase tracking-wider transition">📋 Tout copier</button>
+          <button type="button" id="clearLobbyCodesBtn" class="py-2.5 px-3 rounded-lg bg-hudpanel hover:bg-white/10 border border-white/10 text-slate-300 font-bold text-xs uppercase tracking-wider transition">🧹 Effacer</button>
+        </div>
+      </form>
+
+      <div id="lobbyLastUpdatedText" class="font-mono text-[11px] text-slate-400 pt-2 border-t border-white/10">En attente des codes du lobby...</div>
+    </div>
+  </div>
 
   <!-- MODAL: ADD MATCH / MAP RESULT (ADMIN) -->
   <div id="addMatchModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
@@ -2558,10 +2570,10 @@
         if (lockBanner) {
           if (lockedRaw) {
             lockBanner.className = 'rounded-lg px-3 py-2 text-[11px] font-bold leading-snug border border-accent/60 bg-accent/15 text-red-200';
-            lockBanner.innerHTML = `🔒 CHECK-IN VERROUILLÉ (H-45 atteint) — Il n'est plus possible de modifier sa présence, son statut ou son nombre de maps à moins de 45 minutes du match. Contacte l'Admin dans le Support en cas d'urgence.${isAdmin ? ' <span class="inline-block mt-1 px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px]">🛡️ Override Admin actif</span>' : ''}`;
+            lockBanner.innerHTML = `🔒 INSCRIPTIONS FERMÉES (45 min avant le match) — Impossible de changer sa présence ou ses maps maintenant. Contacte l'Admin dans le Support en cas d'urgence.${isAdmin ? ' <span class="inline-block mt-1 px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px]">🛡️ Accès Admin actif</span>' : ''}`;
           } else {
             lockBanner.className = 'rounded-lg px-3 py-2 text-[11px] font-semibold leading-snug border border-amberpro/35 bg-amberpro/10 text-amberpro';
-            lockBanner.textContent = `⏳ Verrouillage automatique à ${slot.checkin} — Plus aucune modification possible 45 min avant le match.`;
+            lockBanner.textContent = `⏳ Fin des inscriptions à ${slot.checkin} (45 min avant) — Plus aucun changement possible après.`;
           }
         }
 
@@ -2575,12 +2587,12 @@
           if (qBtn) {
             qBtn.disabled = true;
             qBtn.className = 'w-full py-3 px-4 rounded-xl bg-hudpanel border border-white/10 text-slate-500 font-esport text-xl font-extrabold tracking-wider cursor-not-allowed flex items-center justify-center gap-2';
-            qBtn.innerHTML = '<span>🔒</span> CHECK-IN VERROUILLÉ (H-45)';
+            qBtn.innerHTML = '<span>🔒</span> INSCRIPTIONS FERMÉES';
           }
           if (sBtn) {
             sBtn.disabled = true;
             sBtn.className = 'w-full py-2 px-4 rounded-lg bg-hudpanel border border-white/10 text-slate-500 font-bold text-xs uppercase tracking-wider cursor-not-allowed flex items-center justify-center gap-2';
-            sBtn.innerHTML = '<span>🔒</span> Modifications bloquées (H-45)';
+            sBtn.innerHTML = '<span>🔒</span> Changements bloqués';
           }
         }
 
@@ -2590,7 +2602,7 @@
         if (hardLocked) {
           cancelBtn.disabled = true;
           cancelBtn.className = 'w-full py-2 px-3 rounded-lg bg-hudpanel border border-white/10 text-slate-500 text-[11px] font-bold cursor-not-allowed flex items-center justify-center gap-1.5 text-center';
-          cancelBtn.innerHTML = '<span>🔒</span> Verrouillé (H-45 dépassé) — Contacter l\'Admin';
+          cancelBtn.innerHTML = '<span>🔒</span> Trop tard pour annuler — Contacter l\'Admin';
         } else {
           cancelBtn.disabled = false;
           cancelBtn.className = 'w-full py-2 px-4 rounded-lg bg-red-950/60 hover:bg-accent/25 border border-accent/40 text-red-300 hover:text-white text-xs font-bold uppercase tracking-wider transition flex items-center justify-center gap-2 cursor-pointer';
@@ -2669,9 +2681,9 @@
           tagEl.className = 'font-mono text-[10px] font-bold uppercase tracking-widest text-amberpro';
           tagEl.textContent = `MON STATUT • ${info.day.toUpperCase()} ${slot.short}`;
           titleEl.className = 'font-esport text-2xl md:text-3xl font-extrabold text-white leading-tight tracking-wide';
-          titleEl.textContent = `🔄 VOUS ÊTES SUB (REMPLAÇANT #${subPos}) POUR LE PROCHAIN SCRIM (${slot.short})`;
+          titleEl.textContent = `🔄 VOUS ÊTES REMPLAÇANT (#${subPos}) POUR LE PROCHAIN SCRIM (${slot.short})`;
           subEl.className = 'text-xs font-semibold text-amber-200 mt-1';
-          subEl.textContent = `Vous êtes prêt en réserve (${myMapLabel}) en cas de désistement d'un titulaire.`;
+          subEl.textContent = `Vous êtes prêt en réserve (${myMapLabel}) si un titulaire se désiste.`;
           return;
         }
 
@@ -2683,8 +2695,8 @@
         titleEl.textContent = `⏸️ VOUS NE JOUEZ PAS LE PROCHAIN SCRIM (${slot.short})`;
         subEl.className = 'text-xs font-medium text-slate-400 mt-1';
         subEl.textContent = pastH45
-          ? 'Check-in verrouillé — Vous n\'êtes pas dans la line-up de cette session.'
-          : 'Vous n\'avez pas encore confirmé votre présence. Cliquez ci-dessous pour rejoindre en Titulaire ou Sub.';
+          ? 'Inscriptions fermées — Vous ne jouez pas sur cette session.'
+          : 'Vous n\'êtes pas encore inscrit. Cliquez ci-dessous pour jouer ou être remplaçant.';
       }
 
       // Dashboard
@@ -2704,7 +2716,7 @@
         if (cancelState.isCancelled) {
           noScrimBanner.classList.remove('hidden');
           document.getElementById('noScrimTitle').textContent = cancelState.autoIncomplete && !cancelState.manual
-            ? `🚫 PAS DE SCRIM — ROSTER INCOMPLET (${cancelState.confirmedCount}/4 joueurs confirmés à H-45)`
+            ? `🚫 PAS DE SCRIM — PAS ASSEZ DE JOUEURS (${cancelState.confirmedCount}/4 inscrits)`
             : `🚫 PAS DE SCRIM — ${cancelState.reason.toUpperCase()}`;
           document.getElementById('noScrimSubtitle').textContent = `Créneau ${info.day} ${slot.short} • Raison : ${cancelState.reason}`;
         } else {
@@ -2766,15 +2778,15 @@
             btn.className = 'w-full py-3 px-4 rounded-xl bg-hudpanel border border-white/10 text-slate-500 font-esport text-xl font-extrabold tracking-wider cursor-not-allowed flex items-center justify-center gap-2';
           } else {
             btn.classList.remove('hidden');
-            btn.disabled = false; btn.innerHTML = `<span>✅</span> CONFIRMER TITULAIRE`;
+            btn.disabled = false; btn.innerHTML = `<span>✅</span> JE JOUE (TITULAIRE)`;
             btn.className = 'w-full py-3.5 px-4 rounded-xl bg-accent hover:bg-red-500 text-white font-esport text-2xl font-extrabold tracking-wider cta-glow transition flex items-center justify-center gap-2';
           }
 
           if (myEntry.status === 'sub') {
-            subBtn.innerHTML = `<span>🟡</span> SUB CONFIRMÉ (${myEntry.mapCount})`;
+            subBtn.innerHTML = `<span>🟡</span> REMPLAÇANT CONFIRMÉ (${myEntry.mapCount})`;
             subBtn.className = 'w-full py-2.5 px-4 rounded-lg bg-amberpro text-black font-extrabold text-xs uppercase tracking-wider transition flex items-center justify-center gap-2';
           } else {
-            subBtn.innerHTML = `<span>🔄</span> Confirmer en tant que Sub (Remplaçant)`;
+            subBtn.innerHTML = `<span>🔄</span> Je suis Remplaçant`;
             subBtn.className = 'w-full py-2.5 px-4 rounded-lg bg-amberpro/15 hover:bg-amberpro/25 border border-amberpro/45 text-amberpro font-bold text-xs uppercase tracking-wider transition flex items-center justify-center gap-2';
           }
         }
@@ -2802,7 +2814,7 @@
             grid.innerHTML += `
               <div class="hud-inner p-3.5 border border-dashed border-accent/50 flex flex-col items-center justify-center text-center min-h-[104px]">
                 <span class="text-lg text-accent">⚠</span>
-                <div class="font-esport text-lg font-bold text-accent">SLOT LIBRE #${i + 1}</div>
+                <div class="font-esport text-lg font-bold text-accent">PLACE LIBRE #${i + 1}</div>
               </div>`;
           }
         }
@@ -2814,8 +2826,8 @@
         if (allSubs.length > 0) {
           subBox.innerHTML = `
             <div class="flex items-center justify-between gap-2">
-              <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-amberpro">🔄 REMPLAÇANTS / SUBS CONFIRMÉS (${allSubs.length})</span>
-              <span class="font-mono text-[10px] text-slate-400">Ordre de priorité FIFO</span>
+              <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-amberpro">🔄 REMPLAÇANTS EN RÉSERVE (${allSubs.length})</span>
+              <span class="font-mono text-[10px] text-slate-400">1er inscrit = 1er appelé</span>
             </div>
             <div class="space-y-2">
               ${allSubs.map((subP, idx) => {
@@ -2844,7 +2856,7 @@
             toast('🔴 Disponibilité Sub annulée');
           }));
         } else {
-          subBox.innerHTML = `<div class="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-400">🔄 REMPLAÇANTS / SUBS CONFIRMÉS (0)</div><div class="text-xs text-slate-400">Aucun remplaçant inscrit en réserve sur ce créneau.</div>`;
+          subBox.innerHTML = `<div class="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-400">🔄 REMPLAÇANTS EN RÉSERVE (0)</div><div class="text-xs text-slate-400">Aucun remplaçant inscrit en réserve sur ce créneau.</div>`;
         }
 
         renderTactics();
@@ -2973,26 +2985,34 @@
       function renderLobbyAccess() {
         const info = getUpcomingSlotInfo();
         const slot = getSlots()[info.slotKey];
-        const lockedBar = document.getElementById('lobbyAccessLockedBar');
-        const card = document.getElementById('lobbyAccessCard');
+        const lockedBtn = document.getElementById('lobbyAccessLockedBtn');
+        const openBtn = document.getElementById('openLobbyModalBtn');
+        const liveDot = document.getElementById('lobbyCodesLiveDot');
+        const readyTag = document.getElementById('lobbyCodesReadyTag');
+        const modal = document.getElementById('lobbyAccessModal');
         const unlockTxt = document.getElementById('lobbyUnlockTimeText');
-        if (!lockedBar || !card) return;
+        if (!lockedBtn || !openBtn) return;
 
         if (unlockTxt) unlockTxt.textContent = slot.h30;
 
         const isOpen = isLobbyAccessWindowOpen(info.day, info.slotKey, info.isTomorrow);
         if (!isOpen) {
-          card.classList.add('hidden');
-          lockedBar.classList.remove('hidden');
+          openBtn.classList.add('hidden');
+          lockedBtn.classList.remove('hidden');
+          if (modal) modal.classList.add('hidden');
           return;
         }
 
-        lockedBar.classList.add('hidden');
-        card.classList.remove('hidden');
+        lockedBtn.classList.add('hidden');
+        openBtn.classList.remove('hidden');
 
         const expectedSlotId = getCurrentLobbySlotId(info.slotKey);
         const raw = state.lobbyAccess || {};
         const valid = raw.slotId === expectedSlotId ? raw : { roomId: '', roomPwd: '', teamcode: '', updatedBy: '', updatedAt: '' };
+        const hasCodes = Boolean((valid.roomId || '').trim() || (valid.roomPwd || '').trim() || (valid.teamcode || '').trim());
+
+        if (liveDot) liveDot.classList.toggle('hidden', !hasCodes);
+        if (readyTag) readyTag.classList.toggle('hidden', !hasCodes);
 
         [['lobbyRoomId', valid.roomId], ['lobbyRoomPwd', valid.roomPwd], ['lobbyTeamcode', valid.teamcode]].forEach(([id, val]) => {
           const el = document.getElementById(id);
@@ -3008,7 +3028,7 @@
         const metaEl = document.getElementById('lobbyLastUpdatedText');
         if (metaEl) {
           metaEl.textContent = valid.updatedBy
-            ? `Dernière mise à jour par ${valid.updatedBy} à ${valid.updatedAt}`
+            ? `Mis à jour par ${valid.updatedBy} à ${valid.updatedAt}`
             : 'En attente des codes du lobby (n\'importe quel joueur peut les publier)...';
         }
       }
@@ -3043,16 +3063,16 @@
           const h = Math.floor(safe / 3600000), m = Math.floor((safe % 3600000) / 60000), s = Math.floor((safe % 60000) / 1000);
           digitsEl.textContent = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
           if (now >= roomT && now < target) {
-            phaseEl.textContent = '⚠️ H-5 • SQUAD COMPLÈTE EN ROOM !';
+            phaseEl.textContent = '⚠️ PLUS QUE 5 MIN — TOUT LE MONDE EN SALLE !';
             steps[2].classList.add('bg-accent/15', 'border-accent/60', 'animate-pulse');
             steps[2].querySelector('.step-dot').className = 'step-dot w-3 h-3 rounded-full bg-accent ring-4 ring-hudcard mb-2 animate-pulse';
             if (h5Banner) h5Banner.classList.remove('hidden');
           } else if (now >= lobbyT && now < roomT) {
-            phaseEl.textContent = '🔑 LOBBY & CODES OUVERTS (H-30)';
+            phaseEl.textContent = '🔑 CODES DU LOBBY DISPONIBLES !';
             steps[1].classList.add('bg-amberpro/10', 'border-amberpro/40');
             steps[1].querySelector('.step-dot').className = 'step-dot w-3 h-3 rounded-full bg-amberpro ring-4 ring-hudcard mb-2 animate-pulse';
           } else if (now >= checkinT && now < lobbyT) {
-            phaseEl.textContent = '🔒 CHECK-IN VERROUILLÉ (H-45)';
+            phaseEl.textContent = '🔒 INSCRIPTIONS FERMÉES';
             steps[0].classList.add('bg-amberpro/10', 'border-amberpro/40');
             steps[0].querySelector('.step-dot').className = 'step-dot w-3 h-3 rounded-full bg-amberpro ring-4 ring-hudcard mb-2 animate-pulse';
           } else phaseEl.textContent = `Début du scrim (${slot.short}) dans`;
@@ -3959,6 +3979,12 @@
       });
 
       // Lobby & Teamcode Collaborative Handlers (Open to all connected players)
+      document.getElementById('openLobbyModalBtn').addEventListener('click', () => {
+        sfx.click();
+        renderLobbyAccess();
+        document.getElementById('lobbyAccessModal').classList.remove('hidden');
+      });
+
       document.getElementById('lobbyAccessForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         if (isSpectator && !isAdmin) { sfx.error(); return toast('Choisis un profil joueur pour publier les codes'); }
