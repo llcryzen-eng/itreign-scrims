@@ -639,7 +639,27 @@
       </div>
 
       <!-- VIEW 1: MAP-BY-MAP RESULTS -->
-      <div id="resultsMapsView" class="space-y-4">
+      <div id="resultsMapsView" class="space-y-5">
+
+        <!-- AUTO-GENERATED 5-MAP LIVE SESSION SHEET -->
+        <div id="liveSessionResultsSection" class="hud-card border-emerald-500/40 p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span class="font-mono text-[10px] font-bold uppercase tracking-widest text-emerald-400">GRILLE AUTO 5 MAPS • SESSION CONFIRMÉE</span>
+              </div>
+              <h2 class="font-esport text-2xl md:text-3xl font-extrabold text-white leading-none mt-0.5" id="liveSessionTitle">🔥 FEUILLE DE MATCH EN DIRECT</h2>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="addExtraLiveMapBtn" class="hidden px-3 py-1.5 rounded-lg bg-hudpanel hover:bg-white/10 border border-white/10 text-sky-400 font-bold text-xs uppercase tracking-wider transition">+ Map supplémentaire</button>
+              <button type="button" id="archiveLiveSessionBtn" class="hidden px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase tracking-wider transition">✅ Archiver la session</button>
+            </div>
+          </div>
+          <div id="liveSessionStatusNote" class="hidden text-xs text-slate-400 italic"></div>
+          <div id="liveSessionMapsGrid" class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3.5"></div>
+        </div>
+
         <div id="resultsMapsSummary" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
         <div id="resultsMapsGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
       </div>
@@ -1420,6 +1440,7 @@
           scrimCancelled: { afternoon: false, evening: false },
           cancelReason: { afternoon: '', evening: '' },
           lobbyAccess: { slotId: '', roomId: '', roomPwd: '', teamcode: '', updatedBy: '', updatedAt: '', updatedTs: 0 },
+          liveSessionMaps: { sessionKey: '', maps: [] },
           adminPassword: 'itreign2026',
           resetPassword: 'RESET-ITREIGN'
         };
@@ -1974,6 +1995,7 @@
           scrimCancelled: state.scrimCancelled || { afternoon: false, evening: false },
           cancelReason: state.cancelReason || { afternoon: '', evening: '' },
           lobbyAccess: state.lobbyAccess || { slotId: '', roomId: '', roomPwd: '', teamcode: '', updatedBy: '', updatedAt: '', updatedTs: 0 },
+          liveSessionMaps: state.liveSessionMaps || { sessionKey: '', maps: [] },
           adminPassword: state.adminPassword || 'itreign2026',
           resetPassword: state.resetPassword || 'RESET-ITREIGN',
           updatedAt: new Date().toISOString()
@@ -2172,7 +2194,7 @@
 
       function applyAdminPermissions() {
         renderAdminControls();
-        ['resetWeekBtn', 'addPlayerBtn', 'openSanctionModalBtn', 'resetAllSanctionsBtn', 'debriefForm', 'importJsonBtn', 'factoryResetBtn', 'addRegulationForm', 'addTacticForm', 'addRegNoTagForm', 'supportAdminViewBadge', 'editTournamentBtn', 'editMvpBtn', 'openScrimTimesBtn', 'openManageMapsDashBtn', 'openManageMapsStratBtn', 'openScrimCancelBtn', 'bannerManageScrimBtn', 'openAddMatchBtn'].forEach((id) => {
+        ['resetWeekBtn', 'addPlayerBtn', 'openSanctionModalBtn', 'resetAllSanctionsBtn', 'debriefForm', 'importJsonBtn', 'factoryResetBtn', 'addRegulationForm', 'addTacticForm', 'addRegNoTagForm', 'supportAdminViewBadge', 'editTournamentBtn', 'editMvpBtn', 'openScrimTimesBtn', 'openManageMapsDashBtn', 'openManageMapsStratBtn', 'openScrimCancelBtn', 'bannerManageScrimBtn', 'openAddMatchBtn', 'addExtraLiveMapBtn', 'archiveLiveSessionBtn'].forEach((id) => {
           const el = document.getElementById(id);
           if (el) el.classList.toggle('hidden', !isAdmin);
         });
@@ -3790,7 +3812,192 @@
         return `Top ${n}`;
       }
 
+      function buildDefaultLiveSessionMaps(sessionKey, lineup) {
+        const mapList = getMapList();
+        const confirmedPlayers = [
+          ...lineup.starters.map((p) => ({ playerId: p.id, name: p.name, isSub: !!p.promotedSub, kills: 0 })),
+          ...(lineup.allSubs || []).map((p) => ({ playerId: p.id, name: p.name, isSub: true, kills: 0 }))
+        ];
+        const maps = [];
+        for (let i = 0; i < 5; i++) {
+          maps.push({
+            id: `lm_${sessionKey}_${i + 1}`,
+            mapIndex: i + 1,
+            mapName: mapList[i % mapList.length] || `Map ${i + 1}`,
+            placement: null,
+            saved: false,
+            playerKills: confirmedPlayers.map((cp) => ({ ...cp }))
+          });
+        }
+        return { sessionKey, maps };
+      }
+
+      function syncPlayersIntoLiveMaps(liveObj, lineup) {
+        const confirmedPlayers = [
+          ...lineup.starters.map((p) => ({ playerId: p.id, name: p.name, isSub: !!p.promotedSub })),
+          ...(lineup.allSubs || []).map((p) => ({ playerId: p.id, name: p.name, isSub: true }))
+        ];
+        liveObj.maps.forEach((m) => {
+          const existingMap = new Map((m.playerKills || []).map((pk) => [pk.playerId, pk]));
+          confirmedPlayers.forEach((cp) => {
+            if (!existingMap.has(cp.playerId)) {
+              m.playerKills.push({ playerId: cp.playerId, name: cp.name, isSub: cp.isSub, kills: 0 });
+            } else {
+              existingMap.get(cp.playerId).name = getLivePlayerName(cp.playerId, cp.name);
+            }
+          });
+        });
+      }
+
+      function upsertLiveMapIntoHistory(m, dateStr, slotKey) {
+        if (!m.placement) return;
+        const activeKills = (m.playerKills || []).filter((pk) => !pk.isSub || (Number(pk.kills) || 0) > 0);
+        const usedPlayers = activeKills.length >= 4 ? activeKills : (m.playerKills || []).slice(0, 4);
+        const totalKills = (m.playerKills || []).reduce((s, pk) => s + (Number(pk.kills) || 0), 0);
+        const points = (FF_PLACEMENT_PTS[m.placement] ?? 0) + totalKills;
+        const entry = {
+          id: m.id,
+          date: dateStr,
+          slotKey,
+          mapName: m.mapName,
+          placement: Number(m.placement),
+          totalKills,
+          points,
+          playerKills: usedPlayers.map((pk) => ({
+            playerId: pk.playerId,
+            name: getLivePlayerName(pk.playerId, pk.name),
+            kills: Number(pk.kills) || 0
+          })),
+          createdAt: m.savedAt || Date.now()
+        };
+        if (!state.matchHistory) state.matchHistory = [];
+        const idx = state.matchHistory.findIndex((x) => x.id === m.id);
+        if (idx !== -1) state.matchHistory[idx] = entry;
+        else state.matchHistory.push(entry);
+      }
+
+      function renderLiveSessionMaps() {
+        const info = getUpcomingSlotInfo();
+        const slot = getSlots()[info.slotKey];
+        const lineup = getSlotLineup(info.day, info.slotKey);
+        const cancelState = getScrimCancelState(info.day, info.slotKey, info.isTomorrow);
+        const dateStr = new Date().toISOString().slice(0, 10);
+        const sessionKey = `${dateStr}_${info.slotKey}`;
+
+        const titleEl = document.getElementById('liveSessionTitle');
+        const noteEl = document.getElementById('liveSessionStatusNote');
+        const grid = document.getElementById('liveSessionMapsGrid');
+        if (!grid) return;
+
+        if (titleEl) titleEl.textContent = `🔥 FEUILLE DE MATCH — ${info.day.toUpperCase()} ${slot.short}`;
+
+        const isConfirmed = lineup.starters.length >= 4 && !cancelState.isCancelled;
+        if (!isConfirmed) {
+          grid.innerHTML = '';
+          noteEl.classList.remove('hidden');
+          noteEl.textContent = cancelState.isCancelled
+            ? `🚫 Session annulée (${cancelState.reason}).`
+            : `⏳ La grille automatique des 5 maps apparaîtra dès que 4 titulaires seront confirmés (${lineup.starters.length}/4 actuellement).`;
+          return;
+        }
+
+        noteEl.classList.add('hidden');
+        if (!state.liveSessionMaps || state.liveSessionMaps.sessionKey !== sessionKey || !Array.isArray(state.liveSessionMaps.maps) || !state.liveSessionMaps.maps.length) {
+          state.liveSessionMaps = buildDefaultLiveSessionMaps(sessionKey, lineup);
+        } else {
+          syncPlayersIntoLiveMaps(state.liveSessionMaps, lineup);
+        }
+
+        const mapList = getMapList();
+        grid.innerHTML = state.liveSessionMaps.maps.map((m, idx) => {
+          const totalKills = (m.playerKills || []).reduce((s, pk) => s + (Number(pk.kills) || 0), 0);
+          const pts = m.placement ? ((FF_PLACEMENT_PTS[m.placement] ?? 0) + totalKills) : 0;
+          const isBooyah = Number(m.placement) === 1;
+          return `
+            <div class="hud-inner p-3.5 space-y-3 border ${m.saved ? (isBooyah ? 'border-amberpro/60' : 'border-emerald-500/45') : 'border-white/10'}">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 min-w-0 flex-1">
+                  <span class="font-mono text-[10px] font-bold text-slate-400 uppercase shrink-0">Map ${idx + 1}</span>
+                  ${isAdmin
+                    ? `<select data-lm-map="${idx}" class="lm-map-select flex-1 min-w-0 bg-hudpanel border border-white/10 rounded px-2 py-1 text-xs font-extrabold text-white">${mapList.map((mn) => `<option value="${escapeHtml(mn)}" ${mn === m.mapName ? 'selected' : ''}>${escapeHtml(mn)}</option>`).join('')}</select>`
+                    : `<span class="font-esport text-xl font-extrabold text-white truncate">— ${escapeHtml(m.mapName)}</span>`}
+                </div>
+                <span class="px-2 py-0.5 rounded font-mono text-[10px] font-bold shrink-0 ${m.saved ? 'bg-emerald-500/15 text-emerald-400' : 'bg-white/5 text-slate-400'}">${m.saved ? '✓ Sauvé' : 'En attente'}</span>
+              </div>
+
+              <!-- Placement Selector / Badge -->
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] font-bold uppercase text-slate-400">Placement :</span>
+                ${isAdmin
+                  ? `<select data-lm-top="${idx}" class="lm-top-select bg-hudpanel border border-white/10 rounded px-2 py-1 text-xs font-bold text-amberpro">
+                      <option value="" ${!m.placement ? 'selected' : ''}>⏳ En attente</option>
+                      ${[1,2,3,4,5,6,7,8,9,10,11,12].map((n) => `<option value="${n}" ${Number(m.placement) === n ? 'selected' : ''}>${getPlacementLabel(n)}</option>`).join('')}
+                    </select>`
+                  : `<span class="px-2 py-0.5 rounded font-mono text-xs font-bold ${isBooyah ? 'bg-amberpro text-black' : 'bg-hudpanel text-white'}">${m.placement ? getPlacementLabel(m.placement) : '⏳ En attente'}</span>`}
+              </div>
+
+              <!-- Players Kills List -->
+              <div class="space-y-1.5">
+                ${(m.playerKills || []).map((pk, pIdx) => `
+                  <div class="flex items-center justify-between gap-2 rounded bg-hudcard/80 border border-white/5 px-2.5 py-1.5 text-xs">
+                    <span class="font-bold text-slate-200 truncate">${escapeHtml(getLivePlayerName(pk.playerId, pk.name))}${pk.isSub ? ' <span class="text-[9px] text-amberpro font-mono">[SUB]</span>' : ''}</span>
+                    ${isAdmin ? `
+                      <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" data-lm-idx="${idx}" data-pk-idx="${pIdx}" data-delta="-1" class="lm-kill-step w-6 h-6 rounded bg-hudpanel hover:bg-white/15 border border-white/10 font-mono font-bold text-white">-</button>
+                        <input type="number" min="0" max="50" data-lm-idx="${idx}" data-pk-idx="${pIdx}" value="${pk.kills || 0}" class="lm-kill-input w-11 bg-hudpanel border border-white/10 rounded py-0.5 text-center font-mono text-xs font-extrabold text-accent" />
+                        <button type="button" data-lm-idx="${idx}" data-pk-idx="${pIdx}" data-delta="1" class="lm-kill-step w-6 h-6 rounded bg-hudpanel hover:bg-accent border border-white/10 font-mono font-bold text-white">+</button>
+                      </div>` : `<span class="font-mono font-extrabold text-accent">${pk.kills || 0} kill${(pk.kills || 0) > 1 ? 's' : ''}</span>`}
+                  </div>`).join('')}
+              </div>
+
+              <!-- Footer Totals + Save Button -->
+              <div class="pt-2 border-t border-white/10 flex items-center justify-between gap-2">
+                <div class="font-mono text-[11px]">
+                  <span class="text-slate-400">Squad :</span> <strong class="text-accent">${totalKills} kills</strong> · <strong class="text-emerald-400">${pts} pts</strong>
+                </div>
+                ${isAdmin ? `<button type="button" data-lm-save="${idx}" class="lm-save-btn px-2.5 py-1 rounded bg-accent hover:bg-red-500 text-white font-bold text-[10px] uppercase tracking-wider">💾 Enregistrer Map</button>` : ''}
+              </div>
+            </div>`;
+        }).join('');
+
+        if (isAdmin) {
+          grid.querySelectorAll('.lm-map-select').forEach((sel) => sel.addEventListener('change', () => {
+            const idx = parseInt(sel.dataset.lmMap, 10);
+            state.liveSessionMaps.maps[idx].mapName = sel.value;
+            sfx.click(); saveData();
+          }));
+          grid.querySelectorAll('.lm-top-select').forEach((sel) => sel.addEventListener('change', () => {
+            const idx = parseInt(sel.dataset.lmTop, 10);
+            state.liveSessionMaps.maps[idx].placement = sel.value ? parseInt(sel.value, 10) : null;
+            sfx.click(); renderLiveSessionMaps();
+          }));
+          grid.querySelectorAll('.lm-kill-step').forEach((b) => b.addEventListener('click', () => {
+            const idx = parseInt(b.dataset.lmIdx, 10), pIdx = parseInt(b.dataset.pkIdx, 10), delta = parseInt(b.dataset.delta, 10);
+            const pk = state.liveSessionMaps.maps[idx].playerKills[pIdx];
+            pk.kills = Math.max(0, (Number(pk.kills) || 0) + delta);
+            sfx.click(); renderLiveSessionMaps();
+          }));
+          grid.querySelectorAll('.lm-kill-input').forEach((inp) => inp.addEventListener('change', () => {
+            const idx = parseInt(inp.dataset.lmIdx, 10), pIdx = parseInt(inp.dataset.pkIdx, 10);
+            state.liveSessionMaps.maps[idx].playerKills[pIdx].kills = Math.max(0, parseInt(inp.value, 10) || 0);
+            renderLiveSessionMaps();
+          }));
+          grid.querySelectorAll('.lm-save-btn').forEach((b) => b.addEventListener('click', async () => {
+            const idx = parseInt(b.dataset.lmSave, 10);
+            const m = state.liveSessionMaps.maps[idx];
+            if (!m.placement) { sfx.error(); return toast('Choisis d\'abord le Top / Placement de la map'); }
+            m.saved = true;
+            m.savedAt = Date.now();
+            upsertLiveMapIntoHistory(m, dateStr, info.slotKey);
+            await saveData();
+            sfx.confirm(); renderResults();
+            toast(`💾 Map ${idx + 1} (${m.mapName}) enregistrée !`);
+          }));
+        }
+      }
+
       function renderResults() {
+        renderLiveSessionMaps();
         const history = state.matchHistory || [];
         const dates = [...new Set(history.map((m) => m.date).filter(Boolean))].sort((a, b) => b.localeCompare(a));
         const filterEl = document.getElementById('resultsDateFilter');
@@ -3954,6 +4161,49 @@
         updateMatchPreviewTotals();
         document.getElementById('addMatchModal').classList.remove('hidden');
       }
+
+      document.getElementById('addExtraLiveMapBtn').addEventListener('click', async () => {
+        if (!isAdmin) return;
+        const info = getUpcomingSlotInfo(), lineup = getSlotLineup(info.day, info.slotKey);
+        const dateStr = new Date().toISOString().slice(0, 10), sessionKey = `${dateStr}_${info.slotKey}`;
+        if (!state.liveSessionMaps || state.liveSessionMaps.sessionKey !== sessionKey) {
+          state.liveSessionMaps = buildDefaultLiveSessionMaps(sessionKey, lineup);
+        }
+        const nextIdx = state.liveSessionMaps.maps.length + 1;
+        const mapList = getMapList();
+        const confirmedPlayers = [
+          ...lineup.starters.map((p) => ({ playerId: p.id, name: p.name, isSub: !!p.promotedSub, kills: 0 })),
+          ...(lineup.allSubs || []).map((p) => ({ playerId: p.id, name: p.name, isSub: true, kills: 0 }))
+        ];
+        state.liveSessionMaps.maps.push({
+          id: `lm_${sessionKey}_${nextIdx}_${Date.now()}`,
+          mapIndex: nextIdx,
+          mapName: mapList[(nextIdx - 1) % mapList.length] || `Map ${nextIdx}`,
+          placement: null,
+          saved: false,
+          playerKills: confirmedPlayers
+        });
+        await saveData(); sfx.confirm(); renderLiveSessionMaps();
+        toast(`🗺️ Map ${nextIdx} ajoutée à la session`);
+      });
+
+      document.getElementById('archiveLiveSessionBtn').addEventListener('click', async () => {
+        if (!isAdmin) return;
+        const info = getUpcomingSlotInfo(), dateStr = new Date().toISOString().slice(0, 10);
+        const maps = state.liveSessionMaps?.maps || [];
+        let archivedCount = 0;
+        maps.forEach((m) => {
+          if (m.placement) {
+            m.saved = true;
+            m.savedAt = m.savedAt || Date.now();
+            upsertLiveMapIntoHistory(m, dateStr, info.slotKey);
+            archivedCount++;
+          }
+        });
+        if (!archivedCount) { sfx.error(); return toast('Renseigne le placement d\'au moins 1 map avant d\'archiver'); }
+        await saveData(); sfx.fanfare(); renderResults();
+        toast(`✅ ${archivedCount} map(s) archivée(s) dans l'Historique !`);
+      });
 
       document.querySelectorAll('.res-view-btn').forEach((b) => b.addEventListener('click', () => {
         sfx.click(); resultsSubView = b.dataset.resView; renderResults();
