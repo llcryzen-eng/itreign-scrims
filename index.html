@@ -246,6 +246,36 @@
         </button>
       </div>
 
+      <!-- DISCORD CHECK-IN (TOP 12) — OPENS AT H-60 FOR ALL PLAYERS -->
+      <div id="discordCheckinLockedBar" class="hud-card px-4 py-2.5 flex items-center justify-between gap-2 text-xs text-slate-400">
+        <span>🎯 <strong class="text-slate-300">Check-in Discord (Top 12)</strong> — Disponible 1h avant le match (<span id="discordUnlockTimeText" class="font-mono text-amberpro">14h00</span>)</span>
+      </div>
+
+      <div id="discordCheckinCard" class="hidden hud-card border-amberpro/50 p-4 md:p-5 space-y-3 relative overflow-hidden">
+        <div id="discordCheckinTopBar" class="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-amberpro via-accent to-transparent"></div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="font-mono text-[10px] font-bold uppercase tracking-widest text-amberpro">VALIDATION COLLABORATIVE • OUVERTE À TOUS (H-60)</div>
+            <h2 class="font-esport text-2xl md:text-3xl font-extrabold text-white leading-none mt-0.5">🎯 CHECK-IN DISCORD (TOP 12 REQUIS)</h2>
+          </div>
+          <span id="discordCheckinBadge" class="px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-amberpro/15 text-amberpro border border-amberpro/40">⏳ En attente</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <button type="button" data-dc-status="pending" class="dc-status-btn px-3 py-2.5 rounded-lg border text-xs font-extrabold uppercase tracking-wider transition flex items-center justify-center gap-1.5">
+            ⏳ En attente
+          </button>
+          <button type="button" data-dc-status="passed" class="dc-status-btn px-3 py-2.5 rounded-lg border text-xs font-extrabold uppercase tracking-wider transition flex items-center justify-center gap-1.5">
+            ✅ Réussi (Top 12 validé)
+          </button>
+          <button type="button" data-dc-status="failed" class="dc-status-btn px-3 py-2.5 rounded-lg border text-xs font-extrabold uppercase tracking-wider transition flex items-center justify-center gap-1.5">
+            ❌ Raté (Hors Top 12)
+          </button>
+        </div>
+
+        <div id="discordCheckinMeta" class="font-mono text-[11px] text-slate-400">En attente de validation par un joueur (H-60)...</div>
+      </div>
+
       <!-- LOBBY & TEAMCODE ACCESS (LOCKED BEFORE H-30 / LIVE AT H-30) -->
       <div id="lobbyAccessLockedBar" class="hud-card px-4 py-2.5 flex items-center justify-between gap-2 text-xs text-slate-400">
         <span>🔒 <strong class="text-slate-300">Accès Lobby & Teamcode</strong> — Disponible 30 min avant le match (<span id="lobbyUnlockTimeText" class="font-mono text-amberpro">14h30</span>)</span>
@@ -1322,6 +1352,7 @@
           return `${String(Math.floor(norm / 60)).padStart(2, '0')}:${String(norm % 60).padStart(2, '0')}`;
         };
         const checkinMin = ((totalStart - 45) % 1440 + 1440) % 1440;
+        const h60Min = ((totalStart - 60) % 1440 + 1440) % 1440;
         const h30Min = ((totalStart - 30) % 1440 + 1440) % 1440;
         const lobbyMin = ((totalStart - 15) % 1440 + 1440) % 1440;
         const h50Min = ((totalStart - 50) % 1440 + 1440) % 1440;
@@ -1331,6 +1362,7 @@
           short: fmt(totalStart),
           label: `${fmt(totalStart)} - ${fmt(totalStart + 120)}`,
           checkin: fmt(checkinMin),
+          h60: fmt(h60Min),
           h30: fmt(h30Min),
           lobby: fmt(lobbyMin),
           h50Colon: fmtColon(h50Min),
@@ -1461,6 +1493,7 @@
           scrimCancelled: { afternoon: false, evening: false },
           cancelReason: { afternoon: '', evening: '' },
           lobbyAccess: { slotId: '', roomId: '', roomPwd: '', teamcode: '', updatedBy: '', updatedAt: '', updatedTs: 0 },
+          discordCheckin: { slotId: '', status: 'pending', updatedBy: '', updatedAt: '', updatedTs: 0 },
           liveSessionMaps: { sessionKey: '', maps: [] },
           adminPassword: 'itreign2026',
           resetPassword: 'RESET-ITREIGN'
@@ -2026,6 +2059,7 @@
           scrimCancelled: state.scrimCancelled || { afternoon: false, evening: false },
           cancelReason: state.cancelReason || { afternoon: '', evening: '' },
           lobbyAccess: state.lobbyAccess || { slotId: '', roomId: '', roomPwd: '', teamcode: '', updatedBy: '', updatedAt: '', updatedTs: 0 },
+          discordCheckin: state.discordCheckin || { slotId: '', status: 'pending', updatedBy: '', updatedAt: '', updatedTs: 0 },
           liveSessionMaps: state.liveSessionMaps || { sessionKey: '', maps: [] },
           adminPassword: state.adminPassword || 'itreign2026',
           resetPassword: state.resetPassword || 'RESET-ITREIGN',
@@ -2127,20 +2161,31 @@
         return firstSub.player;
       }
 
+      function getDiscordCheckinState(slotKey) {
+        const expectedSlotId = getCurrentLobbySlotId(slotKey);
+        const raw = state.discordCheckin || {};
+        if (raw.slotId === expectedSlotId && ['pending', 'passed', 'failed'].includes(raw.status)) {
+          return raw;
+        }
+        return { slotId: expectedSlotId, status: 'pending', updatedBy: '', updatedAt: '', updatedTs: 0 };
+      }
+
       function getScrimCancelState(day, slotKey, isTomorrow = false) {
         const lineup = getSlotLineup(day, slotKey);
         const manual = !isTomorrow && !!(state.scrimCancelled && state.scrimCancelled[slotKey]);
         const customReason = (state.cancelReason && state.cancelReason[slotKey]) || '';
         const pastH45 = isSlotCancelLocked(day, slotKey, isTomorrow);
         const autoIncomplete = pastH45 && lineup.starters.length < 4;
-        const isCancelled = manual || autoIncomplete;
+        const dc = (!isTomorrow && day === getTodayDayName()) ? getDiscordCheckinState(slotKey) : { status: 'pending' };
+        const discordFailed = dc.status === 'failed';
+        const isCancelled = manual || autoIncomplete || discordFailed;
         let reason = customReason;
         if (!reason) {
-          reason = autoIncomplete
-            ? `ROSTER INCOMPLET (${lineup.starters.length}/4 joueurs confirmés à H-45)`
-            : 'Scrim annulé par l\'Admin';
+          if (discordFailed) reason = 'CHECK-IN DISCORD RATÉ (Hors Top 12)';
+          else if (autoIncomplete) reason = `ROSTER INCOMPLET (${lineup.starters.length}/4 joueurs confirmés à H-45)`;
+          else reason = 'Scrim annulé par l\'Admin';
         }
-        return { isCancelled, manual, autoIncomplete, confirmedCount: lineup.starters.length, reason };
+        return { isCancelled, manual, autoIncomplete, discordFailed, confirmedCount: lineup.starters.length, reason };
       }
 
       async function canConfirmStarterInFirestore(day, slotKey, playerId) {
@@ -2635,6 +2680,85 @@
         return `${new Date().toISOString().slice(0, 10)}_${slotKey}`;
       }
 
+      function isDiscordCheckinWindowOpen(day, slotKey, isTomorrow = false) {
+        if (isTomorrow || day !== getTodayDayName()) return false;
+        const slot = getSlots()[slotKey];
+        const now = new Date();
+        const startT = new Date(now); startT.setHours(slot.startH, slot.startM, 0, 0);
+        const openT = new Date(startT.getTime() - 60 * 60000);
+        const closeT = new Date(startT.getTime() + 15 * 60000);
+        return now >= openT && now <= closeT;
+      }
+
+      function renderDiscordCheckin() {
+        const info = getUpcomingSlotInfo();
+        const slot = getSlots()[info.slotKey];
+        const lockedBar = document.getElementById('discordCheckinLockedBar');
+        const card = document.getElementById('discordCheckinCard');
+        const unlockTxt = document.getElementById('discordUnlockTimeText');
+        if (!lockedBar || !card) return;
+
+        if (unlockTxt) unlockTxt.textContent = slot.h60;
+
+        const isOpen = isDiscordCheckinWindowOpen(info.day, info.slotKey, info.isTomorrow);
+        if (!isOpen) {
+          card.classList.add('hidden');
+          lockedBar.classList.remove('hidden');
+          return;
+        }
+
+        lockedBar.classList.add('hidden');
+        card.classList.remove('hidden');
+
+        const dc = getDiscordCheckinState(info.slotKey);
+        const badge = document.getElementById('discordCheckinBadge');
+        const topBar = document.getElementById('discordCheckinTopBar');
+        const metaEl = document.getElementById('discordCheckinMeta');
+
+        if (dc.status === 'passed') {
+          card.className = 'hud-card border-emerald-500/60 p-4 md:p-5 space-y-3 relative overflow-hidden';
+          if (topBar) topBar.className = 'absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-emerald-400 via-sky-400 to-transparent';
+          if (badge) {
+            badge.textContent = '✅ CHECK-IN DISCORD VALIDÉ (TOP 12)';
+            badge.className = 'px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-emerald-500/20 text-emerald-400 border border-emerald-500/50';
+          }
+        } else if (dc.status === 'failed') {
+          card.className = 'hud-card border-accent/70 p-4 md:p-5 space-y-3 relative overflow-hidden';
+          if (topBar) topBar.className = 'absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-accent via-red-400 to-transparent';
+          if (badge) {
+            badge.textContent = '❌ RATÉ (HORS TOP 12 — PAS DE SCRIM)';
+            badge.className = 'px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-accent text-white';
+          }
+        } else {
+          card.className = 'hud-card border-amberpro/50 p-4 md:p-5 space-y-3 relative overflow-hidden';
+          if (topBar) topBar.className = 'absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-amberpro via-accent to-transparent';
+          if (badge) {
+            badge.textContent = '⏳ EN ATTENTE (H-60)';
+            badge.className = 'px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-amberpro/15 text-amberpro border border-amberpro/40';
+          }
+        }
+
+        const canEdit = !isSpectator || isAdmin;
+        card.querySelectorAll('.dc-status-btn').forEach((btn) => {
+          const st = btn.dataset.dcStatus;
+          const active = dc.status === st;
+          btn.disabled = !canEdit;
+          if (st === 'passed') {
+            btn.className = `dc-status-btn px-3 py-2.5 rounded-lg border text-xs font-extrabold uppercase tracking-wider transition flex items-center justify-center gap-1.5 ${active ? 'bg-emerald-600 border-emerald-400 text-white' : 'bg-hudpanel border-white/10 text-slate-300 hover:border-emerald-500/50 hover:text-emerald-400'} ${!canEdit ? 'opacity-50 cursor-not-allowed' : ''}`;
+          } else if (st === 'failed') {
+            btn.className = `dc-status-btn px-3 py-2.5 rounded-lg border text-xs font-extrabold uppercase tracking-wider transition flex items-center justify-center gap-1.5 ${active ? 'bg-accent border-red-400 text-white' : 'bg-hudpanel border-white/10 text-slate-300 hover:border-accent/60 hover:text-accent'} ${!canEdit ? 'opacity-50 cursor-not-allowed' : ''}`;
+          } else {
+            btn.className = `dc-status-btn px-3 py-2.5 rounded-lg border text-xs font-extrabold uppercase tracking-wider transition flex items-center justify-center gap-1.5 ${active ? 'bg-amberpro border-amberpro text-black' : 'bg-hudpanel border-white/10 text-slate-300 hover:border-amberpro/50 hover:text-amberpro'} ${!canEdit ? 'opacity-50 cursor-not-allowed' : ''}`;
+          }
+        });
+
+        if (metaEl) {
+          metaEl.textContent = dc.updatedBy
+            ? `Mis à jour par ${dc.updatedBy} à ${dc.updatedAt}`
+            : 'En attente de validation par un joueur (H-60)...';
+        }
+      }
+
       function isLobbyAccessWindowOpen(day, slotKey, isTomorrow = false) {
         if (isTomorrow || day !== getTodayDayName()) return false;
         const cancelState = getScrimCancelState(day, slotKey, isTomorrow);
@@ -2726,6 +2850,7 @@
           } else phaseEl.textContent = `Début du scrim (${slot.short}) dans`;
         }
         updateCancelButtonState();
+        renderDiscordCheckin();
         renderLobbyAccess();
         renderPersonalStatusBanner();
       }
@@ -3522,6 +3647,32 @@
         const promoted = cur === 'present' ? promoteFirstSubIfNeeded(info.day, info.slotKey) : null;
         sfx.cancel(); saveData(); renderDashboard(); renderCalendar();
         if (!promoted) toast('🔴 Présence annulée');
+      });
+
+      // Collaborative Discord Check-in (Top 12) Buttons
+      document.querySelectorAll('.dc-status-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          if (isSpectator && !isAdmin) { sfx.error(); return toast('Sélectionne ton profil pour mettre à jour le Check-in Discord'); }
+          const newStatus = btn.dataset.dcStatus;
+          const info = getUpcomingSlotInfo();
+          const activeP = state.roster.find((p) => p.id === state.activePlayerId);
+          const author = activeP ? activeP.name : (isAdmin ? 'Admin' : 'Joueur');
+          const now = new Date();
+          const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+          state.discordCheckin = {
+            slotId: getCurrentLobbySlotId(info.slotKey),
+            status: newStatus,
+            updatedBy: author,
+            updatedAt: timeStr,
+            updatedTs: Date.now()
+          };
+          await saveData();
+          if (newStatus === 'passed') { sfx.confirm(); toast('✅ Check-in Discord validé (Top 12) !'); }
+          else if (newStatus === 'failed') { sfx.error(); toast('❌ Check-in Discord raté — Pas de scrim sur ce créneau'); }
+          else { sfx.click(); toast('⏳ Check-in Discord remis en attente'); }
+          renderDashboard();
+          renderResults();
+        });
       });
 
       // Admin Manage Maps Modal Logic
