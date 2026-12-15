@@ -754,9 +754,41 @@
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <select id="resultsDateFilter" class="bg-hudcard border border-white/10 rounded-lg px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-accent"></select>
+          <button type="button" id="openScoringRulesBtn" class="hidden px-3.5 py-2 rounded-lg bg-hudpanel hover:bg-white/10 border border-amberpro/40 text-amberpro font-bold text-xs uppercase tracking-wider transition">
+            ⚙️ Barème des Points
+          </button>
           <button type="button" id="openAddMatchBtn" class="hidden px-4 py-2 rounded-lg bg-accent hover:bg-red-500 text-white font-bold text-xs uppercase tracking-wider cta-glow transition">
             + Enregistrer une Map / Résultat
           </button>
+        </div>
+      </div>
+
+      <!-- ADMIN PANEL: CUSTOMIZABLE SCORING RULES (FIRESTORE scoringRules) -->
+      <div id="scoringRulesPanel" class="hidden hud-card border-amberpro/50 p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="font-mono text-[10px] font-bold uppercase tracking-widest text-amberpro">RÈGLEMENT SERVEUR • SYNCHRONISÉ FIRESTORE</div>
+            <h2 class="font-esport text-2xl font-extrabold text-white leading-none mt-0.5">⚙️ BARÈME DES POINTS (ADMIN)</h2>
+          </div>
+          <button type="button" id="closeScoringRulesBtn" class="text-slate-400 hover:text-white text-lg font-bold px-2">✕</button>
+        </div>
+
+        <div class="hud-inner p-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-bold text-white">Points par Kill</div>
+            <div class="text-[11px] text-slate-400">Ex : 1 pt ou 0.5 pt par élimination</div>
+          </div>
+          <input type="number" id="srKillPoints" step="0.5" min="0" value="1" class="w-24 bg-hudpanel border border-white/15 rounded-lg px-3 py-1.5 text-center font-mono text-sm font-extrabold text-accent focus:outline-none focus:border-amberpro" />
+        </div>
+
+        <div class="space-y-2">
+          <div class="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">Points par Placement (Top 1 à Top 12)</div>
+          <div id="srPlacementGrid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10">
+          <button type="button" id="resetScoringRulesBtn" class="px-3 py-2 rounded-lg bg-hudpanel hover:bg-white/10 border border-white/10 text-slate-300 font-bold text-xs uppercase tracking-wider transition">↺ Barème standard</button>
+          <button type="button" id="saveScoringRulesBtn" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase tracking-wider transition">💾 Sauvegarder le barème</button>
         </div>
       </div>
 
@@ -794,6 +826,7 @@
               <button type="button" id="archiveLiveSessionBtn" class="hidden px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase tracking-wider transition">✅ Archiver la session</button>
             </div>
           </div>
+          <div id="liveSessionScoreBar" class="hidden hud-inner p-3.5 flex flex-wrap items-center justify-between gap-3 border border-white/10"></div>
           <div id="liveSessionStatusNote" class="hidden text-xs text-slate-400 italic"></div>
           <div id="liveSessionMapsGrid" class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3.5"></div>
         </div>
@@ -1672,6 +1705,7 @@
           discordCheckin: { slotId: '', status: 'pending', updatedBy: '', updatedAt: '', updatedTs: 0 },
           liveSessionMaps: { sessionKey: '', maps: [] },
           sessionResults: {},
+          scoringRules: { killPoints: 1, placementPoints: { 1: 12, 2: 9, 3: 8, 4: 7, 5: 6, 6: 5, 7: 4, 8: 3, 9: 2, 10: 1, 11: 0, 12: 0 } },
           adminPassword: 'itreign2026',
           resetPassword: 'RESET-ITREIGN'
         };
@@ -2396,6 +2430,7 @@
           discordCheckin: state.discordCheckin || { slotId: '', status: 'pending', updatedBy: '', updatedAt: '', updatedTs: 0 },
           liveSessionMaps: state.liveSessionMaps || { sessionKey: '', maps: [] },
           sessionResults: state.sessionResults || {},
+          scoringRules: getScoringRules(),
           adminPassword: state.adminPassword || 'itreign2026',
           resetPassword: state.resetPassword || 'RESET-ITREIGN',
           updatedAt: new Date().toISOString()
@@ -2605,7 +2640,7 @@
 
       function applyAdminPermissions() {
         renderAdminControls();
-        ['resetWeekBtn', 'addPlayerBtn', 'openSanctionModalBtn', 'resetAllSanctionsBtn', 'debriefForm', 'importJsonBtn', 'factoryResetBtn', 'addRegulationForm', 'addTacticForm', 'addRegOfficialForm', 'addRegNoTagForm', 'supportAdminViewBadge', 'editTournamentBtn', 'editMvpBtn', 'openScrimTimesBtn', 'openManageMapsDashBtn', 'openManageMapsStratBtn', 'openScrimCancelBtn', 'bannerManageScrimBtn', 'openAddMatchBtn', 'addExtraLiveMapBtn', 'archiveLiveSessionBtn'].forEach((id) => {
+        ['resetWeekBtn', 'addPlayerBtn', 'openSanctionModalBtn', 'resetAllSanctionsBtn', 'debriefForm', 'importJsonBtn', 'factoryResetBtn', 'addRegulationForm', 'addTacticForm', 'addRegOfficialForm', 'addRegNoTagForm', 'supportAdminViewBadge', 'editTournamentBtn', 'editMvpBtn', 'openScrimTimesBtn', 'openManageMapsDashBtn', 'openManageMapsStratBtn', 'openScrimCancelBtn', 'bannerManageScrimBtn', 'openScoringRulesBtn', 'openAddMatchBtn', 'addExtraLiveMapBtn', 'archiveLiveSessionBtn'].forEach((id) => {
           const el = document.getElementById(id);
           if (el) el.classList.toggle('hidden', !isAdmin);
         });
@@ -4573,8 +4608,58 @@
         toast('🎵 Musique de fond synchronisée pour toute l\'équipe !');
       });
 
-      // Results & Match History (Kills per Player & per Map + Cumulative MVP Stats)
-      const FF_PLACEMENT_PTS = { 1: 12, 2: 9, 3: 8, 4: 7, 5: 6, 6: 5, 7: 4, 8: 3, 9: 2, 10: 1, 11: 0, 12: 0 };
+      // Results & Match History (Custom Scoring Rules + Session Override + Cumulative MVP Stats)
+      const DEFAULT_SCORING_RULES = {
+        killPoints: 1,
+        placementPoints: { 1: 12, 2: 9, 3: 8, 4: 7, 5: 6, 6: 5, 7: 4, 8: 3, 9: 2, 10: 1, 11: 0, 12: 0 }
+      };
+
+      function getScoringRules() {
+        const raw = state.scoringRules || {};
+        const kp = Number(raw.killPoints);
+        const killPoints = Number.isFinite(kp) && kp >= 0 ? kp : DEFAULT_SCORING_RULES.killPoints;
+        const placementPoints = {};
+        for (let i = 1; i <= 12; i++) {
+          const v = raw.placementPoints ? Number(raw.placementPoints[i] ?? raw.placementPoints[String(i)]) : NaN;
+          placementPoints[i] = Number.isFinite(v) && v >= 0 ? v : DEFAULT_SCORING_RULES.placementPoints[i];
+        }
+        return { killPoints, placementPoints };
+      }
+
+      function getPlacementPoints(placement) {
+        const rules = getScoringRules();
+        const p = Number(placement);
+        return Number(rules.placementPoints[p] ?? 0);
+      }
+
+      function calcMapPoints(placement, totalKills) {
+        const rules = getScoringRules();
+        const base = placement ? getPlacementPoints(placement) : 0;
+        const val = base + (Number(totalKills) || 0) * rules.killPoints;
+        return Math.round(val * 100) / 100;
+      }
+
+      function recalculateAllMatchHistoryPoints() {
+        if (!Array.isArray(state.matchHistory)) return;
+        state.matchHistory.forEach((m) => {
+          const tk = (m.playerKills || []).reduce((s, pk) => s + (Number(pk.kills) || 0), 0);
+          m.totalKills = tk;
+          m.points = calcMapPoints(m.placement, tk);
+        });
+      }
+
+      function renderScoringRulesForm() {
+        const rules = getScoringRules();
+        const kpEl = document.getElementById('srKillPoints');
+        if (kpEl) kpEl.value = rules.killPoints;
+        const grid = document.getElementById('srPlacementGrid');
+        if (!grid) return;
+        grid.innerHTML = [1,2,3,4,5,6,7,8,9,10,11,12].map((n) => `
+          <div class="hud-inner p-2 flex flex-col items-center gap-1">
+            <label class="font-mono text-[10px] font-bold ${n === 1 ? 'text-amberpro' : 'text-slate-400'}">Top ${n}</label>
+            <input type="number" step="0.5" min="0" data-sr-top="${n}" value="${rules.placementPoints[n]}" class="sr-top-input w-full bg-hudpanel border border-white/10 rounded px-2 py-1 text-center font-mono text-xs font-extrabold text-white focus:outline-none focus:border-amberpro" />
+          </div>`).join('');
+      }
 
       function getPlacementLabel(top) {
         const n = Number(top) || 12;
@@ -4626,7 +4711,7 @@
         const activeKills = (m.playerKills || []).filter((pk) => !pk.isSub || (Number(pk.kills) || 0) > 0);
         const usedPlayers = activeKills.length >= 4 ? activeKills : (m.playerKills || []).slice(0, 4);
         const totalKills = (m.playerKills || []).reduce((s, pk) => s + (Number(pk.kills) || 0), 0);
-        const points = (FF_PLACEMENT_PTS[m.placement] ?? 0) + totalKills;
+        const points = calcMapPoints(m.placement, totalKills);
         const entry = {
           id: m.id,
           date: dateStr,
@@ -4710,8 +4795,10 @@
         const hasConfirmedPlayers = lineup.starters.length >= 4;
 
         // Always keep 5 maps visible if confirmed, already saved, has history, OR Admin is connected (zero time restriction)
+        const scoreBar = document.getElementById('liveSessionScoreBar');
         if (!hasExistingSession && !hasHistoryForSlot && !hasConfirmedPlayers && !isAdmin) {
           grid.innerHTML = '';
+          if (scoreBar) scoreBar.classList.add('hidden');
           noteEl.classList.remove('hidden');
           noteEl.textContent = `⏳ La grille des 5 maps pour la Session ${slot.short} apparaîtra dès que 4 titulaires seront inscrits (${lineup.starters.length}/4 actuellement) ou dès qu'un résultat sera saisi par l'Admin.`;
           return;
@@ -4721,9 +4808,60 @@
         const sessionObj = getOrInitSessionMaps(dateStr, slotKey, lineup);
         const mapList = getMapList();
 
+        // Render Session Total & Optional Official Organizer Score Override
+        if (scoreBar) {
+          const autoSessionKills = sessionObj.maps.reduce((s, m) => s + (m.playerKills || []).reduce((sk, pk) => sk + (Number(pk.kills) || 0), 0), 0);
+          const autoSessionPts = Math.round(sessionObj.maps.reduce((s, m) => {
+            const mk = (m.playerKills || []).reduce((sk, pk) => sk + (Number(pk.kills) || 0), 0);
+            return s + (m.placement ? calcMapPoints(m.placement, mk) : 0);
+          }, 0) * 100) / 100;
+          const hasOfficial = sessionObj.officialScore !== undefined && sessionObj.officialScore !== null && String(sessionObj.officialScore).trim() !== '';
+          const officialVal = hasOfficial ? Number(sessionObj.officialScore) : '';
+
+          scoreBar.classList.remove('hidden');
+          scoreBar.innerHTML = `
+            <div class="flex flex-wrap items-center gap-2.5">
+              ${hasOfficial
+                ? `<span class="px-3 py-1 rounded-lg bg-amberpro text-black font-mono text-xs font-extrabold uppercase tracking-wider">🏆 ${officialVal} pts Officiel</span>`
+                : ''}
+              <div class="font-mono text-xs">
+                <span class="text-slate-400">Calcul auto :</span>
+                <strong class="text-emerald-400">${autoSessionPts} pts</strong>
+                <span class="text-slate-500">(${autoSessionKills} kills • ${getScoringRules().killPoints} pt/kill)</span>
+              </div>
+            </div>
+            ${isAdmin ? `
+              <div class="flex flex-wrap items-center gap-1.5">
+                <label class="text-[10px] font-bold uppercase text-slate-400">Score Officiel Organisateur :</label>
+                <input type="number" step="0.5" min="0" id="sessionOfficialScoreInput" value="${officialVal}" placeholder="Optionnel" class="w-24 bg-hudpanel border border-amberpro/40 rounded-lg px-2.5 py-1 text-center font-mono text-xs font-extrabold text-amberpro focus:outline-none focus:border-amberpro" />
+                <button type="button" id="saveSessionOfficialScoreBtn" class="px-2.5 py-1 rounded-lg bg-amberpro hover:bg-amber-400 text-black font-extrabold text-[10px] uppercase tracking-wider transition">✓ Appliquer</button>
+                ${hasOfficial ? `<button type="button" id="clearSessionOfficialScoreBtn" class="px-2 py-1 rounded-lg bg-red-950/60 hover:bg-accent/30 text-red-400 text-[10px] font-bold" title="Effacer le score officiel">✕</button>` : ''}
+              </div>` : ''}`;
+
+          if (isAdmin) {
+            document.getElementById('saveSessionOfficialScoreBtn')?.addEventListener('click', async () => {
+              const rawVal = document.getElementById('sessionOfficialScoreInput')?.value?.trim();
+              if (rawVal === '') {
+                delete sessionObj.officialScore;
+              } else {
+                const num = parseFloat(rawVal);
+                if (!Number.isFinite(num) || num < 0) { sfx.error(); return toast('Score officiel invalide'); }
+                sessionObj.officialScore = num;
+              }
+              await saveData(); sfx.confirm(); renderLiveSessionMaps();
+              toast(rawVal === '' ? 'Score officiel effacé' : `🏆 Score Officiel enregistré : ${sessionObj.officialScore} pts`);
+            });
+            document.getElementById('clearSessionOfficialScoreBtn')?.addEventListener('click', async () => {
+              delete sessionObj.officialScore;
+              await saveData(); sfx.cancel(); renderLiveSessionMaps();
+              toast('Score officiel effacé (retour au calcul auto)');
+            });
+          }
+        }
+
         grid.innerHTML = sessionObj.maps.map((m, idx) => {
           const totalKills = (m.playerKills || []).reduce((s, pk) => s + (Number(pk.kills) || 0), 0);
-          const pts = m.placement ? ((FF_PLACEMENT_PTS[m.placement] ?? 0) + totalKills) : 0;
+          const pts = m.placement ? calcMapPoints(m.placement, totalKills) : 0;
           const isBooyah = Number(m.placement) === 1;
           const presentIds = new Set((m.playerKills || []).map((pk) => pk.playerId));
           const addablePlayers = (state.roster || []).filter((p) => !presentIds.has(p.id));
@@ -4899,7 +5037,7 @@
                     </div>`).join('')}
                 </div>
                 <div class="pt-2 border-t border-white/5 flex items-center justify-between text-xs font-mono">
-                  <span class="text-slate-400">Placement : +${FF_PLACEMENT_PTS[m.placement] ?? 0} pts</span>
+                  <span class="text-slate-400">Placement : +${getPlacementPoints(m.placement)} pts</span>
                   <span class="font-extrabold text-white">Total Squad : <span class="text-accent">${m.totalKills} kills</span></span>
                 </div>
               </div>`;
@@ -4973,7 +5111,7 @@
       function updateMatchPreviewTotals() {
         const top = parseInt(document.getElementById('matchPlacementSelect').value, 10) || 12;
         const killsSum = Array.from(document.querySelectorAll('.match-player-kills')).reduce((s, inp) => s + (Math.max(0, parseInt(inp.value, 10) || 0)), 0);
-        const pts = (FF_PLACEMENT_PTS[top] ?? 0) + killsSum;
+        const pts = calcMapPoints(top, killsSum);
         document.getElementById('matchPreviewKills').textContent = `${killsSum} kill${killsSum > 1 ? 's' : ''}`;
         document.getElementById('matchPreviewPoints').textContent = `${pts} pts`;
       }
@@ -5064,6 +5202,43 @@
       document.getElementById('resultsDateFilter').addEventListener('change', (e) => {
         sfx.click(); resultsDateFilterVal = e.target.value; renderResults();
       });
+      document.getElementById('openScoringRulesBtn').addEventListener('click', () => {
+        if (!isAdmin) return;
+        sfx.click();
+        const panel = document.getElementById('scoringRulesPanel');
+        const willOpen = panel.classList.contains('hidden');
+        if (willOpen) renderScoringRulesForm();
+        panel.classList.toggle('hidden');
+      });
+      document.getElementById('closeScoringRulesBtn').addEventListener('click', () => {
+        sfx.click(); document.getElementById('scoringRulesPanel').classList.add('hidden');
+      });
+      document.getElementById('resetScoringRulesBtn').addEventListener('click', async () => {
+        if (!isAdmin) return;
+        state.scoringRules = JSON.parse(JSON.stringify(DEFAULT_SCORING_RULES));
+        recalculateAllMatchHistoryPoints();
+        renderScoringRulesForm();
+        await saveData(); sfx.click(); renderResults();
+        toast('↺ Barème standard Free Fire restauré');
+      });
+      document.getElementById('saveScoringRulesBtn').addEventListener('click', async () => {
+        if (!isAdmin) return;
+        const kp = parseFloat(document.getElementById('srKillPoints').value);
+        const killPoints = Number.isFinite(kp) && kp >= 0 ? kp : 1;
+        const placementPoints = {};
+        document.querySelectorAll('.sr-top-input').forEach((inp) => {
+          const top = parseInt(inp.dataset.srTop, 10);
+          const v = parseFloat(inp.value);
+          placementPoints[top] = Number.isFinite(v) && v >= 0 ? v : 0;
+        });
+        state.scoringRules = { killPoints, placementPoints };
+        recalculateAllMatchHistoryPoints();
+        await saveData();
+        document.getElementById('scoringRulesPanel').classList.add('hidden');
+        sfx.confirm(); renderResults();
+        toast(`⚙️ Barème sauvegardé (${killPoints} pt/kill) — Tous les totaux recalculés !`);
+      });
+
       document.getElementById('openAddMatchBtn').addEventListener('click', () => openAddMatchModal(null));
       document.getElementById('matchPlacementSelect').addEventListener('change', updateMatchPreviewTotals);
       document.getElementById('addMatchForm').addEventListener('submit', async (e) => {
@@ -5079,7 +5254,7 @@
           return { playerId: sel.value, name: p ? p.name : 'Joueur', kills: Math.max(0, parseInt(killsInps[i].value, 10) || 0) };
         });
         const totalKills = playerKills.reduce((s, pk) => s + pk.kills, 0);
-        const points = (FF_PLACEMENT_PTS[placement] ?? 0) + totalKills;
+        const points = calcMapPoints(placement, totalKills);
         if (!state.matchHistory) state.matchHistory = [];
         if (editingMatchId) {
           const idx = state.matchHistory.findIndex((x) => x.id === editingMatchId);
