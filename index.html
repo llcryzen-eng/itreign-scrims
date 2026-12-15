@@ -1431,7 +1431,7 @@
           h30H: Math.floor(h30Min / 60), h30M: h30Min % 60,
           lobbyH: Math.floor(lobbyMin / 60), lobbyM: lobbyMin % 60,
           h5H: Math.floor(h5Min / 60), h5M: h5Min % 60,
-          endMins: totalStart + 120
+          endMins: totalStart + 90
         };
       }
 
@@ -2912,7 +2912,7 @@
         const now = new Date();
         const startT = new Date(now); startT.setHours(slot.startH, slot.startM, 0, 0);
         const openT = new Date(startT.getTime() - 60 * 60000);
-        const closeT = new Date(startT.getTime() + 15 * 60000);
+        const closeT = new Date(startT.getTime() + 90 * 60000);
         return now >= openT && now <= closeT;
       }
 
@@ -3009,7 +3009,7 @@
         const now = new Date();
         const startT = new Date(now); startT.setHours(slot.startH, slot.startM, 0, 0);
         const openT = new Date(startT.getTime() - 30 * 60000);
-        const closeT = new Date(startT.getTime() + 15 * 60000);
+        const closeT = new Date(startT.getTime() + 90 * 60000);
         return now >= openT && now <= closeT;
       }
 
@@ -3083,7 +3083,7 @@
         });
         if (h5Banner) h5Banner.classList.add('hidden');
 
-        if (diffMs <= 0 && diffMs > -2 * 3600 * 1000) {
+        if (diffMs <= 0 && diffMs > -90 * 60 * 1000) {
           digitsEl.textContent = 'LIVE'; digitsEl.classList.add('text-accent');
           phaseEl.textContent = '🔥 Scrim en cours !';
           steps[3].classList.add('bg-accent/10', 'border-accent/40');
