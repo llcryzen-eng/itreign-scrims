@@ -553,8 +553,15 @@
               <div><span class="text-slate-400">Tag :</span> <span class="px-2 py-0.5 rounded bg-accent/20 border border-accent/40 font-mono font-extrabold text-accent">IT</span></div>
             </div>
             <div>
-              <div class="font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-400 mb-2">✅ Joueurs officiels (Tag IT)</div>
-              <div id="regTaggedPlayersList" class="flex flex-wrap gap-1.5"></div>
+              <div class="flex items-center justify-between mb-2">
+                <div class="font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-400">✅ Joueurs officiels (Tag IT)</div>
+                <span id="regOfficialCount" class="font-mono text-[10px] text-slate-400">0 joueurs</span>
+              </div>
+              <div id="regTaggedPlayersList" class="space-y-1.5"></div>
+              <form id="addRegOfficialForm" class="hidden flex gap-2 pt-2.5 mt-2.5 border-t border-white/10">
+                <input type="text" id="newRegOfficialInput" required placeholder="+ Ajouter un joueur officiel (Tag IT)..." class="flex-1 bg-hudpanel border border-white/10 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-400" />
+                <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black font-extrabold text-xs uppercase tracking-wider transition">+ Ajouter</button>
+              </form>
             </div>
           </div>
 
@@ -1377,6 +1384,7 @@
             Solara: { primaryName: 'Zone principale à définir', primaryDetails: 'Répartition des bâtiments à configurer par l\'Admin.', backupName: 'Drop de secours', backupDetails: 'Plan de repli rapide.', rotation: 'Priorité prise de zone anticipée et couverture high-ground.' }
           },
           mapList: [...DEFAULT_MAP_LIST],
+          regOfficialPlayers: null,
           regNoTagPlayers: [...DEFAULT_REG_NO_TAG],
           teamRegulation: [
             { id: 'reg1', title: '⏰ Horaires & Check-in', body: 'Scrims quotidiens à 15h00 et 20h30. Confirmation obligatoire avant H-45 (14h15 et 19h45). Lobby ouvert 15 minutes avant (14h45 et 20h15).' },
@@ -1496,6 +1504,7 @@
       const firedScheduleAlerts = new Set();
       let pendingResetAction = null;
       let editingRolesPlayerId = null;
+      let editingRegOfficialIdx = null;
       let state = getDefaultData();
       if (savedProfile && savedProfile !== 'spectator') state.activePlayerId = savedProfile;
 
@@ -1510,6 +1519,14 @@
 
       function getMapList() {
         return (Array.isArray(state.mapList) && state.mapList.length > 0) ? state.mapList : [...DEFAULT_MAP_LIST];
+      }
+
+      function getRegOfficialList() {
+        if (Array.isArray(state.regOfficialPlayers)) return state.regOfficialPlayers;
+        return (state.roster || []).map((p) => {
+          const n = (p.name || '').trim();
+          return /^it[\s._-]/i.test(n) ? n : `IT ${n}`;
+        });
       }
 
       function getRegNoTagList() {
@@ -1980,6 +1997,7 @@
           availability: state.availability,
           maps: state.maps,
           mapList: getMapList(),
+          regOfficialPlayers: getRegOfficialList(),
           regNoTagPlayers: getRegNoTagList(),
           teamRegulation: state.teamRegulation || getDefaultData().teamRegulation,
           tactics: state.tactics || getDefaultData().tactics,
@@ -2194,7 +2212,7 @@
 
       function applyAdminPermissions() {
         renderAdminControls();
-        ['resetWeekBtn', 'addPlayerBtn', 'openSanctionModalBtn', 'resetAllSanctionsBtn', 'debriefForm', 'importJsonBtn', 'factoryResetBtn', 'addRegulationForm', 'addTacticForm', 'addRegNoTagForm', 'supportAdminViewBadge', 'editTournamentBtn', 'editMvpBtn', 'openScrimTimesBtn', 'openManageMapsDashBtn', 'openManageMapsStratBtn', 'openScrimCancelBtn', 'bannerManageScrimBtn', 'openAddMatchBtn', 'addExtraLiveMapBtn', 'archiveLiveSessionBtn'].forEach((id) => {
+        ['resetWeekBtn', 'addPlayerBtn', 'openSanctionModalBtn', 'resetAllSanctionsBtn', 'debriefForm', 'importJsonBtn', 'factoryResetBtn', 'addRegulationForm', 'addTacticForm', 'addRegOfficialForm', 'addRegNoTagForm', 'supportAdminViewBadge', 'editTournamentBtn', 'editMvpBtn', 'openScrimTimesBtn', 'openManageMapsDashBtn', 'openManageMapsStratBtn', 'openScrimCancelBtn', 'bannerManageScrimBtn', 'openAddMatchBtn', 'addExtraLiveMapBtn', 'archiveLiveSessionBtn'].forEach((id) => {
           const el = document.getElementById(id);
           if (el) el.classList.toggle('hidden', !isAdmin);
         });
@@ -2866,20 +2884,17 @@
         renderSanctionsHistory();
       }
 
-      // REG Section (ITREIGN E-SPORT Registration & Not tag list)
+      // REG Section (ITREIGN E-SPORT Registration: Official Tag IT & Not tag list)
       function buildFullRegText() {
-        const taggedLines = state.roster.map((p) => {
-          const hasTag = /^it[\s._-]/i.test(p.name.trim());
-          return `- ${hasTag ? p.name : 'IT ' + p.name} (ID: ${p.ffId})`;
-        });
+        const official = getRegOfficialList();
         const noTag = getRegNoTagList();
         const lines = [
           `📋 REGISTRATION — ITREIGN E-SPORT`,
           `Nom de l'équipe : ITREIGN E-SPORT`,
           `Tag : IT`,
           ``,
-          `✅ Joueurs (Tag IT) :`,
-          ...(taggedLines.length ? taggedLines : ['- Aucun']),
+          `✅ Joueurs Officiels (Tag IT) :`,
+          ...(official.length ? official.map((n) => `- ${n}`) : ['- Aucun']),
           ``,
           `🏷️ Not tag :`,
           ...(noTag.length ? noTag.map((n) => `- ${n}`) : ['- Aucun'])
@@ -2888,13 +2903,75 @@
       }
 
       function renderRegSection() {
+        const official = getRegOfficialList();
+        const offCntEl = document.getElementById('regOfficialCount');
+        if (offCntEl) offCntEl.textContent = `${official.length} joueur${official.length > 1 ? 's' : ''}`;
+
         const taggedEl = document.getElementById('regTaggedPlayersList');
         if (taggedEl) {
-          taggedEl.innerHTML = state.roster.map((p) => {
-            const hasTag = /^it[\s._-]/i.test(p.name.trim());
-            const label = hasTag ? p.name : `IT ${p.name}`;
-            return `<span class="px-2.5 py-1 rounded bg-hudpanel border border-white/10 text-xs font-bold text-white">${escapeHtml(label)}</span>`;
-          }).join('');
+          if (!official.length) {
+            taggedEl.innerHTML = '<div class="text-xs text-slate-500 italic">Aucun joueur officiel enregistré.</div>';
+          } else {
+            taggedEl.innerHTML = official.map((name, idx) => {
+              const isEditing = isAdmin && editingRegOfficialIdx === idx;
+              return `
+                <div class="flex items-center justify-between gap-2 rounded-lg bg-hudpanel/80 border border-white/10 px-2.5 py-1.5">
+                  ${isEditing
+                    ? `<input type="text" data-reg-official-idx="${idx}" value="${escapeHtml(name)}" class="reg-official-input flex-1 bg-hudcard border border-emerald-400/60 rounded px-2 py-1 text-xs font-semibold text-white focus:outline-none focus:border-emerald-400" />`
+                    : `<span class="text-xs font-semibold text-white truncate"><span class="font-mono text-[10px] text-emerald-400/80 mr-1.5">${idx + 1}.</span>${escapeHtml(name)}</span>`}
+                  ${isAdmin ? `
+                    <div class="flex items-center gap-1 shrink-0">
+                      ${isEditing ? `
+                        <button type="button" data-save-official="${idx}" class="save-official-btn px-2 py-1 rounded bg-emerald-600/30 hover:bg-emerald-600/50 border border-emerald-500/40 text-emerald-300 text-[10px] font-bold" title="Enregistrer">✓</button>
+                        <button type="button" data-cancel-official="${idx}" class="cancel-official-btn px-2 py-1 rounded bg-white/5 hover:bg-white/10 text-slate-400 text-[10px] font-bold" title="Annuler">✕</button>
+                      ` : `
+                        <button type="button" data-edit-official="${idx}" class="edit-official-btn px-2 py-1 rounded bg-hudcard hover:bg-white/10 border border-white/10 text-slate-200 text-[10px] font-bold" title="Modifier">✏️ Modifier</button>
+                        <button type="button" data-del-official="${idx}" class="del-official-btn px-2 py-1 rounded bg-red-950/60 hover:bg-accent/30 text-red-400 text-[10px] font-bold" title="Supprimer">🗑️</button>
+                      `}
+                    </div>` : ''}
+                </div>`;
+            }).join('');
+
+            if (isAdmin) {
+              taggedEl.querySelectorAll('.edit-official-btn').forEach((b) => b.addEventListener('click', () => {
+                sfx.click();
+                editingRegOfficialIdx = parseInt(b.dataset.editOfficial, 10);
+                renderRegSection();
+                const inp = taggedEl.querySelector(`[data-reg-official-idx="${editingRegOfficialIdx}"]`);
+                if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+              }));
+              taggedEl.querySelectorAll('.cancel-official-btn').forEach((b) => b.addEventListener('click', () => {
+                sfx.click();
+                editingRegOfficialIdx = null;
+                renderRegSection();
+              }));
+              const commitOfficialEdit = async (idx) => {
+                const inp = taggedEl.querySelector(`[data-reg-official-idx="${idx}"]`);
+                const val = inp ? inp.value : '';
+                if (!val || !val.length) { sfx.error(); return toast('Pseudo invalide'); }
+                const arr = [...getRegOfficialList()];
+                arr[idx] = val;
+                state.regOfficialPlayers = arr;
+                editingRegOfficialIdx = null;
+                await saveData(); sfx.confirm(); renderRegSection(); toast('✅ Pseudo officiel REG mis à jour');
+              };
+              taggedEl.querySelectorAll('.save-official-btn').forEach((b) => b.addEventListener('click', () => {
+                commitOfficialEdit(parseInt(b.dataset.saveOfficial, 10));
+              }));
+              taggedEl.querySelectorAll('.reg-official-input').forEach((inp) => inp.addEventListener('keydown', (ev) => {
+                if (ev.key === 'Enter') { ev.preventDefault(); commitOfficialEdit(parseInt(inp.dataset.regOfficialIdx, 10)); }
+                if (ev.key === 'Escape') { editingRegOfficialIdx = null; renderRegSection(); }
+              }));
+              taggedEl.querySelectorAll('.del-official-btn').forEach((b) => b.addEventListener('click', async () => {
+                const idx = parseInt(b.dataset.delOfficial, 10);
+                const arr = [...getRegOfficialList()];
+                arr.splice(idx, 1);
+                state.regOfficialPlayers = arr;
+                editingRegOfficialIdx = null;
+                await saveData(); sfx.cancel(); renderRegSection(); toast('🗑️ Joueur retiré de la liste officielle REG');
+              }));
+            }
+          }
         }
 
         const noTag = getRegNoTagList();
@@ -3630,6 +3707,15 @@
 
       document.getElementById('copyRegBtn').addEventListener('click', () => {
         copyText(buildFullRegText(), '📋 REG ITREIGN E-SPORT copié !');
+      });
+
+      document.getElementById('addRegOfficialForm').addEventListener('submit', async (e) => {
+        e.preventDefault(); if (!isAdmin) return;
+        const inp = document.getElementById('newRegOfficialInput'), val = inp.value;
+        if (!val || !val.length) return;
+        state.regOfficialPlayers = [...getRegOfficialList(), val];
+        inp.value = '';
+        await saveData(); sfx.confirm(); renderRegSection(); toast(`✅ ${val} ajouté aux joueurs officiels REG`);
       });
 
       document.getElementById('addRegNoTagForm').addEventListener('submit', async (e) => {
