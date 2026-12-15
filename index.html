@@ -375,9 +375,14 @@
               </button>
             </div>
             <button id="quickCancelBtn" class="hidden w-full py-2 px-4 rounded-lg border text-xs font-bold uppercase tracking-wider transition flex items-center justify-center gap-2"></button>
-            <button id="openShareBtnHero" class="w-full py-2 px-4 rounded-lg bg-hudpanel hover:bg-white/10 border border-white/10 text-slate-200 font-bold text-xs uppercase tracking-wider transition flex items-center justify-center gap-2">
-              <span>📤</span> Partager le Récap (Messenger)
-            </button>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <button id="copyCheckinAnnounceBtn" class="w-full py-2 px-3 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/45 text-sky-300 hover:text-white font-bold text-xs uppercase tracking-wider transition flex items-center justify-center gap-1.5">
+                <span>📢</span> Annonce Inscription (Messenger)
+              </button>
+              <button id="openShareBtnHero" class="w-full py-2 px-3 rounded-lg bg-hudpanel hover:bg-white/10 border border-white/10 text-slate-200 font-bold text-xs uppercase tracking-wider transition flex items-center justify-center gap-1.5">
+                <span>📤</span> Partager le Récap (Messenger)
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -3146,6 +3151,8 @@
         const mapsBox = document.getElementById('checkinMapsPickerBox');
         const qBtn = document.getElementById('quickCheckinBtn');
         const sBtn = document.getElementById('quickSubBtn');
+        const annBtn = document.getElementById('copyCheckinAnnounceBtn');
+        if (annBtn) annBtn.classList.toggle('hidden', cancelState.isCancelled || lockedRaw);
 
         if (lockBanner) {
           if (cancelState.isCancelled) {
@@ -5113,6 +5120,17 @@
         document.getElementById('scrimCancelModal').classList.add('hidden');
         sfx.confirm(); renderDashboard(); renderCalendar(); renderResults();
         toast(`✅ ${ds[targetRole].name} réactivé (${getSlots()[slotKey].short})`);
+      });
+
+      document.getElementById('copyCheckinAnnounceBtn').addEventListener('click', () => {
+        const info = getUpcomingSlotInfo();
+        const slot = getSlots()[info.slotKey];
+        const msg = [
+          `🔥 SCRIM ITREIGN — ${info.day.toUpperCase()} ${slot.short} (${slot.serverName})`,
+          `👉 Confirmez votre présence sur l'app (Titulaire ou Sub) au moins 45 min avant le match (avant ${slot.checkin}).`,
+          `⚠️ Après ${slot.checkin}, les inscriptions sont verrouillées !`
+        ].join('\n');
+        copyText(msg, '✅ Annonce copiée pour Messenger !');
       });
 
       document.getElementById('openShareBtnHero').addEventListener('click', () => {
