@@ -1099,13 +1099,17 @@
       }
 
       function normalizeSlotEntry(val) {
-        if (!val) return { status: 'absent', mapCount: '' };
+        if (!val) return { status: 'absent', mapCount: '', confirmedAt: 0 };
         if (typeof val === 'string') {
           const st = (val === 'present' || val === 'titulaire') ? 'present' : (val === 'sub' ? 'sub' : 'absent');
-          return { status: st, mapCount: st === 'absent' ? '' : 'Toutes les maps' };
+          return { status: st, mapCount: st === 'absent' ? '' : 'Toutes les maps', confirmedAt: 0 };
         }
         const st = (val.status === 'present' || val.status === 'titulaire') ? 'present' : (val.status === 'sub' ? 'sub' : 'absent');
-        return { status: st, mapCount: val.mapCount || (st === 'absent' ? '' : 'Toutes les maps') };
+        return {
+          status: st,
+          mapCount: val.mapCount || (st === 'absent' ? '' : 'Toutes les maps'),
+          confirmedAt: Number(val.confirmedAt) || 0
+        };
       }
 
       function getPlayerSlotEntry(day, slotKey, playerId) {
@@ -1737,11 +1741,15 @@
 
       function getSlotLineup(day, slotKey) {
         const present = [], subs = [];
-        state.roster.forEach((p) => {
+        state.roster.forEach((p, idx) => {
           const entry = getPlayerSlotEntry(day, slotKey, p.id);
-          if (entry.status === 'present') present.push({ ...p, mapCount: entry.mapCount });
-          else if (entry.status === 'sub') subs.push({ ...p, mapCount: entry.mapCount });
+          const sortTs = entry.confirmedAt || (idx + 1);
+          if (entry.status === 'present') present.push({ ...p, mapCount: entry.mapCount, confirmedAt: sortTs });
+          else if (entry.status === 'sub') subs.push({ ...p, mapCount: entry.mapCount, confirmedAt: sortTs });
         });
+        present.sort((a, b) => a.confirmedAt - b.confirmedAt);
+        subs.sort((a, b) => a.confirmedAt - b.confirmedAt);
+
         const starters = present.slice(0, 4);
         let usedSub = false;
         const pool = [...present.slice(4), ...subs];
@@ -1754,6 +1762,37 @@
         if (present.length >= 4) status = 'complete';
         else if (starters.length === 4 && usedSub) status = 'sub_active';
         return { starters, activeSub, presentCount: present.length, totalConfirmed: present.length + subs.length, status };
+      }
+
+      function promoteFirstSubIfNeeded(day, slotKey) {
+        if (!state.availability?.[day]?.[slotKey]) return null;
+        const presentCount = state.roster.filter((p) => getPlayerSlotEntry(day, slotKey, p.id).status === 'present').length;
+        if (presentCount >= 4) return null;
+
+        const subsQueue = state.roster
+          .map((p, idx) => {
+            const entry = getPlayerSlotEntry(day, slotKey, p.id);
+            return entry.status === 'sub'
+              ? { player: p, mapCount: entry.mapCount || 'Toutes les maps', confirmedAt: entry.confirmedAt || (idx + 1) }
+              : null;
+          })
+          .filter(Boolean)
+          .sort((a, b) => a.confirmedAt - b.confirmedAt);
+
+        if (!subsQueue.length) return null;
+        const firstSub = subsQueue[0];
+        state.availability[day][slotKey][firstSub.player.id] = {
+          status: 'present',
+          mapCount: firstSub.mapCount,
+          confirmedAt: firstSub.confirmedAt
+        };
+        triggerSmartAlert({
+          title: '🔄 Promotion Titulaire !',
+          body: `${firstSub.player.name} a été promu Titulaire suite à un désistement !`,
+          sound: 'fanfare',
+          tag: 'sub-promoted'
+        });
+        return firstSub.player;
       }
 
       function getScrimCancelState(day, slotKey, isTomorrow = false) {
@@ -2056,18 +2095,26 @@
         const isFullForMe = !isSpectator && myEntry.status !== 'present' && lineup.presentCount >= 4;
 
         if (isSpectator) {
+          btn.classList.remove('hidden');
           btn.disabled = true; btn.innerHTML = `<span>👁️</span> MODE SPECTATEUR`;
           btn.className = 'w-full py-3.5 px-4 rounded-xl bg-hudpanel border border-white/10 text-slate-400 font-esport text-2xl font-bold tracking-wider cursor-not-allowed flex items-center justify-center gap-2';
           subBtn.classList.add('hidden');
         } else {
           subBtn.classList.remove('hidden');
+          subBtn.disabled = false;
           if (myEntry.status === 'present') {
+            btn.classList.remove('hidden');
             btn.disabled = false; btn.innerHTML = `<span>🟢</span> TITULAIRE (${myEntry.mapCount})`;
             btn.className = 'w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-esport text-2xl font-extrabold tracking-wider transition flex items-center justify-center gap-2';
-          } else if (isFullForMe) {
+          } else if (isFullForMe && !isAdmin) {
+            btn.disabled = true;
+            btn.className = 'hidden';
+          } else if (isFullForMe && isAdmin) {
+            btn.classList.remove('hidden');
             btn.disabled = true; btn.innerHTML = `<span>🔒</span> TITULAIRES COMPLETS (4/4)`;
-            btn.className = 'w-full py-3.5 px-4 rounded-xl bg-hudpanel border border-white/10 text-slate-500 font-esport text-xl font-extrabold tracking-wider cursor-not-allowed flex items-center justify-center gap-2';
+            btn.className = 'w-full py-3 px-4 rounded-xl bg-hudpanel border border-white/10 text-slate-500 font-esport text-xl font-extrabold tracking-wider cursor-not-allowed flex items-center justify-center gap-2';
           } else {
+            btn.classList.remove('hidden');
             btn.disabled = false; btn.innerHTML = `<span>✅</span> CONFIRMER TITULAIRE`;
             btn.className = 'w-full py-3.5 px-4 rounded-xl bg-accent hover:bg-red-500 text-white font-esport text-2xl font-extrabold tracking-wider cta-glow transition flex items-center justify-center gap-2';
           }
@@ -2215,7 +2262,13 @@
           if (!state.availability[day]) state.availability[day] = { afternoon: {}, evening: {} };
           if (!state.availability[day][slot]) state.availability[day][slot] = {};
           const chosenMaps = getSelectedMapLabel();
-          state.availability[day][slot][state.activePlayerId] = status === 'absent' ? 'absent' : { status, mapCount: chosenMaps };
+          if (status === 'absent') {
+            delete state.availability[day][slot][state.activePlayerId];
+            if (curSt === 'present') promoteFirstSubIfNeeded(day, slot);
+          } else {
+            state.availability[day][slot][state.activePlayerId] = { status, mapCount: chosenMaps, confirmedAt: Date.now() };
+            if (curSt === 'present' && status === 'sub') promoteFirstSubIfNeeded(day, slot);
+          }
           status === 'present' ? sfx.confirm() : sfx.click();
           saveData(); renderCalendar(); renderDashboard();
           toast(`Statut mis à jour (${day} ${getSlots()[slot].short})`);
@@ -2779,33 +2832,35 @@
         const mapCount = getSelectedMapLabel();
         if (!state.availability[info.day]) state.availability[info.day] = { afternoon: {}, evening: {} };
         if (!state.availability[info.day][info.slotKey]) state.availability[info.day][info.slotKey] = {};
-        state.availability[info.day][info.slotKey][state.activePlayerId] = { status: 'present', mapCount };
+        state.availability[info.day][info.slotKey][state.activePlayerId] = { status: 'present', mapCount, confirmedAt: Date.now() };
         sfx.confirm(); saveData(); renderDashboard(); renderCalendar();
         toast(`✅ Titulaire confirmé (${mapCount}) — ${info.day} ${getSlots()[info.slotKey].short}`);
       });
 
       document.getElementById('quickSubBtn').addEventListener('click', () => {
         if (isSpectator) return;
-        const info = getUpcomingSlotInfo();
+        const info = getUpcomingSlotInfo(), cur = getPlayerSlotEntry(info.day, info.slotKey, state.activePlayerId).status;
         if (isHardLockedForPlayer(info.day, info.slotKey, info.isTomorrow)) {
           sfx.error(); updateCancelButtonState(); return toast('🔒 Check-in verrouillé (H-45 atteint)');
         }
         const mapCount = getSelectedMapLabel();
         if (!state.availability[info.day]) state.availability[info.day] = { afternoon: {}, evening: {} };
         if (!state.availability[info.day][info.slotKey]) state.availability[info.day][info.slotKey] = {};
-        state.availability[info.day][info.slotKey][state.activePlayerId] = { status: 'sub', mapCount };
+        state.availability[info.day][info.slotKey][state.activePlayerId] = { status: 'sub', mapCount, confirmedAt: Date.now() };
+        if (cur === 'present') promoteFirstSubIfNeeded(info.day, info.slotKey);
         sfx.confirm(); saveData(); renderDashboard(); renderCalendar();
         toast(`🔄 Sub confirmé (${mapCount}) — ${info.day} ${getSlots()[info.slotKey].short}`);
       });
 
       document.getElementById('quickCancelBtn').addEventListener('click', () => {
-        const info = getUpcomingSlotInfo();
+        const info = getUpcomingSlotInfo(), cur = getPlayerSlotEntry(info.day, info.slotKey, state.activePlayerId).status;
         if (isHardLockedForPlayer(info.day, info.slotKey, info.isTomorrow)) { sfx.error(); updateCancelButtonState(); return toast('🔒 Check-in verrouillé (H-45 atteint) — Contacte l\'Admin'); }
         if (!state.availability[info.day]) state.availability[info.day] = { afternoon: {}, evening: {} };
         if (!state.availability[info.day][info.slotKey]) state.availability[info.day][info.slotKey] = {};
-        state.availability[info.day][info.slotKey][state.activePlayerId] = 'absent';
+        delete state.availability[info.day][info.slotKey][state.activePlayerId];
+        const promoted = cur === 'present' ? promoteFirstSubIfNeeded(info.day, info.slotKey) : null;
         sfx.cancel(); saveData(); renderDashboard(); renderCalendar();
-        toast('🔴 Présence annulée — Remplaçant mis en avant');
+        if (!promoted) toast('🔴 Présence annulée');
       });
 
       // Admin Manage Maps Modal Logic
