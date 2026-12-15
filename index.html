@@ -246,6 +246,7 @@
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" id="openScrimTimesBtn" class="hidden px-2.5 py-1.5 rounded-lg bg-hudpanel hover:bg-white/10 border border-white/10 text-amberpro text-xs font-bold transition">🕒 Modifier les heures</button>
+            <button type="button" id="openManageMapsDashBtn" class="hidden px-2.5 py-1.5 rounded-lg bg-hudpanel hover:bg-white/10 border border-white/10 text-sky-400 text-xs font-bold transition">🗺️ Gérer les maps</button>
             <button type="button" id="openScrimCancelBtn" class="hidden px-2.5 py-1.5 rounded-lg bg-accent/15 hover:bg-accent/25 border border-accent/40 text-accent text-xs font-bold transition">🚫 Gérer Scrim</button>
             <div class="flex p-1 rounded-lg bg-hudpanel border border-white/10 text-xs font-bold">
               <button data-dash-slot="auto" class="dash-slot-btn px-3 py-1 rounded-md transition">Auto</button>
@@ -283,16 +284,22 @@
           </div>
 
           <div class="lg:col-span-4 flex flex-col gap-2">
-            <!-- Map Count Selector -->
-            <div class="flex items-center justify-between gap-2 hud-inner px-3 py-2">
-              <label for="mapCountSelect" class="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">🗺️ Dispo Maps :</label>
-              <select id="mapCountSelect" class="bg-hudpanel border border-white/10 rounded-md px-2.5 py-1 text-xs font-bold text-white focus:outline-none focus:border-accent">
-                <option value="Toutes les maps">Toutes les maps</option>
-                <option value="4 maps">4 maps</option>
-                <option value="3 maps">3 maps</option>
-                <option value="2 maps">2 maps</option>
-                <option value="1 map">1 map</option>
-              </select>
+            <!-- H-45 Lock Info / Warning Banner -->
+            <div id="checkinLockBanner" class="rounded-lg px-3 py-2 text-[11px] font-semibold leading-snug border"></div>
+
+            <!-- Map Count & Specific Maps Selector -->
+            <div class="hud-inner px-3 py-2 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <label for="mapCountSelect" class="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">🗺️ Dispo Maps :</label>
+                <select id="mapCountSelect" class="bg-hudpanel border border-white/10 rounded-md px-2.5 py-1 text-xs font-bold text-white focus:outline-none focus:border-accent">
+                  <option value="Toutes les maps">Toutes les maps</option>
+                  <option value="4 maps">4 maps</option>
+                  <option value="3 maps">3 maps</option>
+                  <option value="2 maps">2 maps</option>
+                  <option value="1 map">1 map</option>
+                </select>
+              </div>
+              <div id="checkinSpecificMaps" class="flex flex-wrap gap-1"></div>
             </div>
             <button id="quickCheckinBtn" class="w-full py-3.5 px-4 rounded-xl bg-accent hover:bg-red-500 text-white font-esport text-2xl font-extrabold tracking-wider cta-glow transition flex items-center justify-center gap-2">
               <span>✅</span> CONFIRMER TITULAIRE
@@ -385,7 +392,10 @@
           <h1 class="font-esport text-4xl font-extrabold text-white leading-none">STRATÉGIES & DROPS</h1>
           <p class="text-xs text-slate-400 mt-1">Plans de jeu par carte Free Fire</p>
         </div>
-        <div class="flex gap-1.5 overflow-x-auto pb-1" id="mapTabs"></div>
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex gap-1.5 overflow-x-auto pb-1" id="mapTabs"></div>
+          <button type="button" id="openManageMapsStratBtn" class="hidden px-2.5 py-1.5 rounded-lg bg-hudpanel hover:bg-white/10 border border-white/10 text-sky-400 text-xs font-bold transition shrink-0">🗺️ Gérer les maps</button>
+        </div>
       </div>
 
       <div class="hud-card p-5 md:p-6 space-y-4">
@@ -771,6 +781,22 @@
     </div>
   </div>
 
+  <!-- MODAL: ADMIN MANAGE MAPS -->
+  <div id="manageMapsModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="hud-card max-w-md w-full p-5 space-y-4 max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="font-esport text-2xl font-extrabold text-sky-400">🗺️ GÉRER LES MAPS (ADMIN)</h3>
+        <button class="close-modal text-slate-400 hover:text-white text-xl font-bold">✕</button>
+      </div>
+      <p class="text-xs text-slate-400">Renomme, ajoute ou supprime des maps Free Fire. La liste est synchronisée instantanément dans Firestore (<code class="text-amberpro">mapList</code>) pour tous les joueurs.</p>
+      <div id="manageMapsList" class="space-y-2"></div>
+      <form id="addMapForm" class="flex gap-2 pt-2 border-t border-white/10">
+        <input type="text" id="newMapNameInput" required placeholder="Nom de la nouvelle map..." class="flex-1 hud-inner px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-400" />
+        <button type="submit" class="px-4 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-black font-extrabold text-xs uppercase tracking-wider">+ Ajouter</button>
+      </form>
+    </div>
+  </div>
+
   <!-- MODAL: ADMIN SCRIM TIMES -->
   <div id="scrimTimesModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="hud-card max-w-sm w-full p-5 space-y-4">
@@ -936,7 +962,7 @@
 
     (() => {
       const DAYS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
-      const MAPS = ['Bermude', 'Purgatoire', 'Alpine', 'Kalahari', 'Nexterra'];
+      const DEFAULT_MAP_LIST = ['Bermuda', 'Purgatory', 'Kalahari', 'Alpine', 'NeXTerra', 'Solara'];
       const CHAT_TTL_MS = 24 * 60 * 60 * 1000; // 24h exact (86 400 000 ms)
       const AVAILABLE_ROLES = ['IGL', 'Rusher', 'Support', 'Sniper', 'Flanker', 'Grenadier / Bomber', 'Remplaçant (Sub)'];
 
@@ -1105,12 +1131,14 @@
           ],
           availability,
           maps: {
-            Bermude: { primaryName: 'Clock Tower (Split Est)', primaryDetails: 'RYZEN: Maison principale • Anjara: Hangar bas • Niklaus: Tour centrale • Kael: Maisons L Nord', backupName: 'Pochinok (Repli rapide)', backupDetails: 'Split 2-2 Nord/Sud, priorité murs gloo + 1 véhicule.', rotation: 'Sortie impérative avant fin Zone 1 (01:15). Prendre les hauteurs de Peak ou Bimasakti.' },
-            Purgatoire: { primaryName: 'Brasilia (Quartier Nord)', primaryDetails: 'RYZEN: Grande villa • Anjara: Maisons bleues • Niklaus: Tour sniper • Kael: Garage', backupName: 'Central / Marbleworks', backupDetails: 'Loot express 60s puis prise de pont anticipée.', rotation: 'Ne jamais traverser les ponts après Zone 2 sans gloo. Contrôle collines de Crossroads.' },
-            Alpine: { primaryName: 'Snowfall (Centre)', primaryDetails: 'RYZEN: Mairie • Anjara: Dépôt Ouest • Niklaus: Toit Sud • Kael: Route Est', backupName: 'Fusion', backupDetails: 'Entrepôts + 2 véhicules garantis.', rotation: 'Rotation précoce vers les composés centraux avant Zone 2.' },
+            Bermuda: { primaryName: 'Clock Tower (Split Est)', primaryDetails: 'RYZEN: Maison principale • Anjara: Hangar bas • Niklaus: Tour centrale • Kael: Maisons L Nord', backupName: 'Pochinok (Repli rapide)', backupDetails: 'Split 2-2 Nord/Sud, priorité murs gloo + 1 véhicule.', rotation: 'Sortie impérative avant fin Zone 1 (01:15). Prendre les hauteurs de Peak ou Bimasakti.' },
+            Purgatory: { primaryName: 'Brasilia (Quartier Nord)', primaryDetails: 'RYZEN: Grande villa • Anjara: Maisons bleues • Niklaus: Tour sniper • Kael: Garage', backupName: 'Central / Marbleworks', backupDetails: 'Loot express 60s puis prise de pont anticipée.', rotation: 'Ne jamais traverser les ponts après Zone 2 sans gloo. Contrôle collines de Crossroads.' },
             Kalahari: { primaryName: 'Refinery (Plateforme Sud)', primaryDetails: 'RYZEN: Plateforme centrale • Anjara: Containers • Niklaus: Grue haute • Kael: Tunnel Est', backupName: 'Command Post', backupDetails: 'Gilets + snipers, puis prise des crêtes.', rotation: 'Contrôle strict du high-ground. Minimum 6 gloos par joueur en fin de zone.' },
-            Nexterra: { primaryName: 'Intellect Center', primaryDetails: 'RYZEN: Dôme central • Anjara: Aile Nord • Niklaus: Passerelle haute • Kael: Portails', backupName: 'Museum', backupDetails: 'Loot compact + rotation portails.', rotation: 'Exploiter les portails avant fermeture Zone 2. Éviter les 3rd party dans Grav Labs.' }
+            Alpine: { primaryName: 'Snowfall (Centre)', primaryDetails: 'RYZEN: Mairie • Anjara: Dépôt Ouest • Niklaus: Toit Sud • Kael: Route Est', backupName: 'Fusion', backupDetails: 'Entrepôts + 2 véhicules garantis.', rotation: 'Rotation précoce vers les composés centraux avant Zone 2.' },
+            NeXTerra: { primaryName: 'Intellect Center', primaryDetails: 'RYZEN: Dôme central • Anjara: Aile Nord • Niklaus: Passerelle haute • Kael: Portails', backupName: 'Museum', backupDetails: 'Loot compact + rotation portails.', rotation: 'Exploiter les portails avant fermeture Zone 2. Éviter les 3rd party dans Grav Labs.' },
+            Solara: { primaryName: 'Zone principale à définir', primaryDetails: 'Répartition des bâtiments à configurer par l\'Admin.', backupName: 'Drop de secours', backupDetails: 'Plan de repli rapide.', rotation: 'Priorité prise de zone anticipée et couverture high-ground.' }
           },
+          mapList: [...DEFAULT_MAP_LIST],
           teamRegulation: [
             { id: 'reg1', title: '⏰ Horaires & Check-in', body: 'Scrims quotidiens à 15h00 et 20h30. Confirmation obligatoire avant H-45 (14h15 et 19h45). Lobby ouvert 15 minutes avant (14h45 et 20h15).' },
             { id: 'reg2', title: '🎯 Titulaires & Remplaçants', body: 'Maximum 4 titulaires par créneau (premier arrivé, premier servi). En cas d\'absence ou de retard à H-15, le remplaçant prend immédiatement la place.' },
@@ -1198,9 +1226,22 @@
 
       let activeTab = 'dashboard';
       let dashSlotMode = 'auto';
-      let activeMap = 'Bermude';
+      let activeMap = 'Bermuda';
+      let selectedSpecificMaps = [];
       let shareSlot = 'afternoon';
       let mapSaveDebounce = null;
+
+      function getMapList() {
+        return (Array.isArray(state.mapList) && state.mapList.length > 0) ? state.mapList : [...DEFAULT_MAP_LIST];
+      }
+
+      function getSelectedMapLabel() {
+        const valid = selectedSpecificMaps.filter((m) => getMapList().includes(m));
+        if (valid.length > 0) {
+          return `${valid.length} map${valid.length > 1 ? 's' : ''} (${valid.join(', ')})`;
+        }
+        return document.getElementById('mapCountSelect')?.value || 'Toutes les maps';
+      }
 
       // Web Audio API Tactile Sounds
       let audioCtx = null;
@@ -1637,6 +1678,7 @@
           }),
           availability: state.availability,
           maps: state.maps,
+          mapList: getMapList(),
           teamRegulation: state.teamRegulation || getDefaultData().teamRegulation,
           tactics: state.tactics || getDefaultData().tactics,
           debriefs: state.debriefs,
@@ -1812,7 +1854,7 @@
 
       function applyAdminPermissions() {
         renderAdminControls();
-        ['resetWeekBtn', 'addPlayerBtn', 'openSanctionModalBtn', 'resetAllSanctionsBtn', 'debriefForm', 'importJsonBtn', 'factoryResetBtn', 'addRegulationForm', 'addTacticForm', 'supportAdminViewBadge', 'editTournamentBtn', 'editMvpBtn', 'openScrimTimesBtn', 'openScrimCancelBtn', 'bannerManageScrimBtn'].forEach((id) => {
+        ['resetWeekBtn', 'addPlayerBtn', 'openSanctionModalBtn', 'resetAllSanctionsBtn', 'debriefForm', 'importJsonBtn', 'factoryResetBtn', 'addRegulationForm', 'addTacticForm', 'supportAdminViewBadge', 'editTournamentBtn', 'editMvpBtn', 'openScrimTimesBtn', 'openManageMapsDashBtn', 'openManageMapsStratBtn', 'openScrimCancelBtn', 'bannerManageScrimBtn'].forEach((id) => {
           const el = document.getElementById(id);
           if (el) el.classList.toggle('hidden', !isAdmin);
         });
@@ -1884,17 +1926,73 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
+      function isHardLockedForPlayer(day, slotKey, isTomorrow = false) {
+        return isSlotCancelLocked(day, slotKey, isTomorrow) && !isAdmin;
+      }
+
+      function renderCheckinSpecificMaps(disabled) {
+        const container = document.getElementById('checkinSpecificMaps');
+        if (!container) return;
+        const list = getMapList();
+        container.innerHTML = list.map((m) => {
+          const on = selectedSpecificMaps.includes(m);
+          return `<button type="button" data-pick-map="${escapeHtml(m)}" ${disabled ? 'disabled' : ''} class="pick-map-chip px-2 py-0.5 rounded border text-[10px] font-bold transition ${on ? 'bg-sky-500/20 border-sky-400 text-sky-300' : 'bg-hudpanel border-white/10 text-slate-400 hover:text-white'} ${disabled ? 'opacity-45 cursor-not-allowed' : ''}">${on ? '✓ ' : ''}${escapeHtml(m)}</button>`;
+        }).join('');
+        container.querySelectorAll('.pick-map-chip').forEach((b) => b.addEventListener('click', () => {
+          if (b.disabled) return;
+          sfx.click();
+          const m = b.dataset.pickMap;
+          if (selectedSpecificMaps.includes(m)) selectedSpecificMaps = selectedSpecificMaps.filter((x) => x !== m);
+          else selectedSpecificMaps.push(m);
+          renderCheckinSpecificMaps(disabled);
+        }));
+      }
+
       function updateCancelButtonState() {
-        const info = getUpcomingSlotInfo(), activeP = state.roster.find((p) => p.id === state.activePlayerId);
+        const info = getUpcomingSlotInfo(), slot = getSlots()[info.slotKey], activeP = state.roster.find((p) => p.id === state.activePlayerId);
         const entry = activeP ? getPlayerSlotEntry(info.day, info.slotKey, activeP.id) : { status: 'absent' };
         const cancelBtn = document.getElementById('quickCancelBtn');
+        const lockBanner = document.getElementById('checkinLockBanner');
+        const lockedRaw = isSlotCancelLocked(info.day, info.slotKey, info.isTomorrow);
+        const hardLocked = isHardLockedForPlayer(info.day, info.slotKey, info.isTomorrow);
+
+        // Update H-45 Lock Banner
+        if (lockBanner) {
+          if (lockedRaw) {
+            lockBanner.className = 'rounded-lg px-3 py-2 text-[11px] font-bold leading-snug border border-accent/60 bg-accent/15 text-red-200';
+            lockBanner.innerHTML = `🔒 CHECK-IN VERROUILLÉ (H-45 atteint) — Il n'est plus possible de modifier sa présence, son statut ou son nombre de maps à moins de 45 minutes du match. Contacte l'Admin dans le Support en cas d'urgence.${isAdmin ? ' <span class="inline-block mt-1 px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px]">🛡️ Override Admin actif</span>' : ''}`;
+          } else {
+            lockBanner.className = 'rounded-lg px-3 py-2 text-[11px] font-semibold leading-snug border border-amberpro/35 bg-amberpro/10 text-amberpro';
+            lockBanner.textContent = `⏳ Verrouillage automatique à ${slot.checkin} — Plus aucune modification possible 45 min avant le match.`;
+          }
+        }
+
+        const mapSel = document.getElementById('mapCountSelect');
+        if (mapSel) mapSel.disabled = isSpectator || hardLocked;
+        renderCheckinSpecificMaps(isSpectator || hardLocked);
+
+        if (hardLocked && !isSpectator) {
+          const qBtn = document.getElementById('quickCheckinBtn');
+          const sBtn = document.getElementById('quickSubBtn');
+          if (qBtn) {
+            qBtn.disabled = true;
+            qBtn.className = 'w-full py-3 px-4 rounded-xl bg-hudpanel border border-white/10 text-slate-500 font-esport text-xl font-extrabold tracking-wider cursor-not-allowed flex items-center justify-center gap-2';
+            qBtn.innerHTML = '<span>🔒</span> CHECK-IN VERROUILLÉ (H-45)';
+          }
+          if (sBtn) {
+            sBtn.disabled = true;
+            sBtn.className = 'w-full py-2 px-4 rounded-lg bg-hudpanel border border-white/10 text-slate-500 font-bold text-xs uppercase tracking-wider cursor-not-allowed flex items-center justify-center gap-2';
+            sBtn.innerHTML = '<span>🔒</span> Modifications bloquées (H-45)';
+          }
+        }
+
         if (!cancelBtn) return;
         if (isSpectator || (entry.status !== 'present' && entry.status !== 'sub')) { cancelBtn.classList.add('hidden'); return; }
         cancelBtn.classList.remove('hidden');
-        if (entry.status === 'present' && isSlotCancelLocked(info.day, info.slotKey, info.isTomorrow)) {
+        if (hardLocked) {
           cancelBtn.disabled = true;
           cancelBtn.className = 'w-full py-2 px-3 rounded-lg bg-hudpanel border border-white/10 text-slate-500 text-[11px] font-bold cursor-not-allowed flex items-center justify-center gap-1.5 text-center';
-          cancelBtn.innerHTML = '<span>🔒</span> Verrouillé (H-45 dépassé) — Contacter le capitaine/IGL';
+          cancelBtn.innerHTML = '<span>🔒</span> Verrouillé (H-45 dépassé) — Contacter l\'Admin';
         } else {
           cancelBtn.disabled = false;
           cancelBtn.className = 'w-full py-2 px-4 rounded-lg bg-red-950/60 hover:bg-accent/25 border border-accent/40 text-red-300 hover:text-white text-xs font-bold uppercase tracking-wider transition flex items-center justify-center gap-2 cursor-pointer';
@@ -2112,11 +2210,11 @@
           if (btn.disabled) return;
           if (isSpectator) { sfx.error(); return toast('👁️ Mode Spectateur — Choisis un profil pour voter'); }
           const { day, slot, status } = btn.dataset, curSt = getPlayerSlotEntry(day, slot, state.activePlayerId).status;
-          if (curSt === 'present' && status !== 'present' && isSlotCancelLocked(day, slot, false)) { sfx.error(); return toast('🔒 Verrouillé (H-45 dépassé) — Contacter le capitaine/IGL'); }
+          if (isHardLockedForPlayer(day, slot, false)) { sfx.error(); return toast('🔒 Check-in verrouillé (H-45 atteint) — Contacte l\'Admin dans le Support'); }
           if (status === 'present' && curSt !== 'present' && !(await canConfirmStarterInFirestore(day, slot, state.activePlayerId))) { sfx.error(); return; }
           if (!state.availability[day]) state.availability[day] = { afternoon: {}, evening: {} };
           if (!state.availability[day][slot]) state.availability[day][slot] = {};
-          const chosenMaps = document.getElementById('mapCountSelect')?.value || 'Toutes les maps';
+          const chosenMaps = getSelectedMapLabel();
           state.availability[day][slot][state.activePlayerId] = status === 'absent' ? 'absent' : { status, mapCount: chosenMaps };
           status === 'present' ? sfx.confirm() : sfx.click();
           saveData(); renderCalendar(); renderDashboard();
@@ -2124,10 +2222,12 @@
         }));
       }
 
-      // Strategy & Debriefs
+      // Strategy & Debriefs (Dynamic mapList)
       function renderStrategy() {
+        const mapList = getMapList();
+        if (!mapList.includes(activeMap)) activeMap = mapList[0];
         const tabsEl = document.getElementById('mapTabs');
-        tabsEl.innerHTML = MAPS.map((m) => `<button data-map="${m}" class="map-tab-btn px-3.5 py-1.5 rounded-lg font-esport text-lg font-bold tracking-wider whitespace-nowrap border transition ${m === activeMap ? 'bg-accent border-accent text-white' : 'bg-hudcard border-white/10 text-slate-400 hover:text-white'}">${m}</button>`).join('');
+        tabsEl.innerHTML = mapList.map((m) => `<button data-map="${escapeHtml(m)}" class="map-tab-btn px-3.5 py-1.5 rounded-lg font-esport text-lg font-bold tracking-wider whitespace-nowrap border transition ${m === activeMap ? 'bg-accent border-accent text-white' : 'bg-hudcard border-white/10 text-slate-400 hover:text-white'}">${escapeHtml(m)}</button>`).join('');
         tabsEl.querySelectorAll('.map-tab-btn').forEach((b) => b.addEventListener('click', () => { sfx.click(); activeMap = b.dataset.map; renderStrategy(); }));
         const d = state.maps[activeMap] || { primaryName: '', primaryDetails: '', backupName: '', backupDetails: '', rotation: '' };
         document.getElementById('activeMapTitle').textContent = activeMap.toUpperCase();
@@ -2674,8 +2774,9 @@
       document.getElementById('quickCheckinBtn').addEventListener('click', async () => {
         if (isSpectator) return;
         const info = getUpcomingSlotInfo(), cur = getPlayerSlotEntry(info.day, info.slotKey, state.activePlayerId).status;
+        if (isHardLockedForPlayer(info.day, info.slotKey, info.isTomorrow)) { sfx.error(); updateCancelButtonState(); return toast('🔒 Check-in verrouillé (H-45 atteint)'); }
         if (cur !== 'present' && !(await canConfirmStarterInFirestore(info.day, info.slotKey, state.activePlayerId))) { sfx.error(); return; }
-        const mapCount = document.getElementById('mapCountSelect')?.value || 'Toutes les maps';
+        const mapCount = getSelectedMapLabel();
         if (!state.availability[info.day]) state.availability[info.day] = { afternoon: {}, evening: {} };
         if (!state.availability[info.day][info.slotKey]) state.availability[info.day][info.slotKey] = {};
         state.availability[info.day][info.slotKey][state.activePlayerId] = { status: 'present', mapCount };
@@ -2685,11 +2786,11 @@
 
       document.getElementById('quickSubBtn').addEventListener('click', () => {
         if (isSpectator) return;
-        const info = getUpcomingSlotInfo(), cur = getPlayerSlotEntry(info.day, info.slotKey, state.activePlayerId).status;
-        if (cur === 'present' && isSlotCancelLocked(info.day, info.slotKey, info.isTomorrow)) {
-          sfx.error(); return toast('🔒 Verrouillé (H-45 dépassé) — Contacter le capitaine/IGL');
+        const info = getUpcomingSlotInfo();
+        if (isHardLockedForPlayer(info.day, info.slotKey, info.isTomorrow)) {
+          sfx.error(); updateCancelButtonState(); return toast('🔒 Check-in verrouillé (H-45 atteint)');
         }
-        const mapCount = document.getElementById('mapCountSelect')?.value || 'Toutes les maps';
+        const mapCount = getSelectedMapLabel();
         if (!state.availability[info.day]) state.availability[info.day] = { afternoon: {}, evening: {} };
         if (!state.availability[info.day][info.slotKey]) state.availability[info.day][info.slotKey] = {};
         state.availability[info.day][info.slotKey][state.activePlayerId] = { status: 'sub', mapCount };
@@ -2698,13 +2799,80 @@
       });
 
       document.getElementById('quickCancelBtn').addEventListener('click', () => {
-        const info = getUpcomingSlotInfo(), cur = getPlayerSlotEntry(info.day, info.slotKey, state.activePlayerId).status;
-        if (cur === 'present' && isSlotCancelLocked(info.day, info.slotKey, info.isTomorrow)) { sfx.error(); updateCancelButtonState(); return toast('🔒 Verrouillé (H-45 dépassé) — Contacter le capitaine/IGL'); }
+        const info = getUpcomingSlotInfo();
+        if (isHardLockedForPlayer(info.day, info.slotKey, info.isTomorrow)) { sfx.error(); updateCancelButtonState(); return toast('🔒 Check-in verrouillé (H-45 atteint) — Contacte l\'Admin'); }
         if (!state.availability[info.day]) state.availability[info.day] = { afternoon: {}, evening: {} };
         if (!state.availability[info.day][info.slotKey]) state.availability[info.day][info.slotKey] = {};
         state.availability[info.day][info.slotKey][state.activePlayerId] = 'absent';
         sfx.cancel(); saveData(); renderDashboard(); renderCalendar();
         toast('🔴 Présence annulée — Remplaçant mis en avant');
+      });
+
+      // Admin Manage Maps Modal Logic
+      function renderManageMapsList() {
+        const listEl = document.getElementById('manageMapsList');
+        const list = getMapList();
+        listEl.innerHTML = list.map((m, idx) => `
+          <div class="hud-inner px-3 py-2 flex items-center gap-2">
+            <input type="text" data-rename-map-idx="${idx}" value="${escapeHtml(m)}" class="rename-map-input flex-1 bg-hudpanel border border-white/10 rounded px-2.5 py-1 text-xs font-bold text-white" />
+            <button type="button" data-save-map-idx="${idx}" class="save-map-btn px-2 py-1 rounded bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-500/40 text-emerald-400 text-[10px] font-bold">✓</button>
+            <button type="button" data-del-map-idx="${idx}" class="del-map-btn px-2 py-1 rounded bg-red-950/60 hover:bg-accent/30 text-red-400 text-[10px] font-bold">🗑</button>
+          </div>`).join('');
+
+        listEl.querySelectorAll('.save-map-btn').forEach((b) => b.addEventListener('click', async () => {
+          if (!isAdmin) return;
+          const idx = parseInt(b.dataset.saveMapIdx, 10);
+          const inp = listEl.querySelector(`[data-rename-map-idx="${idx}"]`);
+          const newName = inp.value.trim();
+          const curList = [...getMapList()];
+          const oldName = curList[idx];
+          if (!newName) return toast('Nom invalide');
+          if (newName !== oldName && curList.includes(newName)) return toast('Cette map existe déjà');
+          curList[idx] = newName;
+          if (state.maps && state.maps[oldName] && oldName !== newName) {
+            state.maps[newName] = state.maps[oldName];
+            delete state.maps[oldName];
+          }
+          if (activeMap === oldName) activeMap = newName;
+          state.mapList = curList;
+          await saveData(); sfx.confirm(); renderManageMapsList(); renderStrategy(); renderDashboard();
+          toast(`🗺️ Map renommée : ${newName}`);
+        }));
+
+        listEl.querySelectorAll('.del-map-btn').forEach((b) => b.addEventListener('click', async () => {
+          if (!isAdmin) return;
+          const curList = [...getMapList()];
+          if (curList.length <= 1) { sfx.error(); return toast('Il faut garder au moins 1 map'); }
+          const idx = parseInt(b.dataset.delMapIdx, 10);
+          const removed = curList.splice(idx, 1)[0];
+          state.mapList = curList;
+          selectedSpecificMaps = selectedSpecificMaps.filter((x) => x !== removed);
+          await saveData(); sfx.cancel(); renderManageMapsList(); renderStrategy(); renderDashboard();
+          toast(`🗺️ Map supprimée : ${removed}`);
+        }));
+      }
+
+      const openManageMaps = () => {
+        if (!isAdmin) return;
+        sfx.click();
+        renderManageMapsList();
+        document.getElementById('newMapNameInput').value = '';
+        document.getElementById('manageMapsModal').classList.remove('hidden');
+      };
+      document.getElementById('openManageMapsDashBtn').addEventListener('click', openManageMaps);
+      document.getElementById('openManageMapsStratBtn').addEventListener('click', openManageMaps);
+
+      document.getElementById('addMapForm').addEventListener('submit', async (e) => {
+        e.preventDefault(); if (!isAdmin) return;
+        const inp = document.getElementById('newMapNameInput'), name = inp.value.trim();
+        if (!name) return;
+        const curList = [...getMapList()];
+        if (curList.includes(name)) { sfx.error(); return toast('Cette map existe déjà'); }
+        curList.push(name);
+        state.mapList = curList;
+        inp.value = '';
+        await saveData(); sfx.confirm(); renderManageMapsList(); renderStrategy(); renderDashboard();
+        toast(`🗺️ Map ajoutée : ${name}`);
       });
 
       // Admin Scrim Times Modal
