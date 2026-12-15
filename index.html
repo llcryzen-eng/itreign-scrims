@@ -183,6 +183,10 @@
 
       <!-- Right: Règlement + Player Badge + Admin + Theme + Sound + Cloud -->
       <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" id="openGuideBtn" class="flex items-center gap-1.5 px-2.5 h-8 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-sky-300 text-xs font-bold transition" title="Guide d'utilisation de l'application">
+          <span>📘</span><span class="hidden lg:inline">Guide</span>
+        </button>
+
         <button type="button" id="openRegulationBtn" class="flex items-center gap-1.5 px-2.5 h-8 rounded-lg bg-amberpro/15 hover:bg-amberpro/25 border border-amberpro/40 text-amberpro text-xs font-bold transition" title="Règlement de l'équipe">
           <span>📜</span><span class="hidden lg:inline">Règlement</span>
         </button>
@@ -545,6 +549,94 @@
         </form>
         <div class="space-y-2" id="debriefList"></div>
       </div>
+
+      <!-- Guide d'Utilisation de l'Application ITREIGN -->
+      <div id="appGuideSection" class="hud-card p-5 space-y-4">
+        <div>
+          <div class="font-mono text-[10px] font-bold uppercase tracking-widest text-sky-400">MODE D'EMPLOI JOUEURS • MOBILE & PC</div>
+          <h2 class="font-esport text-3xl font-extrabold text-white leading-none mt-0.5">📘 GUIDE D'UTILISATION ITREIGN</h2>
+          <p class="text-xs text-slate-400 mt-1">Tout ce qu'il faut savoir pour installer l'app, s'inscrire aux scrims et jouer sans erreur.</p>
+        </div>
+
+        <div id="appGuideCards" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <!-- Étape 1 -->
+          <div class="hud-inner p-4 space-y-2 border-l-2 border-sky-400">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 font-mono text-[10px] font-extrabold">ÉTAPE 1</span>
+              <h3 class="font-esport text-xl font-extrabold text-white leading-none">📲 Installer l'Application sur Téléphone</h3>
+            </div>
+            <div class="rounded-lg bg-accent/15 border border-accent/40 px-2.5 py-1.5 text-[11px] font-bold text-red-200">
+              ⚠️ Important : Ne jamais ouvrir le lien dans le navigateur intégré de Messenger (il bloque l'installation).
+            </div>
+            <ul class="text-xs text-slate-300 space-y-1.5 leading-relaxed">
+              <li><strong class="text-white">Android (Chrome) :</strong> Appuyer sur les <strong>3 points ⋮</strong> en haut à droite ➔ <strong>Ouvrir dans Chrome</strong> ➔ puis Menu <strong>⋮</strong> ➔ <strong>Installer l'application</strong> (ou <em>Ajouter à l'écran d'accueil</em>).</li>
+              <li><strong class="text-white">iPhone (Safari) :</strong> Ouvrir le lien dans <strong>Safari</strong> ➔ appuyer sur l'icône <strong>Partager</strong> (carré avec flèche vers le haut) ➔ <strong>Sur l'écran d'accueil</strong>.</li>
+            </ul>
+          </div>
+
+          <!-- Étape 2 -->
+          <div class="hud-inner p-4 space-y-2 border-l-2 border-emerald-400">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono text-[10px] font-extrabold">ÉTAPE 2</span>
+              <h3 class="font-esport text-xl font-extrabold text-white leading-none">👤 Connexion & Vérification de Profil</h3>
+            </div>
+            <ul class="text-xs text-slate-300 space-y-1.5 leading-relaxed">
+              <li>À chaque ouverture de l'application, sélectionnez votre propre pseudo dans la fenêtre <strong class="text-white">« Qui êtes-vous ? »</strong> puis confirmez avec <strong class="text-emerald-400">« Oui, c'est bien moi »</strong> pour éviter toute erreur sur le compte d'un coéquipier.</li>
+              <li>Vérifiez immédiatement le <strong class="text-white">Bandeau Personnel tout en haut</strong> de l'Accueil : <span class="text-emerald-400 font-bold">Titulaire</span>, <span class="text-amberpro font-bold">Remplaçant</span> ou <span class="text-slate-400 font-bold">Vous ne jouez pas</span>.</li>
+            </ul>
+          </div>
+
+          <!-- Étape 3 -->
+          <div class="hud-inner p-4 space-y-2 border-l-2 border-amberpro">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-amberpro/20 text-amberpro font-mono text-[10px] font-extrabold">ÉTAPE 3</span>
+              <h3 class="font-esport text-xl font-extrabold text-white leading-none">✅ Inscription Titulaire ou Remplaçant (Avant H-45)</h3>
+            </div>
+            <ul class="text-xs text-slate-300 space-y-1.5 leading-relaxed">
+              <li><strong class="text-emerald-400">Titulaire (4 places max) :</strong> Cliquer sur <strong>Je joue (Titulaire)</strong> en indiquant le nombre de maps disponibles.</li>
+              <li><strong class="text-amberpro">Remplaçant (Sub) :</strong> Si les 4 places sont prises, s'inscrire en <strong>Remplaçant</strong> (liste d'attente chronologique). Si un titulaire annule avant <strong>H-45</strong>, le <strong>Remplaçant #1</strong> monte automatiquement Titulaire.</li>
+              <li><strong class="text-accent">Attention :</strong> Si un Titulaire annule alors qu'un Remplaçant attend, il perd sa place prioritaire et repasse en fin de file.</li>
+              <li><strong class="text-white">Verrouillage H-45 :</strong> 45 minutes avant le match, plus aucune modification n'est possible sans l'Admin.</li>
+            </ul>
+          </div>
+
+          <!-- Étape 4 -->
+          <div class="hud-inner p-4 space-y-2 border-l-2 border-accent">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-accent/20 text-accent font-mono text-[10px] font-extrabold">ÉTAPE 4</span>
+              <h3 class="font-esport text-xl font-extrabold text-white leading-none">⏱️ Chronologie du Match (H-60 ➔ H-0)</h3>
+            </div>
+            <ul class="text-xs text-slate-300 space-y-1.5 leading-relaxed">
+              <li><strong class="text-amberpro">H-60 (1h avant) — Inscription Discord :</strong> Dès que le Top 12 est validé sur Discord, n'importe quel joueur coche <strong>Réussi</strong> dans l'app (affiche le badge <span class="text-emerald-400 font-bold">✅ Scrim confirmé</span>).</li>
+              <li><strong class="text-emerald-400">H-30 (30 min avant) — Ouverture du Lobby :</strong> Cliquer sur <strong>🔑 Voir Teamcode, ID & MDP</strong> pour récupérer ou publier les codes de la salle (valable jusqu'à <strong>H+90</strong> pendant les 5 maps).</li>
+              <li><strong class="text-accent">H-5 (5 min avant) — En salle :</strong> Toute l'équipe doit être installée dans la salle au plus tard 5 minutes avant le lancement.</li>
+              <li><strong class="text-white">H-0 — Début de la Game 1.</strong></li>
+            </ul>
+          </div>
+
+          <!-- Étape 5 -->
+          <div class="hud-inner p-4 space-y-2 border-l-2 border-purple-400 md:col-span-2">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 font-mono text-[10px] font-extrabold">ÉTAPE 5</span>
+              <h3 class="font-esport text-xl font-extrabold text-white leading-none">📊 Rôles, Chat 24h & Résultats</h3>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs text-slate-300 leading-relaxed">
+              <div class="rounded-lg bg-hudpanel/70 border border-white/5 p-2.5">
+                <div class="font-bold text-white mb-0.5">🎯 Mes Rôles</div>
+                Chaque joueur choisit ses rôles (<code>IGL</code>, <code>Rusher</code>, <code>Flanker</code>, <code>Support</code>, <code>Sniper</code>, <code>Grenadier</code>) sur sa carte dans <strong>Équipe</strong> et peut lire le <strong>Guide des Rôles</strong>.
+              </div>
+              <div class="rounded-lg bg-hudpanel/70 border border-white/5 p-2.5">
+                <div class="font-bold text-white mb-0.5">💬 Chat 24h</div>
+                Les messages apparaissent automatiquement en pop-up temporaire sur tous les onglets (effacés automatiquement toutes les 24h).
+              </div>
+              <div class="rounded-lg bg-hudpanel/70 border border-white/5 p-2.5">
+                <div class="font-bold text-white mb-0.5">📊 Résultats & REG</div>
+                L'onglet <strong>Résultats</strong> affiche les scores et kills par map, et la section <strong>REG</strong> copie en un clic la liste officielle pour les tournois.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- ==================== TAB 4: ROSTER (ÉPURÉ) ==================== -->
@@ -815,6 +907,21 @@
   </nav>
 
   <!-- ==================== MODALS ==================== -->
+
+  <!-- MODAL: APP USAGE GUIDE -->
+  <div id="guideModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="hud-card max-w-3xl w-full p-5 space-y-4 max-h-[90vh] overflow-y-auto relative">
+      <div class="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-sky-400 via-accent to-transparent"></div>
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <div class="font-mono text-[10px] font-bold uppercase tracking-widest text-sky-400">MODE D'EMPLOI JOUEURS • ITREIGN E-SPORT</div>
+          <h3 class="font-esport text-3xl font-extrabold text-white leading-none mt-0.5">📘 GUIDE D'UTILISATION DE L'APPLICATION</h3>
+        </div>
+        <button type="button" class="close-modal text-slate-400 hover:text-white text-xl font-bold px-1">✕</button>
+      </div>
+      <div id="guideModalBody" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+    </div>
+  </div>
 
   <!-- MODAL: LOBBY & TEAMCODE ACCESS (COLLABORATIVE H-30) -->
   <div id="lobbyAccessModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
@@ -3854,6 +3961,14 @@
         sfx.click(); renderPlayerBadge(); renderDashboard(); renderCalendar(); renderRoster(); renderChat(); renderSupport();
         startChatCatchupIfReady();
         toast('👁️ Mode Spectateur activé');
+      });
+
+      document.getElementById('openGuideBtn').addEventListener('click', () => {
+        sfx.click();
+        const src = document.getElementById('appGuideCards');
+        const dst = document.getElementById('guideModalBody');
+        if (src && dst) dst.innerHTML = src.innerHTML;
+        document.getElementById('guideModal').classList.remove('hidden');
       });
 
       document.getElementById('openRegulationBtn').addEventListener('click', () => { sfx.click(); renderRegulation(); document.getElementById('regulationModal').classList.remove('hidden'); });
