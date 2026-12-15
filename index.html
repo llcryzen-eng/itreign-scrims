@@ -687,6 +687,34 @@
     </div>
   </div>
 
+  <!-- BACKGROUND MUSIC PLAYER (15% SOFT LOOP) -->
+  <audio id="bgMusic" loop preload="auto"></audio>
+
+  <!-- MODAL: ADMIN BACKGROUND MUSIC -->
+  <div id="bgMusicModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="hud-card max-w-md w-full p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-esport text-2xl font-extrabold text-amberpro">🎵 MUSIQUE DE FOND (ADMIN)</h3>
+        <button class="close-modal text-slate-400 hover:text-white text-xl font-bold">✕</button>
+      </div>
+      <p class="text-xs text-slate-400">Indique un fichier du dépôt GitHub (ex: <code class="text-white">./bgm.mp3</code>, <code class="text-white">./lobby.mp3</code>) ou une URL directe <code class="text-white">.mp3</code> / <code class="text-white">.ogg</code>. Lecture douce en boucle à 15 % pour toute la squad.</p>
+      <form id="bgMusicForm" class="space-y-3">
+        <div>
+          <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Fichier ou URL audio</label>
+          <input type="text" id="bgMusicUrlInput" placeholder="./bgm.mp3 ou https://.../track.mp3" class="w-full hud-inner px-3 py-2.5 text-xs font-mono text-white focus:outline-none focus:border-amberpro" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" id="testBgMusicBtn" class="py-2.5 rounded-lg bg-hudpanel hover:bg-white/10 border border-white/10 text-slate-200 font-bold text-xs uppercase tracking-wider transition">
+            ▶ Tester la piste
+          </button>
+          <button type="submit" class="py-2.5 rounded-lg bg-accent hover:bg-red-500 text-white font-bold text-xs uppercase tracking-wider transition">
+            Appliquer & Synchroniser
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- MODAL: ADMIN LOGIN -->
   <div id="adminLoginModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="hud-card max-w-sm w-full p-5 space-y-4">
@@ -845,6 +873,7 @@
           supportTickets: [],
           nextTournament: { name: 'ITREIGN Cup Qualifiers', date: 'Samedi • 20h30', updatedAt: 0 },
           weeklyMvp: { name: 'RYZEN', note: 'Call IGL décisifs & régularité Top 3', updatedAt: 0 },
+          bgMusicUrl: './bgm.mp3',
           adminPassword: 'itreign2026',
           resetPassword: 'RESET-ITREIGN'
         };
@@ -895,6 +924,8 @@
       let notifsEnabled = localStorage.getItem(NOTIF_KEY) === 'on' && ('Notification' in window) && Notification.permission === 'granted';
       let deferredInstallPrompt = null;
       let prevSnapshotData = null;
+      let currentBgMusicSrc = '';
+      let bgMusicUnlocked = false;
       const firedScheduleAlerts = new Set();
       let pendingResetAction = null;
       let state = getDefaultData();
@@ -1208,8 +1239,56 @@
         document.documentElement.classList.toggle('dark', !isLightMode);
         document.querySelectorAll('.theme-toggle-btn').forEach((b) => (b.textContent = isLightMode ? '🌙' : '☀️'));
       }
+      function syncBgMusicSource(rawUrl, forcePlay = false) {
+        const audio = document.getElementById('bgMusic');
+        if (!audio) return;
+        const resolved = (rawUrl || '').trim() || './bgm.mp3';
+        audio.volume = 0.15;
+        audio.loop = true;
+        if (currentBgMusicSrc !== resolved) {
+          currentBgMusicSrc = resolved;
+          audio.src = resolved;
+          audio.load();
+        }
+        if (soundEnabled && (bgMusicUnlocked || forcePlay)) {
+          audio.play().catch(() => {});
+        } else if (!soundEnabled) {
+          audio.pause();
+        }
+      }
+
+      function initBgMusicAutoStart() {
+        const audio = document.getElementById('bgMusic');
+        if (!audio) return;
+        audio.volume = 0.15;
+        const unlock = () => {
+          bgMusicUnlocked = true;
+          if (soundEnabled) {
+            syncBgMusicSource(state.bgMusicUrl, true);
+          }
+          window.removeEventListener('pointerdown', unlock);
+          window.removeEventListener('keydown', unlock);
+        };
+        if (soundEnabled) {
+          syncBgMusicSource(state.bgMusicUrl, false);
+          audio.play().then(() => { bgMusicUnlocked = true; }).catch(() => {
+            window.addEventListener('pointerdown', unlock, { once: true });
+            window.addEventListener('keydown', unlock, { once: true });
+          });
+        } else {
+          window.addEventListener('pointerdown', unlock, { once: true });
+          window.addEventListener('keydown', unlock, { once: true });
+        }
+      }
+
       function applySoundUI() {
         document.querySelectorAll('.sound-toggle-btn').forEach((b) => (b.textContent = soundEnabled ? '🔊' : '🔇'));
+        const audio = document.getElementById('bgMusic');
+        if (audio) {
+          audio.volume = 0.15;
+          if (soundEnabled && bgMusicUnlocked) audio.play().catch(() => {});
+          else if (!soundEnabled) audio.pause();
+        }
       }
 
       let toastTimeout;
@@ -1275,6 +1354,7 @@
           supportTickets: state.supportTickets || [],
           nextTournament: state.nextTournament || getDefaultData().nextTournament,
           weeklyMvp: state.weeklyMvp || getDefaultData().weeklyMvp,
+          bgMusicUrl: (state.bgMusicUrl || '').trim() || './bgm.mp3',
           adminPassword: state.adminPassword || 'itreign2026',
           resetPassword: state.resetPassword || 'RESET-ITREIGN',
           updatedAt: new Date().toISOString()
@@ -1388,6 +1468,7 @@
         if (isAdmin) {
           box.innerHTML = `
             <span class="hidden sm:inline-flex items-center gap-1 px-2.5 h-8 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 text-[11px] font-bold">🛡️ Admin</span>
+            <button type="button" class="open-bg-music-btn w-8 h-8 rounded-lg bg-hudpanel hover:bg-white/10 border border-white/10 text-sky-400 text-xs flex items-center justify-center" title="Musique de fond (Admin)">🎵</button>
             <button type="button" class="open-change-pwd-btn w-8 h-8 rounded-lg bg-hudpanel hover:bg-white/10 border border-white/10 text-amberpro text-xs flex items-center justify-center" title="Changer MDP Admin">🔑</button>
             <button type="button" class="open-change-reset-pwd-btn w-8 h-8 rounded-lg bg-hudpanel hover:bg-white/10 border border-white/10 text-accent text-xs flex items-center justify-center" title="Changer MDP Reset">🔐</button>
             <button type="button" class="admin-logout-btn w-8 h-8 rounded-lg bg-red-950/60 hover:bg-accent/30 border border-accent/40 text-red-300 text-xs flex items-center justify-center" title="Déconnexion Admin">🚪</button>`;
@@ -1397,6 +1478,12 @@
               <span>🛡️</span><span class="hidden sm:inline">Admin</span>
             </button>`;
         }
+        box.querySelectorAll('.open-bg-music-btn').forEach((b) => b.addEventListener('click', () => {
+          if (!isAdmin) return;
+          sfx.click();
+          document.getElementById('bgMusicUrlInput').value = state.bgMusicUrl || './bgm.mp3';
+          document.getElementById('bgMusicModal').classList.remove('hidden');
+        }));
         box.querySelectorAll('.open-admin-login-btn').forEach((b) => b.addEventListener('click', () => {
           sfx.click(); document.getElementById('adminPwdInput').value = ''; document.getElementById('adminLoginError').classList.add('hidden');
           document.getElementById('adminLoginModal').classList.remove('hidden'); setTimeout(() => document.getElementById('adminPwdInput').focus(), 40);
@@ -2311,6 +2398,35 @@
         renderDashboard();
       });
 
+      // Admin Background Music Handlers
+      document.getElementById('testBgMusicBtn').addEventListener('click', () => {
+        if (!isAdmin) return;
+        const testUrl = document.getElementById('bgMusicUrlInput').value.trim() || './bgm.mp3';
+        const audio = document.getElementById('bgMusic');
+        bgMusicUnlocked = true;
+        audio.volume = 0.15;
+        audio.loop = true;
+        currentBgMusicSrc = testUrl;
+        audio.src = testUrl;
+        audio.load();
+        audio.play()
+          .then(() => toast(`🎵 Aperçu en cours : ${testUrl}`))
+          .catch(() => { sfx.error(); toast('⚠️ Impossible de lire cette piste (vérifie le chemin ou l\'URL)'); });
+      });
+
+      document.getElementById('bgMusicForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!isAdmin) return;
+        const url = document.getElementById('bgMusicUrlInput').value.trim() || './bgm.mp3';
+        state.bgMusicUrl = url;
+        bgMusicUnlocked = true;
+        await saveData();
+        syncBgMusicSource(url, true);
+        document.getElementById('bgMusicModal').classList.add('hidden');
+        sfx.confirm();
+        toast('🎵 Musique de fond synchronisée pour toute l\'équipe !');
+      });
+
       // Init & Anti-Overwrite Firestore Bootstrap
       function initRender() {
         applyThemeUI(); applySoundUI(); applyNotifUI();
@@ -2320,6 +2436,7 @@
       setSyncStatus('connecting');
       initRender();
       initPwaBanner();
+      initBgMusicAutoStart();
       if (!localStorage.getItem(PLAYER_STORAGE_KEY)) openProfileSelectModal(true);
 
       async function bootstrapFirestore() {
@@ -2341,6 +2458,7 @@
               updateDoc(teamDocRef, { chatMessages: cleaned }).catch(() => {});
             }
             prevSnapshotData = JSON.parse(JSON.stringify(state));
+            syncBgMusicSource(state.bgMusicUrl, false);
             renderPlayerBadge(); renderDashboard(); renderCalendar(); applyAdminPermissions(); renderChat(); renderSupport();
             if (!document.getElementById('profileSelectModal').classList.contains('hidden')) renderProfileSelectGrid();
           }
@@ -2359,6 +2477,7 @@
           state = nextData;
           state.activePlayerId = cp;
           setSyncStatus('online');
+          syncBgMusicSource(state.bgMusicUrl, false);
           renderPlayerBadge(); renderDashboard(); renderCalendar(); renderStrategy(); renderRoster(); renderRegulation(); renderChat(); renderSupport();
           if (!document.getElementById('profileSelectModal').classList.contains('hidden')) renderProfileSelectGrid();
         }, (err) => {
