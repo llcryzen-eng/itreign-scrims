@@ -221,6 +221,17 @@
     <!-- ==================== TAB 1: DASHBOARD ==================== -->
     <section id="tab-dashboard" class="tab-panel active space-y-6">
 
+      <!-- NO SCRIM ALERT BANNER (AUTO H-45 INCOMPLETE OR ADMIN MANUAL) -->
+      <div id="noScrimBanner" class="hidden rounded-xl bg-accent/20 border-2 border-accent p-4 md:p-5 flex flex-wrap items-center justify-between gap-3">
+        <div class="space-y-0.5">
+          <div class="font-esport text-2xl md:text-3xl font-extrabold text-white tracking-wide" id="noScrimTitle">🚫 PAS DE SCRIM — ROSTER INCOMPLET</div>
+          <div class="text-xs font-semibold text-red-200" id="noScrimSubtitle">Moins de 4 joueurs confirmés à H-45.</div>
+        </div>
+        <button type="button" id="bannerManageScrimBtn" class="hidden px-3.5 py-2 rounded-lg bg-hudcard hover:bg-white/10 border border-white/20 text-white font-bold text-xs uppercase tracking-wider shrink-0">
+          ⚙️ Modifier raison / Réactiver
+        </button>
+      </div>
+
       <!-- Command Center Hero Banner -->
       <div class="hud-card p-5 md:p-7 relative overflow-hidden">
         <div class="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-accent via-amberpro to-transparent"></div>
@@ -233,10 +244,14 @@
             </div>
             <h1 class="font-esport text-4xl md:text-5xl font-extrabold text-white leading-none mt-1" id="countdownSessionTitle">Session 15h00 — Aujourd'hui</h1>
           </div>
-          <div class="flex p-1 rounded-lg bg-hudpanel border border-white/10 text-xs font-bold">
-            <button data-dash-slot="auto" class="dash-slot-btn px-3 py-1 rounded-md transition">Auto</button>
-            <button data-dash-slot="afternoon" class="dash-slot-btn px-3 py-1 rounded-md transition">15h00</button>
-            <button data-dash-slot="evening" class="dash-slot-btn px-3 py-1 rounded-md transition">20h30</button>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="openScrimTimesBtn" class="hidden px-2.5 py-1.5 rounded-lg bg-hudpanel hover:bg-white/10 border border-white/10 text-amberpro text-xs font-bold transition">🕒 Modifier les heures</button>
+            <button type="button" id="openScrimCancelBtn" class="hidden px-2.5 py-1.5 rounded-lg bg-accent/15 hover:bg-accent/25 border border-accent/40 text-accent text-xs font-bold transition">🚫 Gérer Scrim</button>
+            <div class="flex p-1 rounded-lg bg-hudpanel border border-white/10 text-xs font-bold">
+              <button data-dash-slot="auto" class="dash-slot-btn px-3 py-1 rounded-md transition">Auto</button>
+              <button data-dash-slot="afternoon" id="dashSlot1Btn" class="dash-slot-btn px-3 py-1 rounded-md transition">15h00</button>
+              <button data-dash-slot="evening" id="dashSlot2Btn" class="dash-slot-btn px-3 py-1 rounded-md transition">20h30</button>
+            </div>
           </div>
         </div>
 
@@ -267,12 +282,26 @@
             </div>
           </div>
 
-          <div class="lg:col-span-4 flex flex-col gap-2.5">
-            <button id="quickCheckinBtn" class="w-full py-4 px-5 rounded-xl bg-accent hover:bg-red-500 text-white font-esport text-2xl font-extrabold tracking-wider cta-glow transition flex items-center justify-center gap-2">
-              <span>✅</span> CONFIRMER MA PRÉSENCE
+          <div class="lg:col-span-4 flex flex-col gap-2">
+            <!-- Map Count Selector -->
+            <div class="flex items-center justify-between gap-2 hud-inner px-3 py-2">
+              <label for="mapCountSelect" class="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">🗺️ Dispo Maps :</label>
+              <select id="mapCountSelect" class="bg-hudpanel border border-white/10 rounded-md px-2.5 py-1 text-xs font-bold text-white focus:outline-none focus:border-accent">
+                <option value="Toutes les maps">Toutes les maps</option>
+                <option value="4 maps">4 maps</option>
+                <option value="3 maps">3 maps</option>
+                <option value="2 maps">2 maps</option>
+                <option value="1 map">1 map</option>
+              </select>
+            </div>
+            <button id="quickCheckinBtn" class="w-full py-3.5 px-4 rounded-xl bg-accent hover:bg-red-500 text-white font-esport text-2xl font-extrabold tracking-wider cta-glow transition flex items-center justify-center gap-2">
+              <span>✅</span> CONFIRMER TITULAIRE
             </button>
-            <button id="quickCancelBtn" class="hidden w-full py-2.5 px-4 rounded-lg border text-xs font-bold uppercase tracking-wider transition flex items-center justify-center gap-2"></button>
-            <button id="openShareBtnHero" class="w-full py-2.5 px-4 rounded-lg bg-hudpanel hover:bg-white/10 border border-white/10 text-slate-200 font-bold text-xs uppercase tracking-wider transition flex items-center justify-center gap-2">
+            <button id="quickSubBtn" class="w-full py-2.5 px-4 rounded-lg bg-amberpro/15 hover:bg-amberpro/25 border border-amberpro/45 text-amberpro font-bold text-xs uppercase tracking-wider transition flex items-center justify-center gap-2">
+              <span>🔄</span> Confirmer en tant que Sub (Remplaçant)
+            </button>
+            <button id="quickCancelBtn" class="hidden w-full py-2 px-4 rounded-lg border text-xs font-bold uppercase tracking-wider transition flex items-center justify-center gap-2"></button>
+            <button id="openShareBtnHero" class="w-full py-2 px-4 rounded-lg bg-hudpanel hover:bg-white/10 border border-white/10 text-slate-200 font-bold text-xs uppercase tracking-wider transition flex items-center justify-center gap-2">
               <span>📲</span> Partager le récap (Messenger)
             </button>
           </div>
@@ -291,6 +320,15 @@
 
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4" id="startersGrid"></div>
         <div class="hud-inner p-3.5 flex flex-wrap items-center justify-between gap-2" id="activeSubBox"></div>
+      </div>
+
+      <!-- Tactiques & Consignes Avant Match (Dashboard) -->
+      <div class="hud-card p-5">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <h2 class="font-esport text-2xl font-extrabold text-amberpro leading-none">🔥 TACTIQUES & CONSIGNES AVANT MATCH</h2>
+          <button type="button" data-tab="strategy" class="text-xs font-bold text-accent hover:underline">Voir Stratégies →</button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5" id="dashboardTacticsList"></div>
       </div>
 
       <!-- Compact Tournament & Weekly MVP Highlights -->
@@ -375,6 +413,21 @@
         </div>
       </div>
 
+      <!-- Tactiques & Consignes Avant Match (Admin Editable) -->
+      <div class="hud-card p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-esport text-2xl font-extrabold text-amberpro leading-none">🔥 TACTIQUES & CONSIGNES AVANT MATCH</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Consignes actives synchronisées sur le Dashboard • Éditables par l'Admin</p>
+          </div>
+        </div>
+        <div class="space-y-2" id="strategyTacticsList"></div>
+        <form id="addTacticForm" class="hidden flex gap-2 pt-1">
+          <input type="text" id="newTacticInput" required placeholder="Ajouter une consigne tactique (ex: Focus véhicules Zone 1)..." class="flex-1 hud-inner px-3 py-2 text-xs text-white focus:outline-none focus:border-amberpro" />
+          <button type="submit" class="px-4 py-2 rounded-lg bg-amberpro text-black font-extrabold text-xs uppercase tracking-wider">+ Ajouter</button>
+        </form>
+      </div>
+
       <!-- Debrief Journal -->
       <div class="hud-card p-5 space-y-4">
         <h2 class="font-esport text-2xl font-extrabold text-white">📝 JOURNAL DE DÉBRIEFING</h2>
@@ -417,6 +470,15 @@
 
       <!-- 4-Column Clean Player Cards -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="rosterGrid"></div>
+
+      <!-- Interactive Roles Guide (Free Fire) -->
+      <div class="hud-card p-5 space-y-4">
+        <div>
+          <h2 class="font-esport text-2xl font-extrabold text-white leading-none">📖 GUIDE & DÉFINITION DES RÔLES ITREIGN (FREE FIRE)</h2>
+          <p class="text-xs text-slate-400 mt-1">Clique sur un rôle pour afficher sa mission principale et ses 2 règles d'or en game</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3" id="rolesGuideGrid"></div>
+      </div>
 
       <!-- Discipline & Sanctions Table -->
       <div class="hud-card p-5 space-y-4">
@@ -614,14 +676,8 @@
           <input type="text" id="pFfId" required class="w-full hud-inner px-3 py-2 text-sm text-white font-mono" />
         </div>
         <div>
-          <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Rôle Fixe</label>
-          <select id="pRole" class="w-full hud-inner px-3 py-2 text-sm text-white">
-            <option value="IGL">IGL</option>
-            <option value="Rusher">Rusher</option>
-            <option value="Support / Sniper">Support / Sniper</option>
-            <option value="Flanker">Flanker</option>
-            <option value="Remplaçant">Remplaçant</option>
-          </select>
+          <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1.5">Rôles (Multi-sélection)</label>
+          <div id="pRolesContainer" class="flex flex-wrap gap-1.5 hud-inner p-2.5"></div>
         </div>
         <div class="flex gap-2 pt-2">
           <button type="submit" class="flex-1 py-2.5 rounded-lg bg-accent hover:bg-red-500 text-white font-bold text-xs uppercase tracking-wider">Enregistrer</button>
@@ -710,6 +766,63 @@
           <button type="submit" class="py-2.5 rounded-lg bg-accent hover:bg-red-500 text-white font-bold text-xs uppercase tracking-wider transition">
             Appliquer & Synchroniser
           </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADMIN SCRIM TIMES -->
+  <div id="scrimTimesModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="hud-card max-w-sm w-full p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-esport text-2xl font-extrabold text-amberpro">🕒 MODIFIER LES HEURES</h3>
+        <button class="close-modal text-slate-400 hover:text-white text-xl font-bold">✕</button>
+      </div>
+      <p class="text-xs text-slate-400">Le compte à rebours, le verrouillage H-45 et l'ouverture du lobby H-15 se recalculent automatiquement pour toute la squad.</p>
+      <form id="scrimTimesForm" class="space-y-3">
+        <div>
+          <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">☀️ Créneau 1 (Après-midi)</label>
+          <input type="time" id="slot1TimeInput" required class="w-full hud-inner px-3 py-2 text-sm font-mono text-white" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">🌙 Créneau 2 (Soir)</label>
+          <input type="time" id="slot2TimeInput" required class="w-full hud-inner px-3 py-2 text-sm font-mono text-white" />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-lg bg-amberpro text-black font-extrabold text-xs uppercase tracking-wider">Synchroniser les horaires</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADMIN CANCEL / REACTIVATE SCRIM -->
+  <div id="scrimCancelModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="hud-card border-accent/50 max-w-md w-full p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-esport text-2xl font-extrabold text-accent">🚫 GÉRER L'ÉTAT DU SCRIM</h3>
+        <button class="close-modal text-slate-400 hover:text-white text-xl font-bold">✕</button>
+      </div>
+      <form id="scrimCancelForm" class="space-y-3">
+        <div>
+          <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Créneau concerné</label>
+          <select id="cancelSlotSelect" class="w-full hud-inner px-3 py-2 text-xs font-bold text-white">
+            <option value="afternoon">☀️ Créneau 1 (Après-midi)</option>
+            <option value="evening">🌙 Créneau 2 (Soir)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Raison affichée sur le bandeau</label>
+          <select id="cancelReasonPreset" class="w-full hud-inner px-3 py-2 text-xs font-semibold text-white">
+            <option value="Joueurs incomplets à H-45">Joueurs incomplets à H-45</option>
+            <option value="Organisateur / Lobby annulé">Organisateur / Lobby annulé</option>
+            <option value="Problème de connexion / Maintenance">Problème de connexion / Maintenance</option>
+            <option value="custom">Autre raison personnalisée...</option>
+          </select>
+        </div>
+        <div id="cancelCustomWrap" class="hidden">
+          <input type="text" id="cancelReasonCustom" placeholder="Écris la raison exacte..." class="w-full hud-inner px-3 py-2 text-xs text-white" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <button type="submit" data-action="cancel" class="py-2.5 rounded-lg bg-accent hover:bg-red-500 text-white font-bold text-xs uppercase tracking-wider">🚫 Forcer « Pas de scrim »</button>
+          <button type="button" id="reactivateScrimBtn" class="py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase tracking-wider">✅ Réactiver le scrim</button>
         </div>
       </form>
     </div>
@@ -825,11 +938,153 @@
       const DAYS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
       const MAPS = ['Bermude', 'Purgatoire', 'Alpine', 'Kalahari', 'Nexterra'];
       const CHAT_TTL_MS = 24 * 60 * 60 * 1000; // 24h exact (86 400 000 ms)
+      const AVAILABLE_ROLES = ['IGL', 'Rusher', 'Support', 'Sniper', 'Flanker', 'Grenadier / Bomber', 'Remplaçant (Sub)'];
 
-      const SLOTS = {
-        afternoon: { id: 'afternoon', label: '15h00 - 17h00', short: '15h00', checkin: '14h15', lobby: '14h45', startH: 15, startM: 0, checkinH: 14, checkinM: 15, lobbyH: 14, lobbyM: 45 },
-        evening:   { id: 'evening',   label: '20h30 - 22h30', short: '20h30', checkin: '19h45', lobby: '20h15', startH: 20, startM: 30, checkinH: 19, checkinM: 45, lobbyH: 20, lobbyM: 15 }
-      };
+      const ROLES_GUIDE = [
+        {
+          role: 'IGL',
+          title: 'IGL (In-Game Leader — Capitaine tactique)',
+          mission: 'Dirige l\'équipe, choisit les rotations, les zones à prendre et décide quand engager ou fuir un fight.',
+          rules: [
+            'Sa décision est finale en partie (zéro contre-call).',
+            'Doit surveiller la mini-map, les timers de zone et les ressources de toute la squad.'
+          ]
+        },
+        {
+          role: 'Rusher',
+          title: 'Rusher (Pointe d\'attaque / Entry Fragger)',
+          mission: 'Ouvre les brèches au corps-à-corps, met la pression sur les murs de glace adverses et prend les premiers duels.',
+          rules: [
+            'Ne rush jamais seul sans couvert ni info de l\'IGL.',
+            'Doit jouer en binôme avec le deuxième Rusher ou le Support pour sécuriser le knock.'
+          ]
+        },
+        {
+          role: 'Flanker',
+          title: 'Flanker (Contournement / Prise à revers)',
+          mission: 'Se décale discrètement sur les côtés ou dans le dos de l\'équipe ennemie pendant que le reste de la squad attire l\'attention de face.',
+          rules: [
+            'Doit rester silencieux et patient jusqu\'au signal du push frontal pour créer un tir croisé (crossfire).',
+            'Ne jamais s\'isoler trop loin sans possibilité de repli vers la squad.'
+          ]
+        },
+        {
+          role: 'Support',
+          title: 'Support (Soutien / Couverture arrière)',
+          mission: 'Protège l\'arrière-garde, couvre les déplacements, réanime les coéquipiers à terre et gère l\'économie d\'équipe (soins, munitions, murs de glace).',
+          rules: [
+            'Reste toujours légèrement en retrait pour garder une vision globale du fight.',
+            'Empêche les contournements ennemis et sécurise les réanimations.'
+          ]
+        },
+        {
+          role: 'Sniper',
+          title: 'Sniper (Tireur d\'élite / Dégâts longue distance)',
+          mission: 'Contrôle les lignes de vue à longue distance, affaiblit les adversaires avant le push et réalise des knocks d\'ouverture.',
+          rules: [
+            'Annonce immédiatement chaque ennemi touché ("craqué / low HP") pour déclencher le rush.',
+            'Change régulièrement d\'angle pour ne pas se faire repérer.'
+          ]
+        },
+        {
+          role: 'Grenadier / Bomber',
+          title: 'Grenadier / Bomber (Démolition & Zone)',
+          mission: 'Déloge les ennemis cachés derrière des murs de glace ou dans les bâtiments grâce aux grenades, flashs et explosifs.',
+          rules: [
+            'Cuit ses grenades (timing précis) avant de lancer pour empêcher l\'esquive.',
+            'Coordonne chaque lancer avec l\'avancée des Rushers.'
+          ]
+        },
+        {
+          role: 'Remplaçant (Sub)',
+          title: 'Remplaçant (Sub)',
+          mission: 'Joueur polyvalent prêt à remplacer un titulaire absent ou en retard à H-15 sur n\'importe quel créneau.',
+          rules: [
+            'Doit connaître les rotations et les appels de l\'IGL pour s\'intégrer instantanément.',
+            'Maintient le rythme et la discipline de l\'équipe sans casser la cohésion.'
+          ]
+        }
+      ];
+
+      function getPlayerRoles(p) {
+        if (!p) return ['Rusher'];
+        if (Array.isArray(p.roles) && p.roles.length > 0) return p.roles;
+        const legacy = String(p.role || '').trim();
+        if (!legacy) return ['Rusher'];
+        if (legacy === 'Support / Sniper') return ['Support', 'Sniper'];
+        if (legacy === 'Remplaçant') return ['Remplaçant (Sub)'];
+        return legacy.split('•').map((s) => s.trim()).filter(Boolean);
+      }
+
+      function roleBadgeClass(role) {
+        if (role === 'IGL') return 'bg-amberpro/20 text-amberpro border-amberpro/40';
+        if (role === 'Rusher') return 'bg-accent/20 text-accent border-accent/40';
+        if (role === 'Support') return 'bg-sky-500/20 text-sky-400 border-sky-500/40';
+        if (role === 'Sniper') return 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40';
+        if (role === 'Flanker') return 'bg-purple-500/20 text-purple-400 border-purple-500/40';
+        if (role.includes('Grenadier')) return 'bg-orange-500/20 text-orange-400 border-orange-500/40';
+        return 'bg-white/10 text-slate-300 border-white/20';
+      }
+
+      function renderRoleBadgesHtml(roles) {
+        return roles.map((r) => `<span class="inline-block px-1.5 py-0.5 rounded border text-[9px] font-extrabold uppercase tracking-wider ${roleBadgeClass(r)}">${escapeHtml(r)}</span>`).join('');
+      }
+
+      function parseTimeToSlot(id, timeStr) {
+        const clean = /^\d{1,2}:\d{2}$/.test(timeStr || '') ? timeStr : (id === 'afternoon' ? '15:00' : '20:30');
+        const [hRaw, mRaw] = clean.split(':').map(Number);
+        const startH = Math.max(0, Math.min(23, hRaw || 0));
+        const startM = Math.max(0, Math.min(59, mRaw || 0));
+        const totalStart = startH * 60 + startM;
+        const fmt = (mins) => {
+          const norm = ((mins % 1440) + 1440) % 1440;
+          return `${String(Math.floor(norm / 60)).padStart(2, '0')}h${String(norm % 60).padStart(2, '0')}`;
+        };
+        const fmtColon = (mins) => {
+          const norm = ((mins % 1440) + 1440) % 1440;
+          return `${String(Math.floor(norm / 60)).padStart(2, '0')}:${String(norm % 60).padStart(2, '0')}`;
+        };
+        const checkinMin = ((totalStart - 45) % 1440 + 1440) % 1440;
+        const lobbyMin = ((totalStart - 15) % 1440 + 1440) % 1440;
+        const h50Min = ((totalStart - 50) % 1440 + 1440) % 1440;
+        return {
+          id,
+          raw: fmtColon(totalStart),
+          short: fmt(totalStart),
+          label: `${fmt(totalStart)} - ${fmt(totalStart + 120)}`,
+          checkin: fmt(checkinMin),
+          lobby: fmt(lobbyMin),
+          h50Colon: fmtColon(h50Min),
+          lobbyColon: fmtColon(lobbyMin),
+          startColon: fmtColon(totalStart),
+          startH, startM,
+          checkinH: Math.floor(checkinMin / 60), checkinM: checkinMin % 60,
+          lobbyH: Math.floor(lobbyMin / 60), lobbyM: lobbyMin % 60,
+          endMins: totalStart + 120
+        };
+      }
+
+      function getSlots() {
+        const times = state?.scrimTimes || { slot1: '15:00', slot2: '20:30' };
+        return {
+          afternoon: parseTimeToSlot('afternoon', times.slot1 || '15:00'),
+          evening:   parseTimeToSlot('evening', times.slot2 || '20:30')
+        };
+      }
+
+      function normalizeSlotEntry(val) {
+        if (!val) return { status: 'absent', mapCount: '' };
+        if (typeof val === 'string') {
+          const st = (val === 'present' || val === 'titulaire') ? 'present' : (val === 'sub' ? 'sub' : 'absent');
+          return { status: st, mapCount: st === 'absent' ? '' : 'Toutes les maps' };
+        }
+        const st = (val.status === 'present' || val.status === 'titulaire') ? 'present' : (val.status === 'sub' ? 'sub' : 'absent');
+        return { status: st, mapCount: val.mapCount || (st === 'absent' ? '' : 'Toutes les maps') };
+      }
+
+      function getPlayerSlotEntry(day, slotKey, playerId) {
+        return normalizeSlotEntry(state.availability?.[day]?.[slotKey]?.[playerId]);
+      }
 
       function getDefaultData() {
         const availability = {};
@@ -842,11 +1097,11 @@
         return {
           activePlayerId: 'p1',
           roster: [
-            { id: 'p1', name: 'RYZEN', ffId: '2489104572', role: 'IGL' },
-            { id: 'p2', name: 'Anjara', ffId: '3104882916', role: 'Rusher' },
-            { id: 'p3', name: 'Niklaus', ffId: '1983447205', role: 'Support / Sniper' },
-            { id: 'p4', name: 'Kael', ffId: '4029183741', role: 'Flanker' },
-            { id: 'p5', name: 'Vex', ffId: '5190338420', role: 'Remplaçant' }
+            { id: 'p1', name: 'RYZEN', ffId: '2489104572', role: 'IGL • Rusher', roles: ['IGL', 'Rusher'] },
+            { id: 'p2', name: 'Anjara', ffId: '3104882916', role: 'Rusher • Grenadier / Bomber', roles: ['Rusher', 'Grenadier / Bomber'] },
+            { id: 'p3', name: 'Niklaus', ffId: '1983447205', role: 'Support • Sniper', roles: ['Support', 'Sniper'] },
+            { id: 'p4', name: 'Kael', ffId: '4029183741', role: 'Flanker', roles: ['Flanker'] },
+            { id: 'p5', name: 'Vex', ffId: '5190338420', role: 'Remplaçant (Sub)', roles: ['Remplaçant (Sub)'] }
           ],
           availability,
           maps: {
@@ -861,6 +1116,12 @@
             { id: 'reg2', title: '🎯 Titulaires & Remplaçants', body: 'Maximum 4 titulaires par créneau (premier arrivé, premier servi). En cas d\'absence ou de retard à H-15, le remplaçant prend immédiatement la place.' },
             { id: 'reg3', title: '⚖️ Discipline & In-Game', body: 'Un seul IGL en partie (zéro contre-call), pas de reproches à chaud pendant les games, et système de sanctions progressives : 1 pt Avertissement, 2 pts Banc au prochain scrim, 3 pts Suspension (24h/48h).' }
           ],
+          tactics: [
+            { id: 'tac1', text: 'IGL unique (RYZEN) — Zéro contre-call pendant les fights.' },
+            { id: 'tac2', text: 'Priorité absolue au Top 5 avant de chercher les kills (placement et points de survie en priorité).' },
+            { id: 'tac3', text: 'Pas de fight forcé avant la Zone 3 (sauf free knock sécurisé à distance).' },
+            { id: 'tac4', text: '2 min max de débrief entre les games — Zéro tilt, focus sur la manche suivante.' }
+          ],
           debriefs: [
             { id: 'd1', date: new Date().toISOString().slice(0, 10), rank: 'Top 2.8', kills: 27, error: 'Rotation trop lente en Zone 3 sur Purgatoire.' }
           ],
@@ -874,6 +1135,9 @@
           nextTournament: { name: 'ITREIGN Cup Qualifiers', date: 'Samedi • 20h30', updatedAt: 0 },
           weeklyMvp: { name: 'RYZEN', note: 'Call IGL décisifs & régularité Top 3', updatedAt: 0 },
           bgMusicUrl: './bgm.mp3',
+          scrimTimes: { slot1: '15:00', slot2: '20:30' },
+          scrimCancelled: { afternoon: false, evening: false },
+          cancelReason: { afternoon: '', evening: '' },
           adminPassword: 'itreign2026',
           resetPassword: 'RESET-ITREIGN'
         };
@@ -928,6 +1192,7 @@
       let bgMusicUnlocked = false;
       const firedScheduleAlerts = new Set();
       let pendingResetAction = null;
+      let editingRolesPlayerId = null;
       let state = getDefaultData();
       if (savedProfile && savedProfile !== 'spectator') state.activePlayerId = savedProfile;
 
@@ -1072,7 +1337,7 @@
         }
       }
 
-      // Automatic Scrim Schedule Alerts (checked every minute)
+      // Automatic Scrim Schedule Alerts (dynamic from scrimTimes)
       function checkScrimScheduleAlerts() {
         const now = new Date();
         const hh = String(now.getHours()).padStart(2, '0');
@@ -1081,23 +1346,29 @@
         const key = `${now.toISOString().slice(0, 10)}_${hm}`;
         if (firedScheduleAlerts.has(key)) return;
 
-        if (hm === '14:10' || hm === '19:40') {
+        const slots = getSlots();
+        const slotArr = [slots.afternoon, slots.evening];
+        const matchH50 = slotArr.find((s) => s.h50Colon === hm);
+        const matchLobby = slotArr.find((s) => s.lobbyColon === hm);
+        const matchStart = slotArr.find((s) => s.startColon === hm);
+
+        if (matchH50) {
           firedScheduleAlerts.add(key);
           triggerSmartAlert({
             title: '⏰ Check-in bientôt verrouillé !',
-            body: 'Plus que 5 minutes pour confirmer ta présence (verrouillage à 14h15 / 19h45).',
+            body: `Plus que 5 minutes pour confirmer ta présence (verrouillage à ${matchH50.checkin}).`,
             sound: 'warnDouble',
             tag: 'scrim-h50'
           });
-        } else if (hm === '14:45' || hm === '20:15') {
+        } else if (matchLobby) {
           firedScheduleAlerts.add(key);
           triggerSmartAlert({
             title: '🎮 LOBBY OUVERT !',
-            body: 'Connecte-toi immédiatement sur Free Fire, le lancement est dans 15 minutes.',
+            body: `Connecte-toi immédiatement sur Free Fire, lancement à ${matchLobby.short} (dans 15 min).`,
             sound: 'lobbyCall',
             tag: 'scrim-lobby'
           });
-        } else if (hm === '15:00' || hm === '20:30') {
+        } else if (matchStart) {
           firedScheduleAlerts.add(key);
           triggerSmartAlert({
             title: '🔥 LANCEMENT DU SCRIM !',
@@ -1360,10 +1631,14 @@
         const cleanChat = pruneOldChatMessages(state.chatMessages);
         state.chatMessages = cleanChat;
         return {
-          roster: state.roster.map((p) => ({ id: p.id, name: p.name, ffId: p.ffId, role: p.role })),
+          roster: state.roster.map((p) => {
+            const roles = getPlayerRoles(p);
+            return { id: p.id, name: p.name, ffId: p.ffId, role: roles.join(' • '), roles };
+          }),
           availability: state.availability,
           maps: state.maps,
           teamRegulation: state.teamRegulation || getDefaultData().teamRegulation,
+          tactics: state.tactics || getDefaultData().tactics,
           debriefs: state.debriefs,
           sanctions: state.sanctions || [],
           chatMessages: cleanChat,
@@ -1371,6 +1646,9 @@
           nextTournament: state.nextTournament || getDefaultData().nextTournament,
           weeklyMvp: state.weeklyMvp || getDefaultData().weeklyMvp,
           bgMusicUrl: (state.bgMusicUrl || '').trim() || './bgm.mp3',
+          scrimTimes: state.scrimTimes || { slot1: '15:00', slot2: '20:30' },
+          scrimCancelled: state.scrimCancelled || { afternoon: false, evening: false },
+          cancelReason: state.cancelReason || { afternoon: '', evening: '' },
           adminPassword: state.adminPassword || 'itreign2026',
           resetPassword: state.resetPassword || 'RESET-ITREIGN',
           updatedAt: new Date().toISOString()
@@ -1407,20 +1685,20 @@
       function getTodayDayName() { const d = new Date().getDay(); return DAYS[d === 0 ? 6 : d - 1]; }
       function getUpcomingSlotInfo() {
         const now = new Date(), m = now.getHours() * 60 + now.getMinutes();
+        const slots = getSlots();
         if (dashSlotMode === 'afternoon') return { day: getTodayDayName(), slotKey: 'afternoon', isTomorrow: false };
         if (dashSlotMode === 'evening') return { day: getTodayDayName(), slotKey: 'evening', isTomorrow: false };
-        if (m < 17 * 60) return { day: getTodayDayName(), slotKey: 'afternoon', isTomorrow: false };
-        if (m < 22 * 60 + 30) return { day: getTodayDayName(), slotKey: 'evening', isTomorrow: false };
+        if (m < slots.afternoon.endMins) return { day: getTodayDayName(), slotKey: 'afternoon', isTomorrow: false };
+        if (m < slots.evening.endMins) return { day: getTodayDayName(), slotKey: 'evening', isTomorrow: false };
         return { day: DAYS[(DAYS.indexOf(getTodayDayName()) + 1) % 7], slotKey: 'afternoon', isTomorrow: true };
       }
 
       function getSlotLineup(day, slotKey) {
-        const avail = state.availability?.[day]?.[slotKey] || {};
         const present = [], subs = [];
         state.roster.forEach((p) => {
-          const st = avail[p.id] || 'absent';
-          if (st === 'present') present.push(p);
-          else if (st === 'sub') subs.push(p);
+          const entry = getPlayerSlotEntry(day, slotKey, p.id);
+          if (entry.status === 'present') present.push({ ...p, mapCount: entry.mapCount });
+          else if (entry.status === 'sub') subs.push({ ...p, mapCount: entry.mapCount });
         });
         const starters = present.slice(0, 4);
         let usedSub = false;
@@ -1433,7 +1711,23 @@
         let status = 'missing';
         if (present.length >= 4) status = 'complete';
         else if (starters.length === 4 && usedSub) status = 'sub_active';
-        return { starters, activeSub, presentCount: present.length, status };
+        return { starters, activeSub, presentCount: present.length, totalConfirmed: present.length + subs.length, status };
+      }
+
+      function getScrimCancelState(day, slotKey, isTomorrow = false) {
+        const lineup = getSlotLineup(day, slotKey);
+        const manual = !isTomorrow && !!(state.scrimCancelled && state.scrimCancelled[slotKey]);
+        const customReason = (state.cancelReason && state.cancelReason[slotKey]) || '';
+        const pastH45 = isSlotCancelLocked(day, slotKey, isTomorrow);
+        const autoIncomplete = pastH45 && lineup.starters.length < 4;
+        const isCancelled = manual || autoIncomplete;
+        let reason = customReason;
+        if (!reason) {
+          reason = autoIncomplete
+            ? `ROSTER INCOMPLET (${lineup.starters.length}/4 joueurs confirmés à H-45)`
+            : 'Scrim annulé par l\'Admin';
+        }
+        return { isCancelled, manual, autoIncomplete, confirmedCount: lineup.starters.length, reason };
       }
 
       async function canConfirmStarterInFirestore(day, slotKey, playerId) {
@@ -1441,7 +1735,7 @@
           const snap = await getDoc(teamDocRef);
           if (snap.exists()) {
             const remote = snap.data(), rRoster = remote.roster || state.roster, rAvail = remote.availability?.[day]?.[slotKey] || {};
-            if (rRoster.filter((p) => p.id !== playerId && rAvail[p.id] === 'present').length >= 4) {
+            if (rRoster.filter((p) => p.id !== playerId && normalizeSlotEntry(rAvail[p.id]).status === 'present').length >= 4) {
               const cp = state.activePlayerId; state = Object.assign(getDefaultData(), remote); state.activePlayerId = cp;
               renderDashboard(); renderCalendar();
               toast('🔒 Complet (4/4) — 4 titulaires sont déjà enregistrés');
@@ -1450,8 +1744,7 @@
           }
           return true;
         } catch {
-          const lAvail = state.availability?.[day]?.[slotKey] || {};
-          if (state.roster.filter((p) => p.id !== playerId && lAvail[p.id] === 'present').length >= 4) {
+          if (state.roster.filter((p) => p.id !== playerId && getPlayerSlotEntry(day, slotKey, p.id).status === 'present').length >= 4) {
             toast('🔒 Complet (4/4) — 4 titulaires sont déjà enregistrés');
             return false;
           }
@@ -1461,7 +1754,7 @@
 
       function isSlotCancelLocked(day, slotKey, isTomorrow = false) {
         if (isTomorrow || day !== getTodayDayName()) return false;
-        const slot = SLOTS[slotKey], now = new Date(), lock = new Date(now);
+        const slot = getSlots()[slotKey], now = new Date(), lock = new Date(now);
         lock.setHours(slot.checkinH, slot.checkinM, 0, 0);
         return now >= lock;
       }
@@ -1519,7 +1812,7 @@
 
       function applyAdminPermissions() {
         renderAdminControls();
-        ['resetWeekBtn', 'addPlayerBtn', 'openSanctionModalBtn', 'resetAllSanctionsBtn', 'debriefForm', 'importJsonBtn', 'factoryResetBtn', 'addRegulationForm', 'supportAdminViewBadge', 'editTournamentBtn', 'editMvpBtn'].forEach((id) => {
+        ['resetWeekBtn', 'addPlayerBtn', 'openSanctionModalBtn', 'resetAllSanctionsBtn', 'debriefForm', 'importJsonBtn', 'factoryResetBtn', 'addRegulationForm', 'addTacticForm', 'supportAdminViewBadge', 'editTournamentBtn', 'editMvpBtn', 'openScrimTimesBtn', 'openScrimCancelBtn', 'bannerManageScrimBtn'].forEach((id) => {
           const el = document.getElementById(id);
           if (el) el.classList.toggle('hidden', !isAdmin);
         });
@@ -1532,7 +1825,7 @@
           ind.textContent = isAdmin ? '✓ Édition Admin active' : '🔒 Lecture seule (Admin)';
           ind.className = `font-mono text-[11px] font-bold ${isAdmin ? 'text-emerald-400' : 'text-slate-400'}`;
         }
-        renderStrategy(); renderRoster(); renderRegulation(); renderSupport();
+        renderStrategy(); renderTactics(); renderRoster(); renderRegulation(); renderSupport();
       }
 
       // Profile Modal
@@ -1593,26 +1886,45 @@
 
       function updateCancelButtonState() {
         const info = getUpcomingSlotInfo(), activeP = state.roster.find((p) => p.id === state.activePlayerId);
-        const curStatus = activeP && state.availability?.[info.day]?.[info.slotKey]?.[activeP.id];
+        const entry = activeP ? getPlayerSlotEntry(info.day, info.slotKey, activeP.id) : { status: 'absent' };
         const cancelBtn = document.getElementById('quickCancelBtn');
         if (!cancelBtn) return;
-        if (isSpectator || curStatus !== 'present') { cancelBtn.classList.add('hidden'); return; }
+        if (isSpectator || (entry.status !== 'present' && entry.status !== 'sub')) { cancelBtn.classList.add('hidden'); return; }
         cancelBtn.classList.remove('hidden');
-        if (isSlotCancelLocked(info.day, info.slotKey, info.isTomorrow)) {
+        if (entry.status === 'present' && isSlotCancelLocked(info.day, info.slotKey, info.isTomorrow)) {
           cancelBtn.disabled = true;
-          cancelBtn.className = 'w-full py-2.5 px-3 rounded-lg bg-hudpanel border border-white/10 text-slate-500 text-[11px] font-bold cursor-not-allowed flex items-center justify-center gap-1.5 text-center';
+          cancelBtn.className = 'w-full py-2 px-3 rounded-lg bg-hudpanel border border-white/10 text-slate-500 text-[11px] font-bold cursor-not-allowed flex items-center justify-center gap-1.5 text-center';
           cancelBtn.innerHTML = '<span>🔒</span> Verrouillé (H-45 dépassé) — Contacter le capitaine/IGL';
         } else {
           cancelBtn.disabled = false;
-          cancelBtn.className = 'w-full py-2.5 px-4 rounded-lg bg-red-950/60 hover:bg-accent/25 border border-accent/40 text-red-300 hover:text-white text-xs font-bold uppercase tracking-wider transition flex items-center justify-center gap-2 cursor-pointer';
+          cancelBtn.className = 'w-full py-2 px-4 rounded-lg bg-red-950/60 hover:bg-accent/25 border border-accent/40 text-red-300 hover:text-white text-xs font-bold uppercase tracking-wider transition flex items-center justify-center gap-2 cursor-pointer';
           cancelBtn.innerHTML = '<span>✖️</span> Annuler ma présence';
         }
       }
 
       // Dashboard
       function renderDashboard() {
-        const info = getUpcomingSlotInfo(), slot = SLOTS[info.slotKey], lineup = getSlotLineup(info.day, info.slotKey);
+        const slots = getSlots();
+        const info = getUpcomingSlotInfo(), slot = slots[info.slotKey], lineup = getSlotLineup(info.day, info.slotKey);
+        const cancelState = getScrimCancelState(info.day, info.slotKey, info.isTomorrow);
+
+        // Update dynamic slot toggle labels
+        document.getElementById('dashSlot1Btn').textContent = slots.afternoon.short;
+        document.getElementById('dashSlot2Btn').textContent = slots.evening.short;
         document.querySelectorAll('.dash-slot-btn').forEach((b) => { b.className = `dash-slot-btn px-3 py-1 rounded-md transition ${b.dataset.dashSlot === dashSlotMode ? 'bg-accent text-white' : 'text-slate-400 hover:text-white'}`; });
+
+        // No Scrim Banner
+        const noScrimBanner = document.getElementById('noScrimBanner');
+        if (cancelState.isCancelled) {
+          noScrimBanner.classList.remove('hidden');
+          document.getElementById('noScrimTitle').textContent = cancelState.autoIncomplete && !cancelState.manual
+            ? `🚫 PAS DE SCRIM — ROSTER INCOMPLET (${cancelState.confirmedCount}/4 joueurs confirmés à H-45)`
+            : `🚫 PAS DE SCRIM — ${cancelState.reason.toUpperCase()}`;
+          document.getElementById('noScrimSubtitle').textContent = `Créneau ${info.day} ${slot.short} • Raison : ${cancelState.reason}`;
+        } else {
+          noScrimBanner.classList.add('hidden');
+        }
+
         document.getElementById('countdownSessionTag').textContent = info.isTomorrow ? 'PROCHAIN SCRIM (DEMAIN)' : 'PROCHAIN SCRIM DU JOUR';
         document.getElementById('countdownSessionTitle').textContent = `Session ${slot.short} — ${info.day}`;
         document.getElementById('timeCheckin').textContent = slot.checkin;
@@ -1621,7 +1933,10 @@
         document.getElementById('lineupSlotLabel').textContent = `(${info.day} • ${slot.short})`;
 
         const badge = document.getElementById('lineupStatusBadge');
-        if (lineup.status === 'complete') {
+        if (cancelState.isCancelled) {
+          badge.textContent = '🚫 Pas de scrim';
+          badge.className = 'px-3.5 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wider bg-accent text-white';
+        } else if (lineup.status === 'complete') {
           badge.textContent = '✅ Complet 4/4';
           badge.className = 'px-3.5 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wider bg-emerald-500/15 text-emerald-400 border border-emerald-500/40';
         } else if (lineup.status === 'sub_active') {
@@ -1633,21 +1948,39 @@
         }
 
         const activeP = state.roster.find((p) => p.id === state.activePlayerId);
-        const curStatus = !isSpectator && activeP && state.availability?.[info.day]?.[info.slotKey]?.[activeP.id];
+        const myEntry = (!isSpectator && activeP) ? getPlayerSlotEntry(info.day, info.slotKey, activeP.id) : { status: 'absent', mapCount: 'Toutes les maps' };
+        const mapSel = document.getElementById('mapCountSelect');
+        if (mapSel && myEntry.mapCount) mapSel.value = myEntry.mapCount;
+        if (mapSel) mapSel.disabled = isSpectator;
+
         const btn = document.getElementById('quickCheckinBtn');
-        const isFullForMe = !isSpectator && curStatus !== 'present' && lineup.presentCount >= 4;
+        const subBtn = document.getElementById('quickSubBtn');
+        const isFullForMe = !isSpectator && myEntry.status !== 'present' && lineup.presentCount >= 4;
+
         if (isSpectator) {
           btn.disabled = true; btn.innerHTML = `<span>👁️</span> MODE SPECTATEUR`;
-          btn.className = 'w-full py-4 px-5 rounded-xl bg-hudpanel border border-white/10 text-slate-400 font-esport text-2xl font-bold tracking-wider cursor-not-allowed flex items-center justify-center gap-2';
-        } else if (curStatus === 'present') {
-          btn.disabled = false; btn.innerHTML = `<span>🟢</span> ${activeP.name} CONFIRMÉ(E) !`;
-          btn.className = 'w-full py-4 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-esport text-2xl font-extrabold tracking-wider transition flex items-center justify-center gap-2';
-        } else if (isFullForMe) {
-          btn.disabled = true; btn.innerHTML = `<span>🔒</span> COMPLET (4/4)`;
-          btn.className = 'w-full py-4 px-5 rounded-xl bg-hudpanel border border-white/10 text-slate-500 font-esport text-2xl font-extrabold tracking-wider cursor-not-allowed flex items-center justify-center gap-2';
+          btn.className = 'w-full py-3.5 px-4 rounded-xl bg-hudpanel border border-white/10 text-slate-400 font-esport text-2xl font-bold tracking-wider cursor-not-allowed flex items-center justify-center gap-2';
+          subBtn.classList.add('hidden');
         } else {
-          btn.disabled = false; btn.innerHTML = `<span>✅</span> CONFIRMER MA PRÉSENCE (${activeP ? activeP.name : ''})`;
-          btn.className = 'w-full py-4 px-5 rounded-xl bg-accent hover:bg-red-500 text-white font-esport text-2xl font-extrabold tracking-wider cta-glow transition flex items-center justify-center gap-2';
+          subBtn.classList.remove('hidden');
+          if (myEntry.status === 'present') {
+            btn.disabled = false; btn.innerHTML = `<span>🟢</span> TITULAIRE (${myEntry.mapCount})`;
+            btn.className = 'w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-esport text-2xl font-extrabold tracking-wider transition flex items-center justify-center gap-2';
+          } else if (isFullForMe) {
+            btn.disabled = true; btn.innerHTML = `<span>🔒</span> TITULAIRES COMPLETS (4/4)`;
+            btn.className = 'w-full py-3.5 px-4 rounded-xl bg-hudpanel border border-white/10 text-slate-500 font-esport text-xl font-extrabold tracking-wider cursor-not-allowed flex items-center justify-center gap-2';
+          } else {
+            btn.disabled = false; btn.innerHTML = `<span>✅</span> CONFIRMER TITULAIRE`;
+            btn.className = 'w-full py-3.5 px-4 rounded-xl bg-accent hover:bg-red-500 text-white font-esport text-2xl font-extrabold tracking-wider cta-glow transition flex items-center justify-center gap-2';
+          }
+
+          if (myEntry.status === 'sub') {
+            subBtn.innerHTML = `<span>🟡</span> SUB CONFIRMÉ (${myEntry.mapCount})`;
+            subBtn.className = 'w-full py-2.5 px-4 rounded-lg bg-amberpro text-black font-extrabold text-xs uppercase tracking-wider transition flex items-center justify-center gap-2';
+          } else {
+            subBtn.innerHTML = `<span>🔄</span> Confirmer en tant que Sub (Remplaçant)`;
+            subBtn.className = 'w-full py-2.5 px-4 rounded-lg bg-amberpro/15 hover:bg-amberpro/25 border border-amberpro/45 text-amberpro font-bold text-xs uppercase tracking-wider transition flex items-center justify-center gap-2';
+          }
         }
         updateCancelButtonState();
 
@@ -1656,19 +1989,22 @@
         for (let i = 0; i < 4; i++) {
           const p = lineup.starters[i];
           if (p) {
-            const pts = getPlayerPenaltyPoints(p.id), tier = getPenaltyTier(pts);
+            const pts = getPlayerPenaltyPoints(p.id), tier = getPenaltyTier(pts), roles = getPlayerRoles(p);
             grid.innerHTML += `
               <div class="hud-inner p-3.5 border ${p.promotedSub ? 'border-amberpro/50' : 'border-emerald-500/35'}">
-                <div class="flex items-center justify-between">
-                  <span class="font-mono text-[10px] font-bold uppercase ${p.promotedSub ? 'text-amberpro' : 'text-emerald-400'}">${p.promotedSub ? '🟡 Sub promu' : '🟢 Slot 0' + (i + 1)}</span>
+                <div class="flex items-center justify-between gap-1">
+                  <span class="font-mono text-[10px] font-bold uppercase ${p.promotedSub ? 'text-amberpro' : 'text-emerald-400'}">${p.promotedSub ? '🟡 Sub promu' : '🟢 Titulaire #' + (i + 1)}</span>
                   <span class="text-[10px]" title="${tier.full}">${tier.emoji}</span>
                 </div>
                 <div class="font-esport text-2xl font-extrabold text-white mt-1 truncate">${p.name}</div>
-                <div class="text-xs text-slate-400 font-semibold">${p.role}</div>
+                <div class="flex flex-wrap gap-1 mt-1">${renderRoleBadgesHtml(roles)}</div>
+                <div class="mt-1.5">
+                  <span class="px-1.5 py-0.5 rounded bg-hudpanel border border-white/10 font-mono text-[9px] font-bold text-amberpro">${p.mapCount || 'Toutes les maps'}</span>
+                </div>
               </div>`;
           } else {
             grid.innerHTML += `
-              <div class="hud-inner p-3.5 border border-dashed border-accent/50 flex flex-col items-center justify-center text-center min-h-[96px]">
+              <div class="hud-inner p-3.5 border border-dashed border-accent/50 flex flex-col items-center justify-center text-center min-h-[104px]">
                 <span class="text-lg text-accent">⚠</span>
                 <div class="font-esport text-lg font-bold text-accent">SLOT LIBRE #${i + 1}</div>
               </div>`;
@@ -1677,8 +2013,10 @@
 
         const subBox = document.getElementById('activeSubBox');
         subBox.innerHTML = lineup.activeSub
-          ? `<div class="flex items-center gap-2.5"><span class="px-2 py-0.5 rounded bg-amberpro/15 text-amberpro font-mono text-[10px] font-bold uppercase">SUB ACTIF</span><span class="font-esport text-xl font-extrabold text-white">${lineup.activeSub.name}</span><span class="text-xs text-slate-400">${lineup.activeSub.role}</span></div>`
+          ? `<div class="flex flex-wrap items-center gap-2"><span class="px-2 py-0.5 rounded bg-amberpro/15 text-amberpro font-mono text-[10px] font-bold uppercase">SUB ACTIF</span><span class="font-esport text-xl font-extrabold text-white">${lineup.activeSub.name}</span><div class="flex flex-wrap gap-1">${renderRoleBadgesHtml(getPlayerRoles(lineup.activeSub))}</div><span class="px-2 py-0.5 rounded bg-hudpanel border border-white/10 font-mono text-[10px] font-bold text-amberpro">${lineup.activeSub.mapCount || 'Toutes les maps'}</span></div>`
           : `<span class="text-xs text-slate-400">🛡️ Aucun remplaçant actif en réserve sur ce créneau.</span>`;
+
+        renderTactics();
 
         const tData = state.nextTournament || getDefaultData().nextTournament;
         const mData = state.weeklyMvp || getDefaultData().weeklyMvp;
@@ -1691,7 +2029,7 @@
       }
 
       function updateCountdownTick() {
-        const info = getUpcomingSlotInfo(), slot = SLOTS[info.slotKey], now = new Date(), target = new Date(now);
+        const info = getUpcomingSlotInfo(), slot = getSlots()[info.slotKey], now = new Date(), target = new Date(now);
         if (info.isTomorrow) target.setDate(target.getDate() + 1);
         target.setHours(slot.startH, slot.startM, 0, 0);
         const checkinT = new Date(target); checkinT.setHours(slot.checkinH, slot.checkinM, 0, 0);
@@ -1730,7 +2068,7 @@
 
       // Calendar
       function renderCalendar() {
-        const grid = document.getElementById('calendarGrid'), todayName = getTodayDayName();
+        const grid = document.getElementById('calendarGrid'), todayName = getTodayDayName(), slots = getSlots();
         grid.innerHTML = '';
         DAYS.forEach((day) => {
           const isToday = day === todayName;
@@ -1738,21 +2076,23 @@
           card.className = `hud-card p-4 ${isToday ? 'ring-1 ring-accent/60' : ''}`;
           let html = '';
           ['afternoon', 'evening'].forEach((slotKey) => {
-            const slot = SLOTS[slotKey], avail = state.availability?.[day]?.[slotKey] || {};
-            const presentCount = state.roster.filter((p) => avail[p.id] === 'present').length;
-            const myStatus = avail[state.activePlayerId] || 'absent';
+            const slot = slots[slotKey];
+            const presentCount = state.roster.filter((p) => getPlayerSlotEntry(day, slotKey, p.id).status === 'present').length;
+            const myStatus = getPlayerSlotEntry(day, slotKey, state.activePlayerId).status;
             const alertMissing = presentCount < 4, isFullForMe = myStatus !== 'present' && presentCount >= 4;
             const pills = state.roster.map((p) => {
-              const st = avail[p.id] || 'absent', dot = st === 'present' ? '🟢' : st === 'sub' ? '🟡' : '🔴';
+              const entry = getPlayerSlotEntry(day, slotKey, p.id), st = entry.status;
+              const dot = st === 'present' ? '🟢' : st === 'sub' ? '🟡' : '🔴';
               const cls = st === 'present' ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400' : st === 'sub' ? 'bg-amberpro/15 border-amberpro/30 text-amberpro' : 'bg-white/5 border-white/10 text-slate-500 line-through';
-              return `<span class="px-2 py-0.5 rounded border text-[11px] font-semibold ${cls}">${dot} ${p.name}</span>`;
+              const mapTag = (st !== 'absent' && entry.mapCount && entry.mapCount !== 'Toutes les maps') ? ` (${entry.mapCount})` : '';
+              return `<span class="px-2 py-0.5 rounded border text-[11px] font-semibold ${cls}">${dot} ${p.name}${mapTag}</span>`;
             }).join('');
             html += `
               <div class="hud-inner p-3 space-y-2.5 ${alertMissing ? 'border-accent/45' : ''}">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <div class="text-xs font-extrabold text-white">${slotKey === 'afternoon' ? '☀️ 15h00' : '🌙 20h30'} <span class="text-slate-400 font-normal">(${slot.label})</span></div>
-                    <div class="font-mono text-[11px] ${alertMissing ? 'text-accent font-bold' : 'text-emerald-400 font-bold'}">${presentCount}/4 présents</div>
+                    <div class="text-xs font-extrabold text-white">${slotKey === 'afternoon' ? '☀️' : '🌙'} ${slot.short} <span class="text-slate-400 font-normal">(${slot.label})</span></div>
+                    <div class="font-mono text-[11px] ${alertMissing ? 'text-accent font-bold' : 'text-emerald-400 font-bold'}">${presentCount}/4 titulaires</div>
                   </div>
                   <div class="flex gap-1">
                     <button data-day="${day}" data-slot="${slotKey}" data-status="present" ${isFullForMe ? 'disabled' : ''} class="cal-status-btn px-2.5 py-1 rounded-md text-xs font-bold border transition ${myStatus === 'present' ? 'bg-emerald-600 border-emerald-400 text-white' : isFullForMe ? 'bg-hudpanel border-white/10 text-slate-500 cursor-not-allowed' : 'bg-hudpanel border-white/10 text-slate-400 hover:text-white'}">${isFullForMe ? 'Complet (4/4)' : '🟢'}</button>
@@ -1760,7 +2100,7 @@
                     <button data-day="${day}" data-slot="${slotKey}" data-status="absent" class="cal-status-btn px-2.5 py-1 rounded-md text-xs font-bold border transition ${myStatus === 'absent' ? 'bg-accent border-red-400 text-white' : 'bg-hudpanel border-white/10 text-slate-400 hover:text-white'}">🔴</button>
                   </div>
                 </div>
-                ${alertMissing ? '<div class="rounded bg-accent/15 border border-accent/35 px-2.5 py-1 text-[11px] font-bold text-accent">⚠️ Moins de 4 joueurs présents</div>' : ''}
+                ${alertMissing ? '<div class="rounded bg-accent/15 border border-accent/35 px-2.5 py-1 text-[11px] font-bold text-accent">⚠️ Moins de 4 titulaires confirmés</div>' : ''}
                 <div class="flex flex-wrap gap-1.5">${pills}</div>
               </div>`;
           });
@@ -1771,15 +2111,16 @@
         grid.querySelectorAll('.cal-status-btn').forEach((btn) => btn.addEventListener('click', async () => {
           if (btn.disabled) return;
           if (isSpectator) { sfx.error(); return toast('👁️ Mode Spectateur — Choisis un profil pour voter'); }
-          const { day, slot, status } = btn.dataset, curSt = state.availability?.[day]?.[slot]?.[state.activePlayerId] || 'absent';
+          const { day, slot, status } = btn.dataset, curSt = getPlayerSlotEntry(day, slot, state.activePlayerId).status;
           if (curSt === 'present' && status !== 'present' && isSlotCancelLocked(day, slot, false)) { sfx.error(); return toast('🔒 Verrouillé (H-45 dépassé) — Contacter le capitaine/IGL'); }
           if (status === 'present' && curSt !== 'present' && !(await canConfirmStarterInFirestore(day, slot, state.activePlayerId))) { sfx.error(); return; }
           if (!state.availability[day]) state.availability[day] = { afternoon: {}, evening: {} };
           if (!state.availability[day][slot]) state.availability[day][slot] = {};
-          state.availability[day][slot][state.activePlayerId] = status;
+          const chosenMaps = document.getElementById('mapCountSelect')?.value || 'Toutes les maps';
+          state.availability[day][slot][state.activePlayerId] = status === 'absent' ? 'absent' : { status, mapCount: chosenMaps };
           status === 'present' ? sfx.confirm() : sfx.click();
           saveData(); renderCalendar(); renderDashboard();
-          toast(`Statut mis à jour (${day} ${SLOTS[slot].short})`);
+          toast(`Statut mis à jour (${day} ${getSlots()[slot].short})`);
         }));
       }
 
@@ -1816,49 +2157,160 @@
         }));
       }
 
-      // Clean Roster Cards (NO skills, NO pets)
+      // Tactics & Pre-match Guidelines (Dashboard + Strategy, Admin Editable)
+      function renderTactics() {
+        const list = state.tactics || getDefaultData().tactics;
+        const dashEl = document.getElementById('dashboardTacticsList');
+        if (dashEl) {
+          dashEl.innerHTML = list.map((t) => `
+            <div class="hud-inner px-3.5 py-2.5 flex items-start gap-2.5 text-xs text-slate-100">
+              <span class="text-accent font-bold shrink-0">▸</span>
+              <span class="leading-relaxed">${escapeHtml(t.text)}</span>
+            </div>`).join('');
+        }
+
+        const stratEl = document.getElementById('strategyTacticsList');
+        if (stratEl) {
+          stratEl.innerHTML = list.map((t) => `
+            <div class="hud-inner px-3.5 py-2.5 flex items-center justify-between gap-2">
+              ${isAdmin
+                ? `<input type="text" data-tactic-edit="${t.id}" value="${escapeHtml(t.text)}" class="tactic-edit-input flex-1 bg-hudpanel border border-white/10 rounded px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amberpro" />`
+                : `<div class="flex items-start gap-2 text-xs text-slate-200"><span class="text-accent font-bold">▸</span><span>${escapeHtml(t.text)}</span></div>`}
+              ${isAdmin ? `<button type="button" data-del-tactic="${t.id}" class="del-tactic-btn text-slate-500 hover:text-accent text-xs font-bold px-1.5">✕</button>` : ''}
+            </div>`).join('');
+
+          if (isAdmin) {
+            stratEl.querySelectorAll('.tactic-edit-input').forEach((inp) => inp.addEventListener('change', () => {
+              const item = state.tactics.find((x) => x.id === inp.dataset.tacticEdit);
+              if (item && inp.value.trim()) {
+                item.text = inp.value.trim();
+                saveData(); renderTactics(); toast('Consigne tactique mise à jour');
+              }
+            }));
+            stratEl.querySelectorAll('.del-tactic-btn').forEach((b) => b.addEventListener('click', () => {
+              state.tactics = (state.tactics || []).filter((x) => x.id !== b.dataset.delTactic);
+              sfx.cancel(); saveData(); renderTactics(); toast('Consigne supprimée');
+            }));
+          }
+        }
+      }
+
+      // Interactive Roles Guide
+      function renderRolesGuide() {
+        const grid = document.getElementById('rolesGuideGrid');
+        if (!grid) return;
+        grid.innerHTML = ROLES_GUIDE.map((item) => `
+          <details class="hud-inner p-3.5 group open:border-accent/40 transition">
+            <summary class="cursor-pointer list-none flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="px-2 py-0.5 rounded border text-[10px] font-extrabold uppercase tracking-wider shrink-0 ${roleBadgeClass(item.role)}">${item.role}</span>
+                <span class="text-xs font-bold text-white truncate">${item.title}</span>
+              </div>
+              <span class="font-mono text-xs text-slate-400 group-open:rotate-90 transition shrink-0">▸</span>
+            </summary>
+            <div class="mt-3 pt-2.5 border-t border-white/10 space-y-2 text-xs">
+              <div><strong class="text-amberpro uppercase text-[10px] tracking-wider">Mission :</strong> <span class="text-slate-200">${item.mission}</span></div>
+              <div class="space-y-1">
+                <div class="text-accent font-bold uppercase text-[10px] tracking-wider">2 Règles d'or en game :</div>
+                <ul class="space-y-1 text-slate-300 pl-3 list-disc">
+                  ${item.rules.map((r) => `<li>${r}</li>`).join('')}
+                </ul>
+              </div>
+            </div>
+          </details>`).join('');
+      }
+
+      // Clean Roster Cards (Multi-Role Editable by Player or Admin)
       function renderRoster() {
         const grid = document.getElementById('rosterGrid');
-        const roleTheme = (role) => {
-          if (role === 'IGL') return { grad: 'from-amber-500/25 via-amber-500/5 to-transparent', pill: 'bg-amberpro/20 text-amberpro border-amberpro/40' };
-          if (role === 'Rusher') return { grad: 'from-rose-500/25 via-rose-500/5 to-transparent', pill: 'bg-accent/20 text-accent border-accent/40' };
-          if (role.includes('Support')) return { grad: 'from-sky-500/25 via-sky-500/5 to-transparent', pill: 'bg-sky-500/20 text-sky-400 border-sky-500/40' };
-          if (role === 'Flanker') return { grad: 'from-purple-500/25 via-purple-500/5 to-transparent', pill: 'bg-purple-500/20 text-purple-400 border-purple-500/40' };
-          return { grad: 'from-slate-500/20 via-slate-500/5 to-transparent', pill: 'bg-white/10 text-slate-300 border-white/20' };
+        const primaryGrad = (roles) => {
+          const r = roles[0] || '';
+          if (r === 'IGL') return 'from-amber-500/25 via-amber-500/5 to-transparent';
+          if (r === 'Rusher') return 'from-rose-500/25 via-rose-500/5 to-transparent';
+          if (r === 'Support' || r === 'Sniper') return 'from-sky-500/25 via-sky-500/5 to-transparent';
+          if (r === 'Flanker') return 'from-purple-500/25 via-purple-500/5 to-transparent';
+          if (r.includes('Grenadier')) return 'from-orange-500/25 via-orange-500/5 to-transparent';
+          return 'from-slate-500/20 via-slate-500/5 to-transparent';
         };
 
         grid.innerHTML = state.roster.map((p) => {
-          const pts = getPlayerPenaltyPoints(p.id), tier = getPenaltyTier(pts), rt = roleTheme(p.role);
+          const pts = getPlayerPenaltyPoints(p.id), tier = getPenaltyTier(pts), roles = getPlayerRoles(p);
           const isMe = !isSpectator && p.id === state.activePlayerId;
+          const canEditRoles = isMe || isAdmin;
+          const isEditingRoles = editingRolesPlayerId === p.id && canEditRoles;
           return `
             <div class="hud-card overflow-hidden flex flex-col justify-between ${isMe ? 'ring-1 ring-accent/70' : ''}">
-              <div class="p-4 bg-gradient-to-b ${rt.grad} border-b border-white/5">
-                <div class="flex items-center justify-between gap-2 mb-2">
-                  <span class="px-2 py-0.5 rounded border text-[10px] font-extrabold uppercase tracking-wider ${rt.pill}">${p.role}</span>
-                  <div class="flex items-center gap-1">
-                    ${isMe ? '<span class="px-1.5 py-0.5 rounded bg-accent text-white font-mono text-[9px] font-bold">VOUS</span>' : ''}
-                    ${isAdmin ? `<button data-edit-player="${p.id}" class="edit-player-btn w-6 h-6 rounded bg-hudpanel/80 hover:bg-white/15 border border-white/10 text-[11px] flex items-center justify-center" title="Éditer">✏️</button>` : ''}
+              <div>
+                <div class="p-4 bg-gradient-to-b ${primaryGrad(roles)} border-b border-white/5">
+                  <div class="flex items-start justify-between gap-2 mb-1.5">
+                    <h3 class="font-esport text-3xl font-extrabold text-white leading-none tracking-wide truncate">${p.name}</h3>
+                    <div class="flex items-center gap-1 shrink-0">
+                      ${isMe ? '<span class="px-1.5 py-0.5 rounded bg-accent text-white font-mono text-[9px] font-bold">VOUS</span>' : ''}
+                      ${isAdmin ? `<button data-edit-player="${p.id}" class="edit-player-btn w-6 h-6 rounded bg-hudpanel/80 hover:bg-white/15 border border-white/10 text-[11px] flex items-center justify-center" title="Éditer">✏️</button>` : ''}
+                    </div>
+                  </div>
+                  <div class="flex flex-wrap gap-1 mt-1.5">${renderRoleBadgesHtml(roles)}</div>
+                </div>
+
+                <div class="p-4 space-y-3">
+                  ${isEditingRoles ? `
+                    <div class="hud-inner p-2.5 space-y-2 border border-amberpro/40">
+                      <div class="font-mono text-[10px] font-bold uppercase text-amberpro">Sélectionne tes rôles :</div>
+                      <div class="flex flex-wrap gap-1.5">
+                        ${AVAILABLE_ROLES.map((r) => {
+                          const active = roles.includes(r);
+                          return `<button type="button" data-role-player="${p.id}" data-role-val="${r}" class="toggle-role-chip px-2 py-1 rounded border text-[10px] font-bold transition ${active ? roleBadgeClass(r) + ' ring-1 ring-white/40' : 'bg-hudpanel border-white/10 text-slate-400 hover:text-white'}">${active ? '✓ ' : '+ '}${r}</button>`;
+                        }).join('')}
+                      </div>
+                    </div>` : ''}
+
+                  <div class="hud-inner px-3 py-2 flex items-center justify-between gap-2">
+                    <span class="font-mono text-xs text-slate-200 font-bold truncate">${p.ffId}</span>
+                    <button data-copy-id="${p.ffId}" class="copy-id-btn px-2.5 py-1 rounded bg-hudpanel hover:bg-accent text-[10px] font-bold text-white border border-white/10 transition shrink-0">📋 Copier</button>
+                  </div>
+
+                  <div class="rounded-lg border px-3 py-2 flex items-center justify-between gap-2 text-xs font-bold ${tier.cls}">
+                    <span>${tier.emoji} ${tier.short}</span>
+                    <span class="font-mono text-[11px]">${pts}/3 pts</span>
                   </div>
                 </div>
-                <h3 class="font-esport text-3xl font-extrabold text-white leading-none tracking-wide truncate">${p.name}</h3>
               </div>
 
-              <div class="p-4 space-y-3">
-                <div class="hud-inner px-3 py-2 flex items-center justify-between gap-2">
-                  <span class="font-mono text-xs text-slate-200 font-bold truncate">${p.ffId}</span>
-                  <button data-copy-id="${p.ffId}" class="copy-id-btn px-2.5 py-1 rounded bg-hudpanel hover:bg-accent text-[10px] font-bold text-white border border-white/10 transition shrink-0">📋 Copier l'ID</button>
-                </div>
-
-                <div class="rounded-lg border px-3 py-2 flex items-center justify-between gap-2 text-xs font-bold ${tier.cls}">
-                  <span>${tier.emoji} ${tier.short}</span>
-                  <span class="font-mono text-[11px]">${pts}/3 pts</span>
-                </div>
-              </div>
+              ${canEditRoles ? `
+                <div class="px-4 pb-3.5">
+                  <button type="button" data-toggle-roles-edit="${p.id}" class="toggle-roles-edit-btn w-full py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider border transition ${isEditingRoles ? 'bg-emerald-600 border-emerald-500 text-white' : 'bg-hudpanel hover:bg-white/10 border-white/10 text-slate-300'}">
+                    ${isEditingRoles ? '✓ Terminer' : '⚙️ Modifier rôles'}
+                  </button>
+                </div>` : ''}
             </div>`;
         }).join('');
 
         grid.querySelectorAll('.copy-id-btn').forEach((b) => b.addEventListener('click', () => copyText(b.dataset.copyId, `ID ${b.dataset.copyId} copié !`)));
         grid.querySelectorAll('.edit-player-btn').forEach((b) => b.addEventListener('click', () => { sfx.click(); openPlayerModal(b.dataset.editPlayer); }));
+        grid.querySelectorAll('.toggle-roles-edit-btn').forEach((b) => b.addEventListener('click', () => {
+          sfx.click();
+          const pid = b.dataset.toggleRolesEdit;
+          editingRolesPlayerId = editingRolesPlayerId === pid ? null : pid;
+          renderRoster();
+        }));
+        grid.querySelectorAll('.toggle-role-chip').forEach((b) => b.addEventListener('click', () => {
+          const pid = b.dataset.rolePlayer, rVal = b.dataset.roleVal;
+          const p = state.roster.find((x) => x.id === pid);
+          if (!p) return;
+          let cur = [...getPlayerRoles(p)];
+          if (cur.includes(rVal)) {
+            if (cur.length === 1) { sfx.error(); return toast('Au moins 1 rôle requis'); }
+            cur = cur.filter((x) => x !== rVal);
+          } else {
+            cur.push(rVal);
+          }
+          p.roles = cur;
+          p.role = cur.join(' • ');
+          sfx.confirm(); saveData(); renderRoster(); renderDashboard();
+          toast(`Rôles de ${p.name} mis à jour`);
+        }));
+
+        renderRolesGuide();
         renderDisciplineTable();
         renderSanctionsHistory();
       }
@@ -2080,17 +2532,30 @@
         }
       }
 
-      // Clean Messenger Recap (NO skills, NO pets)
+      // Clean Messenger Recap (with mapCount & No-Scrim banner)
       function buildMessengerRecap(slotKey) {
-        const day = getTodayDayName(), slot = SLOTS[slotKey], lineup = getSlotLineup(day, slotKey);
-        const st = lineup.status === 'complete' ? '✅ LINE-UP COMPLÈTE (4/4)' : lineup.status === 'sub_active' ? '🟡 REMPLAÇANT ACTIVÉ (4/4)' : `🚨 JOUEUR MANQUANT (${lineup.starters.length}/4)`;
-        const lines = [`🔥 ITREIGN E-SPORT — RÉCAP SCRIM 🔥`, `📅 ${day} | Session ${slot.label}`, `⏰ Check-in : ${slot.checkin} | Lobby : ${slot.lobby}`, `📊 Statut : ${st}`, ``, `🎯 TITULAIRES CONFIRMÉS :`];
+        const day = getTodayDayName(), slot = getSlots()[slotKey], lineup = getSlotLineup(day, slotKey);
+        const cancelState = getScrimCancelState(day, slotKey, false);
+        const st = cancelState.isCancelled
+          ? `🚫 PAS DE SCRIM — ${cancelState.reason}`
+          : (lineup.status === 'complete' ? '✅ LINE-UP COMPLÈTE (4/4)' : lineup.status === 'sub_active' ? '🟡 REMPLAÇANT ACTIVÉ (4/4)' : `🚨 JOUEUR MANQUANT (${lineup.starters.length}/4)`);
+
+        const lines = [];
+        if (cancelState.isCancelled) {
+          lines.push(`🚫 PAS DE SCRIM (${day} ${slot.short}) — ${cancelState.reason}`, ``);
+        }
+        lines.push(`🔥 ITREIGN E-SPORT — RÉCAP SCRIM 🔥`, `📅 ${day} | Session ${slot.label}`, `⏰ Check-in : ${slot.checkin} | Lobby : ${slot.lobby}`, `📊 Statut : ${st}`, ``, `🎯 TITULAIRES CONFIRMÉS :`);
         for (let i = 0; i < 4; i++) {
           const p = lineup.starters[i];
-          lines.push(p ? `  ${i + 1}. ${p.name} (${p.role})${p.promotedSub ? ' [SUB]' : ''}` : `  ${i + 1}. [PLACE LIBRE — BESOIN JOUEUR]`);
+          if (p) {
+            const rTxt = getPlayerRoles(p).join(' • ');
+            lines.push(`  ${i + 1}. ${p.name} [${rTxt}] — ${p.promotedSub ? 'Sub promu' : 'Titulaire'} (${p.mapCount || 'Toutes les maps'})`);
+          } else {
+            lines.push(`  ${i + 1}. [PLACE LIBRE — BESOIN JOUEUR]`);
+          }
         }
         lines.push(``);
-        lines.push(`🛡️ Remplaçant actif : ${lineup.activeSub ? lineup.activeSub.name + ' (' + lineup.activeSub.role + ')' : 'Aucun'}`);
+        lines.push(`🛡️ Remplaçant actif : ${lineup.activeSub ? `${lineup.activeSub.name} [${getPlayerRoles(lineup.activeSub).join(' • ')}] — Sub (${lineup.activeSub.mapCount || 'Toutes les maps'})` : 'Aucun'}`);
         const pen = state.roster.map((p) => ({ p, pts: getPlayerPenaltyPoints(p.id) })).filter((x) => x.pts > 0);
         if (pen.length) {
           lines.push(``, `⚖️ SANCTIONS ACTIVES :`);
@@ -2107,6 +2572,16 @@
         document.getElementById('sanctionModal').classList.remove('hidden');
       }
 
+      function renderPlayerModalRoles(selectedRoles) {
+        const container = document.getElementById('pRolesContainer');
+        const selSet = new Set(selectedRoles || ['Rusher']);
+        container.innerHTML = AVAILABLE_ROLES.map((r) => `
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-hudpanel border border-white/10 text-[11px] font-semibold text-slate-200 cursor-pointer">
+            <input type="checkbox" value="${r}" ${selSet.has(r) ? 'checked' : ''} class="modal-role-cb accent-accent" />
+            <span>${r}</span>
+          </label>`).join('');
+      }
+
       function openPlayerModal(pid = null) {
         const del = document.getElementById('deletePlayerBtn');
         if (pid) {
@@ -2115,12 +2590,13 @@
           document.getElementById('editPlayerId').value = p.id;
           document.getElementById('pName').value = p.name;
           document.getElementById('pFfId').value = p.ffId;
-          document.getElementById('pRole').value = p.role;
+          renderPlayerModalRoles(getPlayerRoles(p));
           del.classList.remove('hidden');
         } else {
           document.getElementById('playerModalTitle').textContent = 'AJOUTER UN JOUEUR';
           document.getElementById('playerForm').reset();
           document.getElementById('editPlayerId').value = '';
+          renderPlayerModalRoles(['Rusher']);
           del.classList.add('hidden');
         }
         document.getElementById('playerModal').classList.remove('hidden');
@@ -2197,18 +2673,33 @@
 
       document.getElementById('quickCheckinBtn').addEventListener('click', async () => {
         if (isSpectator) return;
-        const info = getUpcomingSlotInfo(), cur = state.availability?.[info.day]?.[info.slotKey]?.[state.activePlayerId];
+        const info = getUpcomingSlotInfo(), cur = getPlayerSlotEntry(info.day, info.slotKey, state.activePlayerId).status;
         if (cur !== 'present' && !(await canConfirmStarterInFirestore(info.day, info.slotKey, state.activePlayerId))) { sfx.error(); return; }
+        const mapCount = document.getElementById('mapCountSelect')?.value || 'Toutes les maps';
         if (!state.availability[info.day]) state.availability[info.day] = { afternoon: {}, evening: {} };
         if (!state.availability[info.day][info.slotKey]) state.availability[info.day][info.slotKey] = {};
-        state.availability[info.day][info.slotKey][state.activePlayerId] = 'present';
+        state.availability[info.day][info.slotKey][state.activePlayerId] = { status: 'present', mapCount };
         sfx.confirm(); saveData(); renderDashboard(); renderCalendar();
-        toast(`✅ Présence confirmée (${info.day} ${SLOTS[info.slotKey].short})`);
+        toast(`✅ Titulaire confirmé (${mapCount}) — ${info.day} ${getSlots()[info.slotKey].short}`);
+      });
+
+      document.getElementById('quickSubBtn').addEventListener('click', () => {
+        if (isSpectator) return;
+        const info = getUpcomingSlotInfo(), cur = getPlayerSlotEntry(info.day, info.slotKey, state.activePlayerId).status;
+        if (cur === 'present' && isSlotCancelLocked(info.day, info.slotKey, info.isTomorrow)) {
+          sfx.error(); return toast('🔒 Verrouillé (H-45 dépassé) — Contacter le capitaine/IGL');
+        }
+        const mapCount = document.getElementById('mapCountSelect')?.value || 'Toutes les maps';
+        if (!state.availability[info.day]) state.availability[info.day] = { afternoon: {}, evening: {} };
+        if (!state.availability[info.day][info.slotKey]) state.availability[info.day][info.slotKey] = {};
+        state.availability[info.day][info.slotKey][state.activePlayerId] = { status: 'sub', mapCount };
+        sfx.confirm(); saveData(); renderDashboard(); renderCalendar();
+        toast(`🔄 Sub confirmé (${mapCount}) — ${info.day} ${getSlots()[info.slotKey].short}`);
       });
 
       document.getElementById('quickCancelBtn').addEventListener('click', () => {
-        const info = getUpcomingSlotInfo();
-        if (isSlotCancelLocked(info.day, info.slotKey, info.isTomorrow)) { sfx.error(); updateCancelButtonState(); return toast('🔒 Verrouillé (H-45 dépassé) — Contacter le capitaine/IGL'); }
+        const info = getUpcomingSlotInfo(), cur = getPlayerSlotEntry(info.day, info.slotKey, state.activePlayerId).status;
+        if (cur === 'present' && isSlotCancelLocked(info.day, info.slotKey, info.isTomorrow)) { sfx.error(); updateCancelButtonState(); return toast('🔒 Verrouillé (H-45 dépassé) — Contacter le capitaine/IGL'); }
         if (!state.availability[info.day]) state.availability[info.day] = { afternoon: {}, evening: {} };
         if (!state.availability[info.day][info.slotKey]) state.availability[info.day][info.slotKey] = {};
         state.availability[info.day][info.slotKey][state.activePlayerId] = 'absent';
@@ -2216,9 +2707,89 @@
         toast('🔴 Présence annulée — Remplaçant mis en avant');
       });
 
+      // Admin Scrim Times Modal
+      document.getElementById('openScrimTimesBtn').addEventListener('click', () => {
+        if (!isAdmin) return;
+        sfx.click();
+        const times = state.scrimTimes || { slot1: '15:00', slot2: '20:30' };
+        document.getElementById('slot1TimeInput').value = times.slot1 || '15:00';
+        document.getElementById('slot2TimeInput').value = times.slot2 || '20:30';
+        document.getElementById('scrimTimesModal').classList.remove('hidden');
+      });
+
+      document.getElementById('scrimTimesForm').addEventListener('submit', async (e) => {
+        e.preventDefault(); if (!isAdmin) return;
+        const s1 = document.getElementById('slot1TimeInput').value || '15:00';
+        const s2 = document.getElementById('slot2TimeInput').value || '20:30';
+        state.scrimTimes = { slot1: s1, slot2: s2 };
+        await saveData();
+        document.getElementById('scrimTimesModal').classList.add('hidden');
+        sfx.confirm(); renderDashboard(); renderCalendar();
+        toast(`🕒 Horaires synchronisés (${s1} & ${s2})`);
+      });
+
+      // Admin Cancel / Reactivate Scrim Modal
+      function openScrimCancelModal() {
+        if (!isAdmin) return;
+        sfx.click();
+        const info = getUpcomingSlotInfo();
+        document.getElementById('cancelSlotSelect').value = info.slotKey;
+        const existingReason = state.cancelReason?.[info.slotKey] || '';
+        const presetSel = document.getElementById('cancelReasonPreset');
+        const presetVals = Array.from(presetSel.options).map((o) => o.value);
+        if (existingReason && !presetVals.includes(existingReason)) {
+          presetSel.value = 'custom';
+          document.getElementById('cancelCustomWrap').classList.remove('hidden');
+          document.getElementById('cancelReasonCustom').value = existingReason;
+        } else {
+          presetSel.value = existingReason || presetVals[0];
+          document.getElementById('cancelCustomWrap').classList.add('hidden');
+          document.getElementById('cancelReasonCustom').value = '';
+        }
+        document.getElementById('scrimCancelModal').classList.remove('hidden');
+      }
+
+      document.getElementById('openScrimCancelBtn').addEventListener('click', openScrimCancelModal);
+      document.getElementById('bannerManageScrimBtn').addEventListener('click', openScrimCancelModal);
+      document.getElementById('cancelReasonPreset').addEventListener('change', (e) => {
+        document.getElementById('cancelCustomWrap').classList.toggle('hidden', e.target.value !== 'custom');
+      });
+
+      document.getElementById('scrimCancelForm').addEventListener('submit', async (e) => {
+        e.preventDefault(); if (!isAdmin) return;
+        const slotKey = document.getElementById('cancelSlotSelect').value;
+        const preset = document.getElementById('cancelReasonPreset').value;
+        const reason = preset === 'custom' ? (document.getElementById('cancelReasonCustom').value.trim() || 'Scrim annulé par l\'Admin') : preset;
+        if (!state.scrimCancelled) state.scrimCancelled = { afternoon: false, evening: false };
+        if (!state.cancelReason) state.cancelReason = { afternoon: '', evening: '' };
+        state.scrimCancelled[slotKey] = true;
+        state.cancelReason[slotKey] = reason;
+        await saveData();
+        document.getElementById('scrimCancelModal').classList.add('hidden');
+        sfx.sanction(); renderDashboard();
+        toast(`🚫 Pas de scrim activé (${getSlots()[slotKey].short})`);
+      });
+
+      document.getElementById('reactivateScrimBtn').addEventListener('click', async () => {
+        if (!isAdmin) return;
+        const slotKey = document.getElementById('cancelSlotSelect').value;
+        if (!state.scrimCancelled) state.scrimCancelled = { afternoon: false, evening: false };
+        if (!state.cancelReason) state.cancelReason = { afternoon: '', evening: '' };
+        state.scrimCancelled[slotKey] = false;
+        state.cancelReason[slotKey] = '';
+        await saveData();
+        document.getElementById('scrimCancelModal').classList.add('hidden');
+        sfx.confirm(); renderDashboard();
+        toast(`✅ Scrim réactivé (${getSlots()[slotKey].short})`);
+      });
+
       document.getElementById('openShareBtnHero').addEventListener('click', () => {
         sfx.click(); shareSlot = getUpcomingSlotInfo().slotKey;
-        document.querySelectorAll('.share-slot-btn').forEach((b) => { b.className = `share-slot-btn flex-1 py-2 rounded-lg text-xs font-bold border transition ${b.dataset.shareSlot === shareSlot ? 'bg-accent border-accent text-white' : 'bg-hudpanel border-white/10 text-slate-400'}`; });
+        const slots = getSlots();
+        document.querySelectorAll('.share-slot-btn').forEach((b) => {
+          b.textContent = `Session ${slots[b.dataset.shareSlot].short}`;
+          b.className = `share-slot-btn flex-1 py-2 rounded-lg text-xs font-bold border transition ${b.dataset.shareSlot === shareSlot ? 'bg-accent border-accent text-white' : 'bg-hudpanel border-white/10 text-slate-400'}`;
+        });
         document.getElementById('sharePreviewText').value = buildMessengerRecap(shareSlot);
         document.getElementById('shareModal').classList.remove('hidden');
       });
@@ -2285,11 +2856,23 @@
         sfx.confirm(); saveData(); renderStrategy(); toast('Débrief enregistré !');
       });
 
+      document.getElementById('addTacticForm').addEventListener('submit', (e) => {
+        e.preventDefault(); if (!isAdmin) return;
+        const inp = document.getElementById('newTacticInput');
+        if (!inp.value.trim()) return;
+        if (!state.tactics) state.tactics = [];
+        state.tactics.push({ id: 'tac' + Date.now(), text: inp.value.trim() });
+        inp.value = '';
+        sfx.confirm(); saveData(); renderTactics(); toast('🔥 Consigne tactique ajoutée');
+      });
+
       document.getElementById('addPlayerBtn').addEventListener('click', () => { sfx.click(); openPlayerModal(null); });
       document.getElementById('playerForm').addEventListener('submit', (e) => {
         e.preventDefault(); if (!isAdmin) return;
         const id = document.getElementById('editPlayerId').value;
-        const payload = { id: id || 'p' + Date.now(), name: document.getElementById('pName').value.trim(), ffId: document.getElementById('pFfId').value.trim(), role: document.getElementById('pRole').value };
+        const checkedRoles = Array.from(document.querySelectorAll('.modal-role-cb:checked')).map((cb) => cb.value);
+        if (!checkedRoles.length) { sfx.error(); return toast('Sélectionne au moins 1 rôle'); }
+        const payload = { id: id || 'p' + Date.now(), name: document.getElementById('pName').value.trim(), ffId: document.getElementById('pFfId').value.trim(), roles: checkedRoles, role: checkedRoles.join(' • ') };
         if (id) { const idx = state.roster.findIndex((p) => p.id === id); if (idx !== -1) state.roster[idx] = payload; }
         else state.roster.push(payload);
         sfx.confirm(); saveData(); document.getElementById('playerModal').classList.add('hidden');
