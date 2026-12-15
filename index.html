@@ -188,8 +188,10 @@
         </button>
 
         <button type="button" id="topPlayerBadge" class="open-profile-modal-btn flex items-center gap-1.5 px-2.5 h-8 rounded-lg bg-hudpanel hover:bg-white/10 border border-white/10 transition" title="Changer de profil">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0" id="topPlayerDot"></span>
-          <span class="text-xs font-bold text-white max-w-[78px] sm:max-w-[120px] truncate" id="topPlayerName">—</span>
+          <span class="w-2 h-2 rounded-full bg-slate-400 shrink-0" id="topPlayerDot"></span>
+          <span class="hidden sm:inline text-[10px] font-semibold text-slate-400">👤 Connecté :</span>
+          <span class="text-xs font-bold text-white max-w-[78px] sm:max-w-[115px] truncate" id="topPlayerName">Aucun</span>
+          <span class="px-1.5 py-0.5 rounded bg-white/10 text-[9px] font-bold uppercase tracking-wider text-slate-200">Changer</span>
         </button>
 
         <div id="topAdminBox" class="flex items-center gap-1"></div>
@@ -943,24 +945,45 @@
     </div>
   </div>
 
-  <!-- MODAL: MANDATORY PROFILE SELECTION -->
-  <div id="profileSelectModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+  <!-- MODAL: MANDATORY PROFILE SELECTION ("QUI ÊTES-VOUS ?") + DOUBLE CONFIRMATION -->
+  <div id="profileSelectModal" class="hidden fixed inset-0 z-[70] bg-black/90 backdrop-blur-md flex items-center justify-center p-4">
     <div class="hud-card max-w-lg w-full p-6 space-y-5 relative overflow-hidden">
       <div class="absolute top-0 inset-x-0 h-[2px] bg-accent"></div>
-      <div class="flex items-start justify-between gap-3">
-        <div>
-          <div class="font-mono text-[11px] font-bold tracking-widest text-accent uppercase">[ IDENTIFICATION // CHOISIS TON PROFIL ]</div>
-          <h2 class="font-esport text-3xl font-extrabold text-white mt-1">ITREIGN E-SPORT</h2>
-          <p class="text-xs text-slate-400 mt-1">Sélectionne ton pseudo pour activer ton check-in, le chat et le support.</p>
+
+      <!-- STEP 1: PLAYER LIST -->
+      <div id="profileStepList" class="space-y-5">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <div class="font-mono text-[11px] font-bold tracking-widest text-accent uppercase">ITREIGN E-SPORT • IDENTIFICATION</div>
+            <h2 class="font-esport text-3xl md:text-4xl font-extrabold text-white mt-1 leading-none">👤 QUI ÊTES-VOUS ?</h2>
+            <p class="text-xs text-slate-400 mt-1.5">Sélectionnez votre pseudo dans la liste officielle pour confirmer votre présence et accéder au chat.</p>
+          </div>
+          <button id="closeProfileModalBtn" class="hidden text-slate-400 hover:text-white text-lg font-bold px-2 py-1">✕</button>
         </div>
-        <button id="closeProfileModalBtn" class="hidden text-slate-400 hover:text-white text-lg font-bold px-2 py-1">✕</button>
+        <div id="profileSelectGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[52vh] overflow-y-auto"></div>
+        <div class="border-t border-white/10 pt-3.5 flex flex-wrap items-center justify-between gap-3">
+          <span class="font-mono text-[10px] text-slate-400 uppercase">Vérification requise à chaque ouverture</span>
+          <button type="button" id="spectatorModeBtn" class="text-xs font-semibold text-slate-400 hover:text-white underline underline-offset-4">
+            Continuer en spectateur (Lecture seule)
+          </button>
+        </div>
       </div>
-      <div id="profileSelectGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[52vh] overflow-y-auto"></div>
-      <div class="border-t border-white/10 pt-3.5 flex items-center justify-between gap-3">
-        <span class="font-mono text-[10px] text-slate-400 uppercase">Mémorisé localement</span>
-        <button type="button" id="spectatorModeBtn" class="text-xs font-semibold text-slate-400 hover:text-white underline underline-offset-4">
-          Continuer en spectateur (Lecture seule)
-        </button>
+
+      <!-- STEP 2: DOUBLE CONFIRMATION -->
+      <div id="profileStepConfirm" class="hidden space-y-5 py-2">
+        <div class="rounded-xl bg-amberpro/10 border border-amberpro/45 p-4 space-y-2 text-center">
+          <div class="font-mono text-[10px] font-bold uppercase tracking-widest text-amberpro">DOUBLE CONFIRMATION D'IDENTITÉ</div>
+          <h2 id="confirmProfileHeading" class="font-esport text-3xl md:text-4xl font-extrabold text-white leading-tight">⚠️ Êtes-vous bien [PSEUDO] ?</h2>
+          <p class="text-xs text-slate-300 leading-relaxed">Confirmez qu'il s'agit bien de votre compte pour éviter toute erreur d'inscription sur le profil d'un coéquipier.</p>
+        </div>
+        <div class="flex flex-col gap-2.5">
+          <button type="button" id="confirmProfileYesBtn" class="w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-esport text-2xl font-extrabold tracking-wider transition flex items-center justify-center gap-2">
+            ✅ Oui, c'est bien moi
+          </button>
+          <button type="button" id="confirmProfileNoBtn" class="w-full py-2.5 px-4 rounded-xl bg-hudpanel hover:bg-white/10 border border-white/15 text-slate-200 font-bold text-xs uppercase tracking-wider transition flex items-center justify-center gap-2">
+            ↩️ Non, changer de joueur
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -1447,7 +1470,7 @@
           };
         });
         return {
-          activePlayerId: 'p1',
+          activePlayerId: null,
           roster: [
             { id: 'p1', name: 'RYZEN', ffId: '2489104572', role: 'IGL • Rusher', roles: ['IGL', 'Rusher'] },
             { id: 'p2', name: 'Anjara', ffId: '3104882916', role: 'Rusher • Grenadier / Bomber', roles: ['Rusher', 'Grenadier / Bomber'] },
@@ -1575,8 +1598,8 @@
       })();
 
       let isAdmin = sessionStorage.getItem(ADMIN_SESSION_KEY) === 'true';
-      let savedProfile = localStorage.getItem(PLAYER_STORAGE_KEY);
-      let isSpectator = savedProfile === 'spectator';
+      let isSpectator = false;
+      let pendingConfirmPlayerId = null;
       let isLightMode = localStorage.getItem(THEME_KEY) === 'light';
       let soundEnabled = localStorage.getItem(SOUND_KEY) !== 'off';
       let notifsEnabled = localStorage.getItem(NOTIF_KEY) === 'on' && ('Notification' in window) && Notification.permission === 'granted';
@@ -1594,7 +1617,7 @@
       let chatCatchupTimer = null;
       let chatCatchupQueue = [];
       let state = getDefaultData();
-      if (savedProfile && savedProfile !== 'spectator') state.activePlayerId = savedProfile;
+      state.activePlayerId = null;
 
       let activeTab = 'dashboard';
       let resultsSubView = 'maps'; // 'maps' | 'stats'
@@ -2477,45 +2500,53 @@
         renderStrategy(); renderTactics(); renderRoster(); renderRegulation(); renderSupport(); renderResults();
       }
 
-      // Profile Modal
+      // Profile Modal ("Qui êtes-vous ?" + Double Confirmation)
+      function showProfileStep(step) {
+        const listEl = document.getElementById('profileStepList');
+        const confEl = document.getElementById('profileStepConfirm');
+        if (listEl) listEl.classList.toggle('hidden', step !== 'list');
+        if (confEl) confEl.classList.toggle('hidden', step !== 'confirm');
+      }
+
       function renderProfileSelectGrid() {
         const grid = document.getElementById('profileSelectGrid');
         if (!grid) return;
         grid.innerHTML = state.roster.map((p, idx) => {
-          const isCur = !isSpectator && p.id === state.activePlayerId && !!localStorage.getItem(PLAYER_STORAGE_KEY);
+          const isCur = !isSpectator && !!state.activePlayerId && p.id === state.activePlayerId;
           return `
             <button type="button" data-pick-profile="${p.id}" class="pick-profile-btn group text-left p-3.5 rounded-lg hud-inner hover:border-accent ${isCur ? 'border-accent' : ''} transition flex items-center justify-between gap-2">
               <div>
-                <div class="font-mono text-[10px] text-slate-400 uppercase tracking-widest">0${idx + 1} // ${p.role}</div>
-                <div class="font-esport text-2xl font-extrabold text-white group-hover:text-accent transition leading-tight mt-0.5">${p.name}</div>
+                <div class="font-mono text-[10px] text-slate-400 uppercase tracking-widest">0${idx + 1} // ${escapeHtml(p.role || 'Joueur')}</div>
+                <div class="font-esport text-2xl font-extrabold text-white group-hover:text-accent transition leading-tight mt-0.5">${escapeHtml(p.name)}</div>
               </div>
               <span class="font-mono text-xs ${isCur ? 'text-accent font-bold' : 'text-slate-400'}">${isCur ? 'ACTIF' : '→'}</span>
             </button>`;
         }).join('');
         grid.querySelectorAll('.pick-profile-btn').forEach((btn) => btn.addEventListener('click', () => {
           const pid = btn.dataset.pickProfile;
-          isSpectator = false; state.activePlayerId = pid; localStorage.setItem(PLAYER_STORAGE_KEY, pid);
-          document.getElementById('profileSelectModal').classList.add('hidden');
-          sfx.confirm();
-          renderPlayerBadge(); renderDashboard(); renderCalendar(); renderRoster(); renderChat(); renderSupport();
-          startChatCatchupIfReady();
-          const c = state.roster.find((x) => x.id === pid);
-          toast(`✅ Profil actif : ${c ? c.name : pid}`);
+          const picked = state.roster.find((x) => x.id === pid);
+          if (!picked) return;
+          sfx.click();
+          pendingConfirmPlayerId = pid;
+          document.getElementById('confirmProfileHeading').textContent = `⚠️ Êtes-vous bien ${picked.name} ?`;
+          document.getElementById('confirmProfileYesBtn').textContent = `✅ Oui, c'est bien moi (${picked.name})`;
+          showProfileStep('confirm');
         }));
       }
 
       function openProfileSelectModal(mandatory = false) {
+        pendingConfirmPlayerId = null;
+        showProfileStep('list');
         renderProfileSelectGrid();
-        document.getElementById('closeProfileModalBtn').classList.toggle('hidden', mandatory);
+        document.getElementById('closeProfileModalBtn').classList.toggle('hidden', mandatory || (!state.activePlayerId && !isSpectator));
         document.getElementById('profileSelectModal').classList.remove('hidden');
       }
 
       function renderPlayerBadge() {
-        if (!isSpectator && !state.roster.find((p) => p.id === state.activePlayerId) && state.roster.length) state.activePlayerId = state.roster[0].id;
-        const activeP = state.roster.find((p) => p.id === state.activePlayerId);
-        document.getElementById('topPlayerName').textContent = isSpectator ? 'Spectateur' : (activeP ? activeP.name : 'Choisir');
-        document.getElementById('topPlayerDot').className = `w-2 h-2 rounded-full shrink-0 ${isSpectator ? 'bg-slate-400' : 'bg-emerald-400'}`;
-        document.getElementById('calActivePlayerName').textContent = isSpectator ? 'Spectateur (Lecture seule)' : (activeP ? activeP.name : '—');
+        const activeP = (!isSpectator && state.activePlayerId) ? state.roster.find((p) => p.id === state.activePlayerId) : null;
+        document.getElementById('topPlayerName').textContent = isSpectator ? 'Spectateur' : (activeP ? activeP.name : 'Non connecté');
+        document.getElementById('topPlayerDot').className = `w-2 h-2 rounded-full shrink-0 ${activeP ? 'bg-emerald-400' : 'bg-slate-400'}`;
+        document.getElementById('calActivePlayerName').textContent = isSpectator ? 'Spectateur (Lecture seule)' : (activeP ? activeP.name : 'Aucun profil');
       }
 
       function switchTab(tab) {
@@ -3788,11 +3819,40 @@
       document.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { sfx.click(); switchTab(b.dataset.tab); }));
       document.querySelectorAll('.dash-slot-btn').forEach((b) => b.addEventListener('click', () => { sfx.click(); dashSlotMode = b.dataset.dashSlot; renderDashboard(); }));
       document.querySelectorAll('.open-profile-modal-btn').forEach((b) => b.addEventListener('click', () => { sfx.click(); openProfileSelectModal(false); }));
-      document.getElementById('closeProfileModalBtn').addEventListener('click', () => { sfx.click(); document.getElementById('profileSelectModal').classList.add('hidden'); });
+      document.getElementById('closeProfileModalBtn').addEventListener('click', () => {
+        if (!state.activePlayerId && !isSpectator) return;
+        sfx.click();
+        document.getElementById('profileSelectModal').classList.add('hidden');
+      });
+      document.getElementById('confirmProfileNoBtn').addEventListener('click', () => {
+        sfx.click();
+        pendingConfirmPlayerId = null;
+        showProfileStep('list');
+      });
+      document.getElementById('confirmProfileYesBtn').addEventListener('click', () => {
+        if (!pendingConfirmPlayerId) return;
+        const pid = pendingConfirmPlayerId;
+        pendingConfirmPlayerId = null;
+        isSpectator = false;
+        state.activePlayerId = pid;
+        document.getElementById('profileSelectModal').classList.add('hidden');
+        sfx.confirm();
+        if (soundEnabled && localStorage.getItem('itreign_music') !== 'off') {
+          bgMusicUnlocked = true;
+          syncBgMusicSource(state.bgMusicUrl, true);
+        }
+        renderPlayerBadge(); renderDashboard(); renderCalendar(); renderRoster(); renderChat(); renderSupport();
+        startChatCatchupIfReady();
+        const c = state.roster.find((x) => x.id === pid);
+        toast(`✅ Connecté en tant que : ${c ? c.name : pid}`);
+      });
       document.getElementById('spectatorModeBtn').addEventListener('click', () => {
-        isSpectator = true; localStorage.setItem(PLAYER_STORAGE_KEY, 'spectator');
+        pendingConfirmPlayerId = null;
+        isSpectator = true;
+        state.activePlayerId = null;
         document.getElementById('profileSelectModal').classList.add('hidden');
         sfx.click(); renderPlayerBadge(); renderDashboard(); renderCalendar(); renderRoster(); renderChat(); renderSupport();
+        startChatCatchupIfReady();
         toast('👁️ Mode Spectateur activé');
       });
 
@@ -3807,7 +3867,7 @@
 
       document.getElementById('chatForm').addEventListener('submit', (e) => {
         e.preventDefault();
-        if (isSpectator) { sfx.error(); return toast('Choisis un profil pour écrire'); }
+        if (isSpectator || !state.activePlayerId) { sfx.error(); if (!isSpectator) openProfileSelectModal(true); return toast('Confirme ton profil pour écrire dans le chat'); }
         const inp = document.getElementById('chatInput'), txt = inp.value.trim();
         if (!txt) return;
         const me = state.roster.find((p) => p.id === state.activePlayerId);
@@ -3839,7 +3899,7 @@
       });
 
       document.getElementById('quickCheckinBtn').addEventListener('click', async () => {
-        if (isSpectator) return;
+        if (isSpectator || !state.activePlayerId) { if (!isSpectator) openProfileSelectModal(true); return; }
         const info = getUpcomingSlotInfo(), cur = getPlayerSlotEntry(info.day, info.slotKey, state.activePlayerId).status;
         if (isHardLockedForPlayer(info.day, info.slotKey, info.isTomorrow)) { sfx.error(); updateCancelButtonState(); return toast('🔒 Check-in verrouillé (H-45 atteint)'); }
         if (cur !== 'present' && !(await canConfirmStarterInFirestore(info.day, info.slotKey, state.activePlayerId))) { sfx.error(); return; }
@@ -3852,7 +3912,7 @@
       });
 
       document.getElementById('quickSubBtn').addEventListener('click', () => {
-        if (isSpectator) return;
+        if (isSpectator || !state.activePlayerId) { if (!isSpectator) openProfileSelectModal(true); return; }
         const info = getUpcomingSlotInfo(), cur = getPlayerSlotEntry(info.day, info.slotKey, state.activePlayerId).status;
         if (isHardLockedForPlayer(info.day, info.slotKey, info.isTomorrow)) {
           sfx.error(); updateCancelButtonState(); return toast('🔒 Check-in verrouillé (H-45 atteint)');
@@ -4828,7 +4888,17 @@
       initRender();
       initPwaBanner();
       initBgMusicAutoStart();
-      if (!localStorage.getItem(PLAYER_STORAGE_KEY)) openProfileSelectModal(true);
+      openProfileSelectModal(true);
+
+      window.addEventListener('pageshow', (ev) => {
+        if (ev.persisted) {
+          state.activePlayerId = null;
+          isSpectator = false;
+          pendingConfirmPlayerId = null;
+          renderPlayerBadge(); renderDashboard();
+          openProfileSelectModal(true);
+        }
+      });
 
       async function bootstrapFirestore() {
         try {
