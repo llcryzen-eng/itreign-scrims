@@ -176,7 +176,8 @@
         <button data-tab="roster" class="nav-pill px-3 py-1.5 rounded-lg text-xs font-bold transition">Roster</button>
         <button data-tab="comms" class="nav-pill px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5">
           <span>Chat & Support</span>
-          <span id="adminTicketBadgeDesktop" class="hidden px-1.5 py-0.2 rounded-full bg-accent text-white font-mono text-[9px]">0</span>
+          <span id="chatUnreadBadgeDesktop" class="hidden px-1.5 py-0.5 rounded-full bg-accent text-white font-mono text-[9px] font-extrabold leading-none">0</span>
+          <span id="adminTicketBadgeDesktop" class="hidden px-1.5 py-0.2 rounded-full bg-amberpro text-black font-mono text-[9px] font-extrabold">0</span>
         </button>
       </nav>
 
@@ -221,6 +222,9 @@
 
     <!-- SMART IN-APP ALERT STACK -->
     <div id="smartAlertStack" class="fixed top-20 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100vw-2rem)] pointer-events-none"></div>
+
+    <!-- FLOATING CHAT 24H POP-UP STACK (TEMPORARY TOASTS ON ALL TABS) -->
+    <div id="chatPopupStack" class="fixed top-16 left-1/2 -translate-x-1/2 md:left-auto md:translate-x-0 md:right-4 z-[60] flex flex-col gap-2 max-w-sm w-[calc(100vw-1.5rem)] pointer-events-none"></div>
 
     <!-- ==================== TAB 1: DASHBOARD ==================== -->
     <section id="tab-dashboard" class="tab-panel active space-y-6">
@@ -333,9 +337,13 @@
 
         <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
           <div>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
               <span class="w-2 h-2 rounded-full bg-accent animate-pulse"></span>
               <span class="font-mono text-[11px] font-bold uppercase tracking-widest text-accent" id="countdownSessionTag">PROCHAIN SCRIM</span>
+              <span id="discordConfirmedBadgeWrap" class="hidden inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/45 text-emerald-400 text-[10px] font-extrabold uppercase tracking-wider">
+                <span>✅ Scrim confirmé</span>
+                <button type="button" id="editDiscordConfirmedBtn" class="underline decoration-emerald-400/60 hover:text-white text-[9px] font-bold normal-case ml-0.5">Modifier</button>
+              </span>
             </div>
             <h1 class="font-esport text-4xl md:text-5xl font-extrabold text-white leading-none mt-1" id="countdownSessionTitle">Session 15h00 — Aujourd'hui</h1>
           </div>
@@ -358,23 +366,35 @@
           </div>
 
           <div class="lg:col-span-4 px-1">
-            <div class="relative flex items-center justify-between">
-              <div class="absolute left-6 right-6 top-5 h-[2px] bg-white/10 z-0"></div>
-              <div id="stepCheckin" class="relative z-10 flex flex-col items-center text-center px-2 py-2 rounded-lg border border-transparent transition">
+            <div class="relative grid grid-cols-4 gap-1 items-start">
+              <div class="absolute left-5 right-5 top-5 h-[2px] bg-white/10 z-0"></div>
+              <div id="stepCheckin" class="relative z-10 flex flex-col items-center text-center px-1 py-2 rounded-lg border border-transparent transition">
                 <div class="step-dot w-3 h-3 rounded-full bg-slate-600 ring-4 ring-hudcard mb-2"></div>
-                <div class="font-mono text-base font-bold text-white" id="timeCheckin">14h15</div>
-                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Check-in</div>
+                <div class="font-mono text-sm xl:text-base font-bold text-white" id="timeCheckin">14h15</div>
+                <div class="text-[9px] font-bold uppercase tracking-wider text-slate-400 leading-tight">Check-in</div>
+                <div class="font-mono text-[8px] text-slate-500">H-45</div>
               </div>
-              <div id="stepLobby" class="relative z-10 flex flex-col items-center text-center px-2 py-2 rounded-lg border border-transparent transition">
+              <div id="stepLobby" class="relative z-10 flex flex-col items-center text-center px-1 py-2 rounded-lg border border-transparent transition">
                 <div class="step-dot w-3 h-3 rounded-full bg-slate-600 ring-4 ring-hudcard mb-2"></div>
-                <div class="font-mono text-base font-bold text-white" id="timeLobby">14h45</div>
-                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Lobby</div>
+                <div class="font-mono text-sm xl:text-base font-bold text-white" id="timeLobby">14h30</div>
+                <div class="text-[9px] font-bold uppercase tracking-wider text-slate-400 leading-tight">Lobby</div>
+                <div class="font-mono text-[8px] text-slate-500">H-30</div>
               </div>
-              <div id="stepStart" class="relative z-10 flex flex-col items-center text-center px-2 py-2 rounded-lg border border-transparent transition">
+              <div id="stepRoom" class="relative z-10 flex flex-col items-center text-center px-1 py-2 rounded-lg border border-transparent transition">
                 <div class="step-dot w-3 h-3 rounded-full bg-slate-600 ring-4 ring-hudcard mb-2"></div>
-                <div class="font-mono text-base font-bold text-white" id="timeStart">15h00</div>
-                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Start</div>
+                <div class="font-mono text-sm xl:text-base font-bold text-white" id="timeRoom">14h55</div>
+                <div class="text-[9px] font-bold uppercase tracking-wider text-slate-400 leading-tight">En room</div>
+                <div class="font-mono text-[8px] text-slate-500">H-5</div>
               </div>
+              <div id="stepStart" class="relative z-10 flex flex-col items-center text-center px-1 py-2 rounded-lg border border-transparent transition">
+                <div class="step-dot w-3 h-3 rounded-full bg-slate-600 ring-4 ring-hudcard mb-2"></div>
+                <div class="font-mono text-sm xl:text-base font-bold text-white" id="timeStart">15h00</div>
+                <div class="text-[9px] font-bold uppercase tracking-wider text-slate-400 leading-tight">Start</div>
+                <div class="font-mono text-[8px] text-slate-500">H-0</div>
+              </div>
+            </div>
+            <div id="h5RoomAlertBanner" class="hidden mt-2.5 rounded-lg bg-accent/15 border border-accent/60 px-3 py-2 text-[11px] font-bold text-red-200 text-center animate-pulse">
+              ⚠️ H-5 ATTEINT — Toute la squad doit être dans la room maintenant (5 min avant le lancement) !
             </div>
           </div>
 
@@ -823,7 +843,8 @@
     </button>
     <button data-tab="comms" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 rounded-lg text-[9px] font-bold transition relative">
       <span class="text-sm leading-none mb-0.5">💬</span><span>Chat</span>
-      <span id="adminTicketBadgeMobile" class="hidden absolute top-1 right-1.5 w-2 h-2 rounded-full bg-accent"></span>
+      <span id="chatUnreadBadgeMobile" class="hidden absolute top-0.5 right-1 min-w-[16px] h-4 px-1 rounded-full bg-accent text-white font-mono text-[9px] font-extrabold flex items-center justify-center leading-none">0</span>
+      <span id="adminTicketBadgeMobile" class="hidden absolute top-1 left-2 w-2 h-2 rounded-full bg-amberpro"></span>
     </button>
   </nav>
 
@@ -1355,6 +1376,7 @@
         const h60Min = ((totalStart - 60) % 1440 + 1440) % 1440;
         const h30Min = ((totalStart - 30) % 1440 + 1440) % 1440;
         const lobbyMin = ((totalStart - 15) % 1440 + 1440) % 1440;
+        const h5Min = ((totalStart - 5) % 1440 + 1440) % 1440;
         const h50Min = ((totalStart - 50) % 1440 + 1440) % 1440;
         return {
           id,
@@ -1365,6 +1387,7 @@
           h60: fmt(h60Min),
           h30: fmt(h30Min),
           lobby: fmt(lobbyMin),
+          h5: fmt(h5Min),
           h50Colon: fmtColon(h50Min),
           lobbyColon: fmtColon(lobbyMin),
           startColon: fmtColon(totalStart),
@@ -1372,6 +1395,7 @@
           checkinH: Math.floor(checkinMin / 60), checkinM: checkinMin % 60,
           h30H: Math.floor(h30Min / 60), h30M: h30Min % 60,
           lobbyH: Math.floor(lobbyMin / 60), lobbyM: lobbyMin % 60,
+          h5H: Math.floor(h5Min / 60), h5M: h5Min % 60,
           endMins: totalStart + 120
         };
       }
@@ -1506,6 +1530,7 @@
       const SOUND_KEY = 'itreign_sound';
       const NOTIF_KEY = 'itreign_notifs';
       const PWA_DISMISS_KEY = 'itreign_pwa_dismissed';
+      const CHAT_READ_KEY = 'itreign_last_chat_read_at';
 
       // Dynamic PWA Manifest & SVG Icon (Data URI + Blob URL)
       const APP_ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="96" fill="#090A0F"/><rect x="28" y="28" width="456" height="456" rx="76" fill="none" stroke="#FF2A4B" stroke-width="24"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#FF2A4B" font-family="Arial Black, sans-serif" font-weight="900" font-size="250" letter-spacing="-8">IT</text></svg>`;
@@ -1551,6 +1576,11 @@
       let pendingResetAction = null;
       let editingRolesPlayerId = null;
       let editingRegOfficialIdx = null;
+      let forceShowDiscordCheckinEdit = false;
+      let firestoreReady = false;
+      let chatCatchupStarted = false;
+      let chatCatchupTimer = null;
+      let chatCatchupQueue = [];
       let state = getDefaultData();
       if (savedProfile && savedProfile !== 'spectator') state.activePlayerId = savedProfile;
 
@@ -1769,6 +1799,152 @@
         }
       }
 
+      // ==================== CHAT 24H SMART POP-UPS & UNREAD TRACKING ====================
+      function getLastChatReadAt() {
+        return Number(localStorage.getItem(CHAT_READ_KEY) || 0);
+      }
+
+      function getUnreadChatMessages() {
+        const lastRead = getLastChatReadAt();
+        return pruneOldChatMessages(state.chatMessages || [])
+          .filter((m) => (Number(m.createdAt) || 0) > lastRead && m.playerId !== state.activePlayerId)
+          .sort((a, b) => (Number(a.createdAt) || 0) - (Number(b.createdAt) || 0));
+      }
+
+      function updateChatUnreadBadge() {
+        const dBadge = document.getElementById('chatUnreadBadgeDesktop');
+        const mBadge = document.getElementById('chatUnreadBadgeMobile');
+        if (activeTab === 'comms') {
+          if (dBadge) dBadge.classList.add('hidden');
+          if (mBadge) mBadge.classList.add('hidden');
+          return;
+        }
+        const count = getUnreadChatMessages().length;
+        const label = count > 99 ? '99+' : String(count);
+        if (dBadge) {
+          dBadge.textContent = label;
+          dBadge.classList.toggle('hidden', count === 0);
+        }
+        if (mBadge) {
+          mBadge.textContent = label;
+          mBadge.classList.toggle('hidden', count === 0);
+        }
+      }
+
+      function stopChatCatchupQueue(clearPopups = false) {
+        if (chatCatchupTimer) { clearTimeout(chatCatchupTimer); chatCatchupTimer = null; }
+        chatCatchupQueue = [];
+        if (clearPopups) {
+          const stack = document.getElementById('chatPopupStack');
+          if (stack) stack.innerHTML = '';
+        }
+      }
+
+      function markChatAsRead() {
+        const msgs = pruneOldChatMessages(state.chatMessages || []);
+        const maxTs = msgs.reduce((mx, m) => Math.max(mx, Number(m.createdAt) || 0), Date.now());
+        localStorage.setItem(CHAT_READ_KEY, String(maxTs));
+        stopChatCatchupQueue(true);
+        updateChatUnreadBadge();
+      }
+
+      function showChatPopup(msg, opts = {}) {
+        const stack = document.getElementById('chatPopupStack');
+        if (!stack || !msg) return;
+        const { durationMs = 4000, showSkipAll = false, queueIndex = 0, queueTotal = 0 } = opts;
+        const author = msg.author || 'Joueur';
+        const initial = (author.trim()[0] || '?').toUpperCase();
+        const preview = (msg.text || '').length > 110 ? msg.text.slice(0, 107) + '…' : (msg.text || '');
+
+        if (sfx.chatPing) sfx.chatPing();
+
+        const el = document.createElement('div');
+        el.className = 'pointer-events-auto cursor-pointer rounded-xl bg-hudcard/95 backdrop-blur-md border border-accent/60 shadow-2xl p-3 transition-all duration-300';
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-8px)';
+        el.innerHTML = `
+          <div class="flex items-start gap-2.5">
+            <div class="w-8 h-8 rounded-full bg-accent/20 border border-accent/50 text-accent font-esport text-lg font-extrabold flex items-center justify-center shrink-0">${escapeHtml(initial)}</div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-extrabold text-white truncate">💬 ${escapeHtml(author)}</span>
+                <span class="font-mono text-[9px] text-slate-400 shrink-0">${showSkipAll ? `${queueIndex}/${queueTotal}` : 'Chat 24h'}</span>
+              </div>
+              <div class="text-xs text-slate-200 mt-0.5 leading-snug break-words">${escapeHtml(preview)}</div>
+              ${showSkipAll ? `
+                <div class="mt-2 pt-1.5 border-t border-white/10 flex items-center justify-between gap-2">
+                  <span class="text-[10px] text-slate-400">Clique pour ouvrir le Chat</span>
+                  <button type="button" class="skip-chat-queue-btn px-2 py-0.5 rounded bg-hudpanel hover:bg-white/10 border border-white/10 text-[10px] font-bold text-amberpro transition">Tout passer / Marquer lu</button>
+                </div>` : `
+                <div class="mt-1 text-[10px] text-slate-400">Clique pour répondre →</div>`}
+            </div>
+          </div>`;
+
+        el.addEventListener('click', () => {
+          markChatAsRead();
+          switchTab('comms');
+        });
+
+        const skipBtn = el.querySelector('.skip-chat-queue-btn');
+        if (skipBtn) {
+          skipBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            sfx.click();
+            markChatAsRead();
+            toast('✓ Messages marqués comme lus');
+          });
+        }
+
+        stack.appendChild(el);
+        requestAnimationFrame(() => {
+          el.style.opacity = '1';
+          el.style.transform = 'translateY(0)';
+        });
+
+        // Cap visible stack to max 3 toasts at once
+        while (stack.children.length > 3) stack.removeChild(stack.firstChild);
+
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transform = 'translateY(-8px)';
+          setTimeout(() => el.remove(), 300);
+        }, durationMs);
+      }
+
+      function startChatCatchupIfReady() {
+        if (chatCatchupStarted || !firestoreReady) return;
+        const modal = document.getElementById('profileSelectModal');
+        if (modal && !modal.classList.contains('hidden')) return;
+        chatCatchupStarted = true;
+
+        updateChatUnreadBadge();
+        if (activeTab === 'comms') { markChatAsRead(); return; }
+
+        const unread = getUnreadChatMessages();
+        if (!unread.length) return;
+
+        // Strictly cap at the last 10 unread messages
+        chatCatchupQueue = unread.slice(-10);
+        const total = chatCatchupQueue.length;
+        let idx = 0;
+
+        const nextStep = () => {
+          if (activeTab === 'comms' || idx >= chatCatchupQueue.length) {
+            chatCatchupTimer = null;
+            return;
+          }
+          const msg = chatCatchupQueue[idx];
+          idx += 1;
+          showChatPopup(msg, { durationMs: 3500, showSkipAll: true, queueIndex: idx, queueTotal: total });
+          if (idx < chatCatchupQueue.length) {
+            chatCatchupTimer = setTimeout(nextStep, 2500);
+          } else {
+            chatCatchupTimer = null;
+          }
+        };
+        chatCatchupTimer = setTimeout(nextStep, 600);
+      }
+
       // Detect Live Firestore Changes for Smart Alerts
       function processLiveFirestoreAlerts(prev, next) {
         if (!prev || !next) return;
@@ -1797,18 +1973,21 @@
           });
         }
 
-        // 3. New Chat Message from teammate
+        // 3. New Chat Messages from teammate (Floating Pop-up on all other tabs)
         const prevChats = prev.chatMessages || [];
         const nextChats = next.chatMessages || [];
-        if (nextChats.length > prevChats.length) {
-          const latest = nextChats[nextChats.length - 1];
-          if (latest && latest.playerId !== state.activePlayerId) {
-            triggerSmartAlert({
-              title: `💬 ${latest.author}`,
-              body: latest.text,
-              sound: 'chatPing',
-              tag: 'new-chat'
-            });
+        const prevIds = new Set(prevChats.map((m) => m.id));
+        const addedChats = nextChats.filter((m) => m && !prevIds.has(m.id) && m.playerId !== state.activePlayerId);
+        if (addedChats.length > 0) {
+          if (activeTab === 'comms') {
+            const maxTs = addedChats.reduce((mx, m) => Math.max(mx, Number(m.createdAt) || 0), Date.now());
+            localStorage.setItem(CHAT_READ_KEY, String(maxTs));
+          } else {
+            const latest = addedChats[addedChats.length - 1];
+            showChatPopup(latest, { durationMs: 4000, showSkipAll: false });
+            if (notifsEnabled && 'Notification' in window && Notification.permission === 'granted' && document.hidden) {
+              try { new Notification(`💬 ${latest.author}`, { body: latest.text, icon: APP_ICON_URI, tag: 'new-chat' }); } catch {}
+            }
           }
         }
 
@@ -2307,6 +2486,7 @@
           document.getElementById('profileSelectModal').classList.add('hidden');
           sfx.confirm();
           renderPlayerBadge(); renderDashboard(); renderCalendar(); renderRoster(); renderChat(); renderSupport();
+          startChatCatchupIfReady();
           const c = state.roster.find((x) => x.id === pid);
           toast(`✅ Profil actif : ${c ? c.name : pid}`);
         }));
@@ -2338,7 +2518,8 @@
           const act = b.dataset.tab === tab;
           b.className = `nav-btn-mobile flex flex-col items-center justify-center py-1.5 rounded-lg text-[10px] font-bold transition relative ${act ? 'text-accent bg-accent/10' : 'text-slate-400'}`;
         });
-        if (tab === 'comms') { renderChat(); renderSupport(); }
+        if (tab === 'comms') { markChatAsRead(); renderChat(); renderSupport(); }
+        else { updateChatUnreadBadge(); }
         if (tab === 'results') { renderResults(); }
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
@@ -2533,7 +2714,9 @@
         document.getElementById('countdownSessionTag').textContent = info.isTomorrow ? 'PROCHAIN SCRIM (DEMAIN)' : 'PROCHAIN SCRIM DU JOUR';
         document.getElementById('countdownSessionTitle').textContent = `Session ${slot.short} — ${info.day}`;
         document.getElementById('timeCheckin').textContent = slot.checkin;
-        document.getElementById('timeLobby').textContent = slot.lobby;
+        document.getElementById('timeLobby').textContent = slot.h30;
+        const timeRoomEl = document.getElementById('timeRoom');
+        if (timeRoomEl) timeRoomEl.textContent = slot.h5;
         document.getElementById('timeStart').textContent = slot.short;
         document.getElementById('lineupSlotLabel').textContent = `(${info.day} • ${slot.short})`;
 
@@ -2696,21 +2879,38 @@
         const lockedBar = document.getElementById('discordCheckinLockedBar');
         const card = document.getElementById('discordCheckinCard');
         const unlockTxt = document.getElementById('discordUnlockTimeText');
+        const compactWrap = document.getElementById('discordConfirmedBadgeWrap');
+        const compactEditBtn = document.getElementById('editDiscordConfirmedBtn');
         if (!lockedBar || !card) return;
 
         if (unlockTxt) unlockTxt.textContent = slot.h60;
 
         const isOpen = isDiscordCheckinWindowOpen(info.day, info.slotKey, info.isTomorrow);
         if (!isOpen) {
+          forceShowDiscordCheckinEdit = false;
           card.classList.add('hidden');
+          if (compactWrap) compactWrap.classList.add('hidden');
           lockedBar.classList.remove('hidden');
           return;
         }
 
         lockedBar.classList.add('hidden');
+        const dc = getDiscordCheckinState(info.slotKey);
+        const canEdit = !isSpectator || isAdmin;
+
+        // Compact badge mode when validated ("passed") and not manually editing
+        if (dc.status === 'passed' && !forceShowDiscordCheckinEdit) {
+          card.classList.add('hidden');
+          if (compactWrap) {
+            compactWrap.classList.remove('hidden');
+            if (compactEditBtn) compactEditBtn.classList.toggle('hidden', !canEdit);
+          }
+          return;
+        }
+
+        if (compactWrap) compactWrap.classList.add('hidden');
         card.classList.remove('hidden');
 
-        const dc = getDiscordCheckinState(info.slotKey);
         const badge = document.getElementById('discordCheckinBadge');
         const topBar = document.getElementById('discordCheckinTopBar');
         const metaEl = document.getElementById('discordCheckinMeta');
@@ -2738,7 +2938,6 @@
           }
         }
 
-        const canEdit = !isSpectator || isAdmin;
         card.querySelectorAll('.dc-status-btn').forEach((btn) => {
           const st = btn.dataset.dcStatus;
           const active = dc.status === st;
@@ -2818,33 +3017,42 @@
         const info = getUpcomingSlotInfo(), slot = getSlots()[info.slotKey], now = new Date(), target = new Date(now);
         if (info.isTomorrow) target.setDate(target.getDate() + 1);
         target.setHours(slot.startH, slot.startM, 0, 0);
-        const checkinT = new Date(target); checkinT.setHours(slot.checkinH, slot.checkinM, 0, 0);
-        const lobbyT = new Date(target); lobbyT.setHours(slot.lobbyH, slot.lobbyM, 0, 0);
+        const checkinT = new Date(target.getTime() - 45 * 60000);
+        const lobbyT = new Date(target.getTime() - 30 * 60000);
+        const roomT = new Date(target.getTime() - 5 * 60000);
         const diffMs = target - now;
 
         const digitsEl = document.getElementById('countdownDigits'), phaseEl = document.getElementById('countdownPhaseLabel');
-        const steps = ['stepCheckin', 'stepLobby', 'stepStart'].map((id) => document.getElementById(id));
+        const h5Banner = document.getElementById('h5RoomAlertBanner');
+        const steps = ['stepCheckin', 'stepLobby', 'stepRoom', 'stepStart'].map((id) => document.getElementById(id));
         steps.forEach((el) => {
-          el.classList.remove('bg-accent/10', 'bg-amberpro/10', 'border-accent/40', 'border-amberpro/40');
+          if (!el) return;
+          el.classList.remove('bg-accent/10', 'bg-accent/15', 'bg-amberpro/10', 'border-accent/40', 'border-accent/60', 'border-amberpro/40', 'animate-pulse');
           el.querySelector('.step-dot').className = 'step-dot w-3 h-3 rounded-full bg-slate-600 ring-4 ring-hudcard mb-2';
         });
+        if (h5Banner) h5Banner.classList.add('hidden');
 
         if (diffMs <= 0 && diffMs > -2 * 3600 * 1000) {
           digitsEl.textContent = 'LIVE'; digitsEl.classList.add('text-accent');
           phaseEl.textContent = '🔥 Scrim en cours !';
-          steps[2].classList.add('bg-accent/10', 'border-accent/40');
-          steps[2].querySelector('.step-dot').className = 'step-dot w-3 h-3 rounded-full bg-accent ring-4 ring-hudcard mb-2 animate-pulse';
+          steps[3].classList.add('bg-accent/10', 'border-accent/40');
+          steps[3].querySelector('.step-dot').className = 'step-dot w-3 h-3 rounded-full bg-accent ring-4 ring-hudcard mb-2 animate-pulse';
         } else {
           digitsEl.classList.remove('text-accent');
           const safe = diffMs < 0 ? diffMs + 86400000 : diffMs;
           const h = Math.floor(safe / 3600000), m = Math.floor((safe % 3600000) / 60000), s = Math.floor((safe % 60000) / 1000);
           digitsEl.textContent = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-          if (now >= lobbyT && now < target) {
-            phaseEl.textContent = '🚨 CONNEXION LOBBY OUVERTE';
-            steps[1].classList.add('bg-accent/10', 'border-accent/40');
-            steps[1].querySelector('.step-dot').className = 'step-dot w-3 h-3 rounded-full bg-accent ring-4 ring-hudcard mb-2 animate-pulse';
+          if (now >= roomT && now < target) {
+            phaseEl.textContent = '⚠️ H-5 • SQUAD COMPLÈTE EN ROOM !';
+            steps[2].classList.add('bg-accent/15', 'border-accent/60', 'animate-pulse');
+            steps[2].querySelector('.step-dot').className = 'step-dot w-3 h-3 rounded-full bg-accent ring-4 ring-hudcard mb-2 animate-pulse';
+            if (h5Banner) h5Banner.classList.remove('hidden');
+          } else if (now >= lobbyT && now < roomT) {
+            phaseEl.textContent = '🔑 LOBBY & CODES OUVERTS (H-30)';
+            steps[1].classList.add('bg-amberpro/10', 'border-amberpro/40');
+            steps[1].querySelector('.step-dot').className = 'step-dot w-3 h-3 rounded-full bg-amberpro ring-4 ring-hudcard mb-2 animate-pulse';
           } else if (now >= checkinT && now < lobbyT) {
-            phaseEl.textContent = '⚠️ ALERTE CHECK-IN ACTIVE';
+            phaseEl.textContent = '🔒 CHECK-IN VERROUILLÉ (H-45)';
             steps[0].classList.add('bg-amberpro/10', 'border-amberpro/40');
             steps[0].querySelector('.step-dot').className = 'step-dot w-3 h-3 rounded-full bg-amberpro ring-4 ring-hudcard mb-2 animate-pulse';
           } else phaseEl.textContent = `Début du scrim (${slot.short}) dans`;
@@ -3650,10 +3858,18 @@
       });
 
       // Collaborative Discord Check-in (Top 12) Buttons
+      document.getElementById('editDiscordConfirmedBtn').addEventListener('click', () => {
+        if (isSpectator && !isAdmin) return;
+        sfx.click();
+        forceShowDiscordCheckinEdit = true;
+        renderDiscordCheckin();
+      });
+
       document.querySelectorAll('.dc-status-btn').forEach((btn) => {
         btn.addEventListener('click', async () => {
           if (isSpectator && !isAdmin) { sfx.error(); return toast('Sélectionne ton profil pour mettre à jour le Check-in Discord'); }
           const newStatus = btn.dataset.dcStatus;
+          forceShowDiscordCheckinEdit = false;
           const info = getUpcomingSlotInfo();
           const activeP = state.roster.find((p) => p.id === state.activePlayerId);
           const author = activeP ? activeP.name : (isAdmin ? 'Admin' : 'Joueur');
@@ -4607,10 +4823,14 @@
               updateDoc(teamDocRef, { chatMessages: cleaned }).catch(() => {});
             }
             prevSnapshotData = JSON.parse(JSON.stringify(state));
+            firestoreReady = true;
             syncBgMusicSource(state.bgMusicUrl, false);
             renderPlayerBadge(); renderDashboard(); renderCalendar(); applyAdminPermissions(); renderChat(); renderSupport();
+            updateChatUnreadBadge();
             if (!document.getElementById('profileSelectModal').classList.contains('hidden')) renderProfileSelectGrid();
+            else startChatCatchupIfReady();
           }
+          firestoreReady = true;
           setSyncStatus('online');
         } catch (err) {
           console.error('Firestore init error:', err);
@@ -4628,6 +4848,7 @@
           setSyncStatus('online');
           syncBgMusicSource(state.bgMusicUrl, false);
           renderPlayerBadge(); renderDashboard(); renderCalendar(); renderStrategy(); renderRoster(); renderRegulation(); renderChat(); renderSupport(); renderResults();
+          updateChatUnreadBadge();
           if (!document.getElementById('profileSelectModal').classList.contains('hidden')) renderProfileSelectGrid();
         }, (err) => {
           console.error('Firestore snapshot error:', err);
