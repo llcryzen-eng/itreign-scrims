@@ -1258,27 +1258,43 @@
       }
 
       function initBgMusicAutoStart() {
-        const audio = document.getElementById('bgMusic');
-        if (!audio) return;
-        audio.volume = 0.15;
-        const unlock = () => {
+        const bgMusic = document.getElementById('bgMusic');
+        if (!bgMusic) return;
+        bgMusic.volume = 0.15;
+
+        const resumeOnFirstTouch = () => {
           bgMusicUnlocked = true;
-          if (soundEnabled) {
+          if (soundEnabled && localStorage.getItem('itreign_music') !== 'off' && document.visibilityState === 'visible') {
             syncBgMusicSource(state.bgMusicUrl, true);
           }
-          window.removeEventListener('pointerdown', unlock);
-          window.removeEventListener('keydown', unlock);
+          window.removeEventListener('pointerdown', resumeOnFirstTouch);
+          window.removeEventListener('touchstart', resumeOnFirstTouch);
+          window.removeEventListener('keydown', resumeOnFirstTouch);
         };
-        if (soundEnabled) {
+
+        const armTouchFallback = () => {
+          window.addEventListener('pointerdown', resumeOnFirstTouch, { once: true });
+          window.addEventListener('touchstart', resumeOnFirstTouch, { once: true });
+          window.addEventListener('keydown', resumeOnFirstTouch, { once: true });
+        };
+
+        if (soundEnabled && localStorage.getItem('itreign_music') !== 'off') {
           syncBgMusicSource(state.bgMusicUrl, false);
-          audio.play().then(() => { bgMusicUnlocked = true; }).catch(() => {
-            window.addEventListener('pointerdown', unlock, { once: true });
-            window.addEventListener('keydown', unlock, { once: true });
-          });
+          bgMusic.play().then(() => { bgMusicUnlocked = true; }).catch(armTouchFallback);
         } else {
-          window.addEventListener('pointerdown', unlock, { once: true });
-          window.addEventListener('keydown', unlock, { once: true });
+          armTouchFallback();
         }
+
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'hidden') {
+            bgMusic.pause();
+          } else if (document.visibilityState === 'visible') {
+            if (soundEnabled && localStorage.getItem('itreign_music') !== 'off') {
+              bgMusic.volume = 0.15;
+              bgMusic.play().then(() => { bgMusicUnlocked = true; }).catch(armTouchFallback);
+            }
+          }
+        });
       }
 
       function applySoundUI() {
@@ -2125,7 +2141,7 @@
 
       // Event Bindings
       document.querySelectorAll('.theme-toggle-btn').forEach((b) => b.addEventListener('click', () => { isLightMode = !isLightMode; localStorage.setItem(THEME_KEY, isLightMode ? 'light' : 'dark'); applyThemeUI(); sfx.click(); }));
-      document.querySelectorAll('.sound-toggle-btn').forEach((b) => b.addEventListener('click', () => { soundEnabled = !soundEnabled; localStorage.setItem(SOUND_KEY, soundEnabled ? 'on' : 'off'); applySoundUI(); if (soundEnabled) sfx.click(); toast(soundEnabled ? '🔊 Sons activés' : '🔇 Sons coupés'); }));
+      document.querySelectorAll('.sound-toggle-btn').forEach((b) => b.addEventListener('click', () => { soundEnabled = !soundEnabled; localStorage.setItem(SOUND_KEY, soundEnabled ? 'on' : 'off'); localStorage.setItem('itreign_music', soundEnabled ? 'on' : 'off'); applySoundUI(); if (soundEnabled) sfx.click(); toast(soundEnabled ? '🔊 Sons & musique activés' : '🔇 Sons & musique coupés'); }));
       document.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { sfx.click(); switchTab(b.dataset.tab); }));
       document.querySelectorAll('.dash-slot-btn').forEach((b) => b.addEventListener('click', () => { sfx.click(); dashSlotMode = b.dataset.dashSlot; renderDashboard(); }));
       document.querySelectorAll('.open-profile-modal-btn').forEach((b) => b.addEventListener('click', () => { sfx.click(); openProfileSelectModal(false); }));
