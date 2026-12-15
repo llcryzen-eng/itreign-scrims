@@ -167,15 +167,14 @@
         </div>
       </div>
 
-      <!-- Center: Segmented Control (Desktop) -->
+      <!-- Center: Segmented Control (Desktop — 5 Clean Tabs) -->
       <nav class="hidden md:flex items-center p-1 rounded-xl bg-hudpanel border border-white/10">
         <button data-tab="dashboard" class="nav-pill px-3 py-1.5 rounded-lg text-xs font-bold transition">Accueil</button>
         <button data-tab="calendar" class="nav-pill px-3 py-1.5 rounded-lg text-xs font-bold transition">Calendrier</button>
         <button data-tab="results" class="nav-pill px-3 py-1.5 rounded-lg text-xs font-bold transition">Résultats</button>
-        <button data-tab="strategy" class="nav-pill px-3 py-1.5 rounded-lg text-xs font-bold transition">Stratégies</button>
-        <button data-tab="roster" class="nav-pill px-3 py-1.5 rounded-lg text-xs font-bold transition">Équipe</button>
+        <button data-tab="roster" class="nav-pill px-3 py-1.5 rounded-lg text-xs font-bold transition">Équipe & Rôles</button>
         <button data-tab="comms" class="nav-pill px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5">
-          <span>Chat & Support</span>
+          <span>Chat & Guide</span>
           <span id="chatUnreadBadgeDesktop" class="hidden px-1.5 py-0.5 rounded-full bg-accent text-white font-mono text-[9px] font-extrabold leading-none">0</span>
           <span id="adminTicketBadgeDesktop" class="hidden px-1.5 py-0.2 rounded-full bg-amberpro text-black font-mono text-[9px] font-extrabold">0</span>
         </button>
@@ -235,25 +234,29 @@
     <!-- ==================== TAB 1: DASHBOARD ==================== -->
     <section id="tab-dashboard" class="tab-panel active space-y-6">
 
-      <!-- PERSONAL STATUS BANNER (TOP OF DASHBOARD) -->
+      <!-- PERSONAL STATUS BANNER (TOP OF DASHBOARD — UNIFIED WITH NO-SCRIM ALERT) -->
       <div id="personalStatusBanner" class="rounded-xl border-2 border-white/15 bg-hudcard p-4 md:p-5 transition-all relative overflow-hidden">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
           <span id="personalStatusTag" class="font-mono text-[10px] font-bold uppercase tracking-widest text-slate-400">MON STATUT POUR LE PROCHAIN SCRIM</span>
           <span id="personalStatusPlayerPill" class="px-2.5 py-0.5 rounded-full bg-white/5 border border-white/10 font-mono text-[10px] font-bold text-slate-300">Profil</span>
         </div>
-        <div id="personalStatusTitle" class="font-esport text-2xl md:text-3xl font-extrabold text-white leading-tight tracking-wide">⏸️ CHARGEMENT DU STATUT...</div>
-        <div id="personalStatusSubtitle" class="text-xs font-medium text-slate-300 mt-1">Synchronisation en cours...</div>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="min-w-0 flex-1">
+            <div id="personalStatusTitle" class="font-esport text-2xl md:text-3xl font-extrabold text-white leading-tight tracking-wide">⏸️ CHARGEMENT DU STATUT...</div>
+            <div id="personalStatusSubtitle" class="text-xs font-medium text-slate-300 mt-1">Synchronisation en cours...</div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button type="button" id="bannerManageScrimBtn" class="hidden px-3.5 py-2 rounded-lg bg-hudcard hover:bg-white/10 border border-white/25 text-white font-bold text-xs uppercase tracking-wider shrink-0">
+              ⚙️ Gérer
+            </button>
+          </div>
+        </div>
       </div>
 
-      <!-- NO SCRIM ALERT BANNER (AUTO H-45 INCOMPLETE OR ADMIN MANUAL) -->
-      <div id="noScrimBanner" class="hidden rounded-xl bg-accent/20 border-2 border-accent p-4 md:p-5 flex flex-wrap items-center justify-between gap-3">
-        <div class="space-y-0.5">
-          <div class="font-esport text-2xl md:text-3xl font-extrabold text-white tracking-wide" id="noScrimTitle">🚫 PAS DE SCRIM — PAS ASSEZ DE JOUEURS</div>
-          <div class="text-xs font-semibold text-red-200" id="noScrimSubtitle">Moins de 4 joueurs inscrits 45 min avant le match.</div>
-        </div>
-        <button type="button" id="bannerManageScrimBtn" class="hidden px-3.5 py-2 rounded-lg bg-hudcard hover:bg-white/10 border border-white/20 text-white font-bold text-xs uppercase tracking-wider shrink-0">
-          ⚙️ Modifier raison / Réactiver
-        </button>
+      <!-- LEGACY NO-SCRIM CONTAINER (KEPT HIDDEN TO PREVENT DUPLICATE BANNERS) -->
+      <div id="noScrimBanner" class="hidden">
+        <span id="noScrimTitle"></span>
+        <span id="noScrimSubtitle"></span>
       </div>
 
       <!-- DISCORD CHECK-IN (TOP 12) — OPENS AT SERVER REG / CHECK-IN TIME FOR ALL PLAYERS -->
@@ -301,82 +304,54 @@
         </button>
       </div>
 
-      <!-- Command Center Hero Banner -->
-      <div class="hud-card p-5 md:p-7 relative overflow-hidden">
+      <!-- Command Center Hero Banner (Ultra-Clean Player View) -->
+      <div class="hud-card p-5 md:p-6 relative overflow-hidden space-y-5">
         <div class="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-accent via-amberpro to-transparent"></div>
 
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <div class="flex flex-wrap items-center gap-2">
               <span class="w-2 h-2 rounded-full bg-accent animate-pulse"></span>
               <span class="font-mono text-[11px] font-bold uppercase tracking-widest text-accent" id="countdownSessionTag">PROCHAIN SCRIM</span>
-              <span id="dashServerBadge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-sky-500/15 border border-sky-400/45 text-sky-300 font-mono text-[10px] font-extrabold uppercase tracking-wider">🏆 SERVEUR : AKASHI GAMING</span>
+              <span id="dashServerBadge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-sky-500/15 border border-sky-400/45 text-sky-300 font-mono text-[10px] font-extrabold uppercase tracking-wider">🏆 SERVEUR ACTIF : FREE FIRE ESPORT</span>
               <span id="discordConfirmedBadgeWrap" class="hidden inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/45 text-emerald-400 text-[10px] font-extrabold uppercase tracking-wider">
-                <span>✅ Scrim confirmé</span>
-                <button type="button" id="editDiscordConfirmedBtn" class="underline decoration-emerald-400/60 hover:text-white text-[9px] font-bold normal-case ml-0.5">Modifier</button>
+                <span id="discordCompactLabel">✅ Scrim confirmé (Top 12)</span>
+                <button type="button" id="editDiscordConfirmedBtn" class="underline decoration-current/60 hover:text-white text-[9px] font-bold normal-case ml-0.5">Modifier</button>
               </span>
             </div>
             <h1 class="font-esport text-4xl md:text-5xl font-extrabold text-white leading-none mt-1" id="countdownSessionTitle">Session 15h00 — Aujourd'hui</h1>
-            <div id="dashServerScheduleLine" class="font-mono text-[11px] text-slate-400 mt-1">📋 Reg Discord : 18h30 • 🎯 Check-in Discord : 19h35 • 🕒 Début : 20h30</div>
-            <div id="dashBannedServerInfo" class="hidden mt-1.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amberpro/10 border border-amberpro/35 text-[11px] font-bold text-amberpro"></div>
+            <div id="dashServerScheduleLine" class="font-mono text-xs text-slate-300 mt-1.5">📋 Reg : 18h30 • 🎯 Check-in : 19h35 • 🕒 Début : 20h30</div>
+            <div id="dashAutoSwitchInfo" class="hidden mt-1.5 text-[11px] font-medium text-amberpro/90"></div>
+            <div id="dashBannedServerInfo" class="hidden mt-1 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amberpro/10 border border-amberpro/35 text-[11px] font-bold text-amberpro"></div>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" id="openScrimTimesBtn" class="hidden px-2.5 py-1.5 rounded-lg bg-hudpanel hover:bg-white/10 border border-white/10 text-amberpro text-xs font-bold transition">🕒 Serveurs & Heures</button>
-            <button type="button" id="openManageMapsDashBtn" class="hidden px-2.5 py-1.5 rounded-lg bg-hudpanel hover:bg-white/10 border border-white/10 text-sky-400 text-xs font-bold transition">🗺️ Gérer les maps</button>
+            <button type="button" id="openManageMapsDashBtn" class="hidden px-2.5 py-1.5 rounded-lg bg-hudpanel hover:bg-white/10 border border-white/10 text-sky-400 text-xs font-bold transition">🗺️ Maps</button>
             <button type="button" id="openScrimCancelBtn" class="hidden px-2.5 py-1.5 rounded-lg bg-accent/15 hover:bg-accent/25 border border-accent/40 text-accent text-xs font-bold transition">🚫 Gérer Scrim</button>
             <div class="flex p-1 rounded-lg bg-hudpanel border border-white/10 text-xs font-bold">
               <button data-dash-slot="auto" class="dash-slot-btn px-3 py-1 rounded-md transition">Auto</button>
               <button data-dash-slot="afternoon" id="dashSlot1Btn" class="dash-slot-btn px-3 py-1 rounded-md transition">15h00</button>
               <button data-dash-slot="evening" id="dashSlot2Btn" class="dash-slot-btn px-3 py-1 rounded-md transition">20h30</button>
+              <button data-dash-slot="extra" id="dashSlot3Btn" class="dash-slot-btn hidden px-3 py-1 rounded-md transition">22h30</button>
             </div>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
-          <div class="lg:col-span-4 hud-inner p-5 text-center lg:text-left">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+          <div class="lg:col-span-5 hud-inner p-5 text-center lg:text-left space-y-2">
             <div class="font-mono text-[11px] font-semibold uppercase tracking-widest text-slate-400" id="countdownPhaseLabel">Début du scrim dans</div>
-            <div class="font-mono text-5xl xl:text-6xl font-bold text-white tabular-nums tracking-tight mt-1 leading-none" id="countdownDigits">00:00:00</div>
-          </div>
-
-          <div id="scrimTimelineContainer" class="lg:col-span-4 px-1">
-            <div class="relative grid grid-cols-4 gap-1 items-start">
-              <div class="absolute left-5 right-5 top-5 h-[2px] bg-white/10 z-0"></div>
-              <div id="stepCheckin" class="relative z-10 flex flex-col items-center text-center px-1 py-2 rounded-lg border border-transparent transition">
-                <div class="step-dot w-3 h-3 rounded-full bg-slate-600 ring-4 ring-hudcard mb-2"></div>
-                <div class="font-mono text-sm xl:text-base font-bold text-white" id="timeCheckin">14h15</div>
-                <div class="text-[9px] font-bold uppercase tracking-wider text-slate-400 leading-tight">Fin inscr.</div>
-                <div class="font-mono text-[8px] text-slate-500">45 min avant</div>
-              </div>
-              <div id="stepLobby" class="relative z-10 flex flex-col items-center text-center px-1 py-2 rounded-lg border border-transparent transition">
-                <div class="step-dot w-3 h-3 rounded-full bg-slate-600 ring-4 ring-hudcard mb-2"></div>
-                <div class="font-mono text-sm xl:text-base font-bold text-white" id="timeLobby">14h30</div>
-                <div class="text-[9px] font-bold uppercase tracking-wider text-slate-400 leading-tight">Codes Lobby</div>
-                <div class="font-mono text-[8px] text-slate-500">30 min avant</div>
-              </div>
-              <div id="stepRoom" class="relative z-10 flex flex-col items-center text-center px-1 py-2 rounded-lg border border-transparent transition">
-                <div class="step-dot w-3 h-3 rounded-full bg-slate-600 ring-4 ring-hudcard mb-2"></div>
-                <div class="font-mono text-sm xl:text-base font-bold text-white" id="timeRoom">14h55</div>
-                <div class="text-[9px] font-bold uppercase tracking-wider text-slate-400 leading-tight">En salle</div>
-                <div class="font-mono text-[8px] text-slate-500">5 min avant</div>
-              </div>
-              <div id="stepStart" class="relative z-10 flex flex-col items-center text-center px-1 py-2 rounded-lg border border-transparent transition">
-                <div class="step-dot w-3 h-3 rounded-full bg-slate-600 ring-4 ring-hudcard mb-2"></div>
-                <div class="font-mono text-sm xl:text-base font-bold text-white" id="timeStart">15h00</div>
-                <div class="text-[9px] font-bold uppercase tracking-wider text-slate-400 leading-tight">Début</div>
-                <div class="font-mono text-[8px] text-slate-500">Lancement</div>
-              </div>
-            </div>
-            <div id="h5RoomAlertBanner" class="hidden mt-2.5 rounded-lg bg-accent/15 border border-accent/60 px-3 py-2 text-[11px] font-bold text-red-200 text-center animate-pulse">
-              ⚠️ PLUS QUE 5 MINUTES — Toute l'équipe doit être dans la salle maintenant !
+            <div class="font-mono text-5xl xl:text-6xl font-bold text-white tabular-nums tracking-tight leading-none" id="countdownDigits">00:00:00</div>
+            <div id="h5RoomAlertBanner" class="hidden mt-2 rounded-lg bg-accent/15 border border-accent/60 px-3 py-1.5 text-[11px] font-bold text-red-200 animate-pulse">
+              ⚠️ PLUS QUE 5 MINUTES — Toute l'équipe doit être en salle maintenant !
             </div>
           </div>
 
-          <div class="lg:col-span-4 flex flex-col gap-2">
-            <!-- H-45 Lock Info / Warning Banner -->
+          <div class="lg:col-span-7 flex flex-col gap-2.5">
+            <!-- Single Clean H-45 Lock Indicator -->
             <div id="checkinLockBanner" class="rounded-lg px-3 py-2 text-[11px] font-semibold leading-snug border"></div>
 
-            <!-- Map Count & Specific Maps Selector -->
-            <div class="hud-inner px-3 py-2 space-y-2">
+            <!-- Map Count & Specific Maps Selector (hidden when locked for player) -->
+            <div id="checkinMapsPickerBox" class="hud-inner px-3 py-2 space-y-2">
               <div class="flex items-center justify-between gap-2">
                 <label for="mapCountSelect" class="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">🗺️ Dispo Maps :</label>
                 <select id="mapCountSelect" class="bg-hudpanel border border-white/10 rounded-md px-2.5 py-1 text-xs font-bold text-white focus:outline-none focus:border-accent">
@@ -389,15 +364,19 @@
               </div>
               <div id="checkinSpecificMaps" class="flex flex-wrap gap-1"></div>
             </div>
-            <button id="quickCheckinBtn" class="w-full py-3.5 px-4 rounded-xl bg-accent hover:bg-red-500 text-white font-esport text-2xl font-extrabold tracking-wider cta-glow transition flex items-center justify-center gap-2">
-              <span>✅</span> CONFIRMER TITULAIRE
-            </button>
-            <button id="quickSubBtn" class="w-full py-2.5 px-4 rounded-lg bg-amberpro/15 hover:bg-amberpro/25 border border-amberpro/45 text-amberpro font-bold text-xs uppercase tracking-wider transition flex items-center justify-center gap-2">
-              <span>🔄</span> Confirmer en tant que Sub (Remplaçant)
-            </button>
+
+            <!-- Single Clean Action Row -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <button id="quickCheckinBtn" class="w-full py-3 px-4 rounded-xl bg-accent hover:bg-red-500 text-white font-esport text-2xl font-extrabold tracking-wider cta-glow transition flex items-center justify-center gap-2">
+                <span>✅</span> JE JOUE (TITULAIRE)
+              </button>
+              <button id="quickSubBtn" class="w-full py-3 px-4 rounded-xl bg-amberpro/15 hover:bg-amberpro/25 border border-amberpro/45 text-amberpro font-bold text-xs uppercase tracking-wider transition flex items-center justify-center gap-2">
+                <span>🔄</span> Rejoindre Sub
+              </button>
+            </div>
             <button id="quickCancelBtn" class="hidden w-full py-2 px-4 rounded-lg border text-xs font-bold uppercase tracking-wider transition flex items-center justify-center gap-2"></button>
             <button id="openShareBtnHero" class="w-full py-2 px-4 rounded-lg bg-hudpanel hover:bg-white/10 border border-white/10 text-slate-200 font-bold text-xs uppercase tracking-wider transition flex items-center justify-center gap-2">
-              <span>📲</span> Partager le récap (Messenger)
+              <span>📤</span> Partager le Récap (Messenger)
             </button>
           </div>
         </div>
@@ -465,11 +444,21 @@
           <span class="px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-bold">🟢 Présent</span>
           <span class="px-2.5 py-1 rounded-lg bg-amberpro/10 border border-amberpro/30 text-amberpro text-xs font-bold">🟡 Sub</span>
           <span class="px-2.5 py-1 rounded-lg bg-accent/10 border border-accent/30 text-accent text-xs font-bold">🔴 Absent</span>
-          <button id="resetWeekBtn" class="px-3.5 py-1.5 rounded-lg bg-accent/15 hover:bg-accent/25 border border-accent/40 text-accent font-bold text-xs uppercase tracking-wider transition">
+          <button id="resetWeekBtn" class="hidden px-3.5 py-1.5 rounded-lg bg-accent/15 hover:bg-accent/25 border border-accent/40 text-accent font-bold text-xs uppercase tracking-wider transition">
             🔄 Réinitialiser la semaine
           </button>
         </div>
       </div>
+
+      <!-- Independent Server Tabs in Calendar (Accessible to ALL Players & Admin) -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex p-1 rounded-xl bg-hudpanel border border-white/10">
+          <button type="button" data-cal-srv="primary" id="calSrvPrimaryBtn" class="cal-srv-btn px-4 py-1.5 rounded-lg text-xs font-bold transition">1. Free Fire Esport</button>
+          <button type="button" data-cal-srv="backup" id="calSrvBackupBtn" class="cal-srv-btn px-4 py-1.5 rounded-lg text-xs font-bold transition">2. Akashi Gaming</button>
+        </div>
+        <span id="calServerInfoHint" class="font-mono text-[11px] text-slate-400">Planning hebdomadaire indépendant par serveur</span>
+      </div>
+
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4" id="calendarGrid"></div>
     </section>
 
@@ -807,6 +796,7 @@
           <div class="flex p-1 rounded-xl bg-hudpanel border border-white/10">
             <button type="button" data-res-slot="afternoon" id="resSlot1Btn" class="res-slot-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition">☀️ Session 15h00</button>
             <button type="button" data-res-slot="evening" id="resSlot2Btn" class="res-slot-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition">🌙 Session 20h30</button>
+            <button type="button" data-res-slot="extra" id="resSlot3Btn" class="res-slot-btn hidden px-3.5 py-1.5 rounded-lg text-xs font-bold transition">🔥 Session 3</button>
           </div>
         </div>
       </div>
@@ -928,19 +918,16 @@
 
   </main>
 
-  <!-- MOBILE NATIVE BOTTOM TAB BAR (6 TABS) -->
-  <nav class="md:hidden bottombar-glass fixed bottom-0 inset-x-0 z-40 px-1 py-1.5 grid grid-cols-6 gap-0.5">
+  <!-- MOBILE NATIVE BOTTOM TAB BAR (5 CLEAN TABS) -->
+  <nav class="md:hidden bottombar-glass fixed bottom-0 inset-x-0 z-40 px-1 py-1.5 grid grid-cols-5 gap-0.5">
     <button data-tab="dashboard" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 rounded-lg text-[9px] font-bold transition">
       <span class="text-sm leading-none mb-0.5">⚡</span><span>Accueil</span>
     </button>
     <button data-tab="calendar" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 rounded-lg text-[9px] font-bold transition">
-      <span class="text-sm leading-none mb-0.5">📅</span><span>Planning</span>
+      <span class="text-sm leading-none mb-0.5">📅</span><span>Calendrier</span>
     </button>
     <button data-tab="results" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 rounded-lg text-[9px] font-bold transition">
-      <span class="text-sm leading-none mb-0.5">📊</span><span>Scores</span>
-    </button>
-    <button data-tab="strategy" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 rounded-lg text-[9px] font-bold transition">
-      <span class="text-sm leading-none mb-0.5">🗺️</span><span>Tactique</span>
+      <span class="text-sm leading-none mb-0.5">📊</span><span>Résultats</span>
     </button>
     <button data-tab="roster" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 rounded-lg text-[9px] font-bold transition">
       <span class="text-sm leading-none mb-0.5">👥</span><span>Équipe</span>
@@ -1294,16 +1281,28 @@
         <button class="close-modal text-slate-400 hover:text-white text-xl font-bold">✕</button>
       </div>
       <p class="text-xs text-slate-400">Configure le serveur organisateur, les horaires (Reg Discord, Check-in Discord, Début) et les 5 maps pour chaque créneau.</p>
-      <datalist id="organizerServerSuggestions">
-        <option value="Akashi Gaming"></option>
-        <option value="Free Fire Esport"></option>
-        <option value="Garena Scrims"></option>
-        <option value="Booyah League"></option>
-      </datalist>
+      <datalist id="organizerServerSuggestions"></datalist>
+
+      <!-- Extensible Organizer Servers Catalog -->
+      <div class="hud-inner p-3 space-y-2">
+        <div class="font-mono text-[10px] font-bold uppercase tracking-widest text-emerald-400">📋 CATALOGUE DES SERVEURS ORGANISATEURS</div>
+        <div id="serversCatalogList" class="flex flex-wrap gap-1.5"></div>
+        <div class="flex gap-2 pt-1">
+          <input type="text" id="newServerCatalogInput" placeholder="Nom d'un nouveau serveur (ex: MENA Scrims)..." class="flex-1 bg-hudpanel border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-400" />
+          <button type="button" id="addServerCatalogBtn" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase tracking-wider shrink-0">➕ Ajouter</button>
+        </div>
+      </div>
+
       <form id="scrimTimesForm" class="space-y-4">
         <!-- Slot 1 -->
         <div class="hud-inner p-3.5 space-y-2.5">
-          <div class="font-mono text-[10px] font-bold uppercase tracking-widest text-amberpro">☀️ CRÉNEAU 1 (APRÈS-MIDI)</div>
+          <div class="flex items-center justify-between gap-2">
+            <div class="font-mono text-[10px] font-bold uppercase tracking-widest text-amberpro">☀️ CRÉNEAU 1 (APRÈS-MIDI)</div>
+            <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-200 cursor-pointer">
+              <input type="checkbox" id="slot1EnabledInput" class="accent-emerald-500 w-3.5 h-3.5" checked />
+              <span>Créneau actif</span>
+            </label>
+          </div>
           <div>
             <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Serveur Organisateur</label>
             <input type="text" id="slot1ServerInput" list="organizerServerSuggestions" placeholder="Ex : Free Fire Esport" class="w-full bg-hudpanel border border-white/10 rounded-lg px-3 py-1.5 text-xs font-bold text-white" />
@@ -1330,7 +1329,13 @@
 
         <!-- Slot 2 -->
         <div class="hud-inner p-3.5 space-y-2.5">
-          <div class="font-mono text-[10px] font-bold uppercase tracking-widest text-sky-400">🌙 CRÉNEAU 2 (SOIR)</div>
+          <div class="flex items-center justify-between gap-2">
+            <div class="font-mono text-[10px] font-bold uppercase tracking-widest text-sky-400">🌙 CRÉNEAU 2 (SOIR)</div>
+            <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-200 cursor-pointer">
+              <input type="checkbox" id="slot2EnabledInput" class="accent-emerald-500 w-3.5 h-3.5" checked />
+              <span>Créneau actif</span>
+            </label>
+          </div>
           <div>
             <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Serveur Organisateur</label>
             <input type="text" id="slot2ServerInput" list="organizerServerSuggestions" placeholder="Ex : Akashi Gaming" class="w-full bg-hudpanel border border-white/10 rounded-lg px-3 py-1.5 text-xs font-bold text-white" />
@@ -1355,6 +1360,42 @@
           </div>
         </div>
 
+        <!-- Optional 3rd Slot -->
+        <div class="space-y-2">
+          <button type="button" id="toggleSlot3Btn" class="w-full py-2 px-3 rounded-lg bg-hudpanel hover:bg-white/10 border border-dashed border-white/20 text-xs font-bold text-sky-300 transition">➕ Ajouter un 3e créneau dans la journée</button>
+          <div id="slot3ConfigBox" class="hidden hud-inner p-3.5 space-y-2.5 border-purple-400/40">
+            <div class="flex items-center justify-between gap-2">
+              <div class="font-mono text-[10px] font-bold uppercase tracking-widest text-purple-300">🔥 CRÉNEAU 3 (BONUS)</div>
+              <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-200 cursor-pointer">
+                <input type="checkbox" id="slot3EnabledInput" class="accent-emerald-500 w-3.5 h-3.5" />
+                <span>Créneau actif</span>
+              </label>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Serveur Organisateur</label>
+              <input type="text" id="slot3ServerInput" list="organizerServerSuggestions" placeholder="Ex : Akashi Gaming" class="w-full bg-hudpanel border border-white/10 rounded-lg px-3 py-1.5 text-xs font-bold text-white" />
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label class="block text-[9px] font-bold uppercase text-slate-400 mb-1">Reg. Discord</label>
+                <input type="time" id="slot3RegInput" class="w-full bg-hudpanel border border-white/10 rounded-lg px-2 py-1.5 text-xs font-mono text-white" />
+              </div>
+              <div>
+                <label class="block text-[9px] font-bold uppercase text-slate-400 mb-1">Check-in Discord</label>
+                <input type="time" id="slot3DcInput" class="w-full bg-hudpanel border border-white/10 rounded-lg px-2 py-1.5 text-xs font-mono text-white" />
+              </div>
+              <div>
+                <label class="block text-[9px] font-bold uppercase text-slate-400 mb-1">Début Scrim</label>
+                <input type="time" id="slot3TimeInput" class="w-full bg-hudpanel border border-white/10 rounded-lg px-2 py-1.5 text-xs font-mono text-white" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-[9px] font-bold uppercase text-slate-400 mb-1">5 Maps (séparées par virgules)</label>
+              <input type="text" id="slot3MapsInput" placeholder="Bermuda, NeXTerra, Purgatoire, Kalahari, Solara" class="w-full bg-hudpanel border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-slate-200" />
+            </div>
+          </div>
+        </div>
+
         <!-- Optional Banned Server Info Badge -->
         <div>
           <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Badge info serveur banni (Optionnel)</label>
@@ -1374,12 +1415,21 @@
         <button class="close-modal text-slate-400 hover:text-white text-xl font-bold">✕</button>
       </div>
       <form id="scrimCancelForm" class="space-y-3">
-        <div>
-          <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Créneau concerné</label>
-          <select id="cancelSlotSelect" class="w-full hud-inner px-3 py-2 text-xs font-bold text-white">
-            <option value="afternoon">☀️ Créneau 1 (Après-midi)</option>
-            <option value="evening">🌙 Créneau 2 (Soir)</option>
-          </select>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Créneau concerné</label>
+            <select id="cancelSlotSelect" class="w-full hud-inner px-3 py-2 text-xs font-bold text-white">
+              <option value="afternoon">☀️ Créneau 1</option>
+              <option value="evening">🌙 Créneau 2</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Serveur ciblé</label>
+            <select id="cancelServerTargetSelect" class="w-full hud-inner px-3 py-2 text-xs font-bold text-sky-300">
+              <option value="primary">1. Free Fire Esport</option>
+              <option value="backup">2. Akashi Gaming</option>
+            </select>
+          </div>
         </div>
         <div>
           <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Raison affichée sur le bandeau</label>
@@ -1408,12 +1458,24 @@
         </div>
       </form>
 
-      <!-- Quick Switch Server & Reactivate (e.g. Ban on Free Fire Esport -> Switch to Akashi Gaming) -->
-      <div class="pt-3 border-t border-white/10 space-y-2">
-        <div class="font-mono text-[10px] font-bold uppercase tracking-wider text-sky-400">🔄 BASCULE RAPIDE DE SERVEUR (SANS PERDRE LES JOUEURS)</div>
+      <!-- Admin Exclusive: Manual Server Override (Auto vs Force Server 1 / Server 2) -->
+      <div class="pt-3 border-t border-white/10 space-y-2.5">
+        <div class="font-mono text-[10px] font-bold uppercase tracking-wider text-sky-400">🛡️ CONTRÔLE ADMIN — SERVEUR AFFICHÉ</div>
         <div class="flex gap-2">
-          <input type="text" id="quickSwitchServerInput" list="organizerServerSuggestions" value="Akashi Gaming" placeholder="Nouveau serveur (ex: Akashi Gaming)..." class="flex-1 hud-inner px-3 py-1.5 text-xs font-bold text-white" />
-          <button type="button" id="quickSwitchServerBtn" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold text-[11px] uppercase tracking-wider shrink-0">🔄 Basculer & Activer</button>
+          <select id="adminForceServerSelect" class="flex-1 hud-inner px-3 py-1.5 text-xs font-bold text-white">
+            <option value="auto">🤖 Automatique (Serveur 1 ➔ bascule auto sur Serveur 2 si banni)</option>
+            <option value="primary">1️⃣ Forcer Serveur 1 (Free Fire Esport)</option>
+            <option value="backup">2️⃣ Forcer Serveur 2 (Akashi Gaming)</option>
+          </select>
+          <button type="button" id="applyAdminForceServerBtn" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold text-[11px] uppercase tracking-wider shrink-0">✓ Appliquer</button>
+        </div>
+        <div class="flex gap-2">
+          <select id="quickSwitchServerSelect" class="flex-1 hud-inner px-2.5 py-1 text-xs font-bold text-slate-300"></select>
+          <button type="button" id="quickSwitchServerBtn" class="px-2.5 py-1 rounded-lg bg-hudpanel hover:bg-white/10 border border-white/15 text-sky-300 font-bold text-[10px] uppercase shrink-0">Assigner nom</button>
+        </div>
+        <div class="flex gap-2">
+          <input type="text" id="quickAddServerInput" placeholder="Ajouter un autre serveur au catalogue..." class="flex-1 bg-hudpanel border border-white/10 rounded-lg px-2.5 py-1 text-xs text-white" />
+          <button type="button" id="quickAddServerBtn" class="px-2.5 py-1 rounded-lg bg-emerald-600/30 hover:bg-emerald-600/50 border border-emerald-500/40 text-emerald-300 font-bold text-[10px] uppercase shrink-0">➕ Ajouter</button>
         </div>
       </div>
     </div>
@@ -1622,8 +1684,10 @@
         return roles.map((r) => `<span class="inline-block px-1.5 py-0.5 rounded border text-[9px] font-extrabold uppercase tracking-wider ${roleBadgeClass(r)}">${escapeHtml(r)}</span>`).join('');
       }
 
+      const DEFAULT_SERVERS_LIST = ['Free Fire Esport', 'Akashi Gaming'];
       const DEFAULT_SCRIM_SERVERS = {
         afternoon: {
+          enabled: true,
           name: 'Free Fire Esport',
           regTime: '13:30',
           discordCheckinTime: '14:00',
@@ -1631,25 +1695,167 @@
           maps: ['Bermuda', 'Purgatory', 'Kalahari', 'Alpine', 'NeXTerra']
         },
         evening: {
+          enabled: true,
           name: 'Akashi Gaming',
           regTime: '18:30',
           discordCheckinTime: '19:35',
           startTime: '20:30',
           maps: ['Bermuda', 'NeXTerra', 'Purgatoire', 'Kalahari', 'Solara']
+        },
+        extra: {
+          enabled: false,
+          name: 'Akashi Gaming',
+          regTime: '21:00',
+          discordCheckinTime: '21:45',
+          startTime: '22:30',
+          maps: ['Bermuda', 'NeXTerra', 'Purgatoire', 'Kalahari', 'Solara']
         }
       };
+
+      function getServersList() {
+        const list = (Array.isArray(state?.serversList) && state.serversList.length > 0) ? state.serversList : [...DEFAULT_SERVERS_LIST];
+        return [...new Set(list.map((s) => String(s || '').trim()).filter(Boolean))];
+      }
+
+      const DEFAULT_DUAL_SERVERS = {
+        afternoon: {
+          activeServer: 'primary',
+          primary: { name: 'Free Fire Esport', status: 'active', reason: '', regTime: '13:30', discordCheckinTime: '14:00', startTime: '15:00', maps: ['Bermuda', 'Purgatory', 'Kalahari', 'Alpine', 'NeXTerra'] },
+          backup:  { name: 'Akashi Gaming',    status: 'standby', reason: '', regTime: '18:30', discordCheckinTime: '19:35', startTime: '20:30', maps: ['Bermuda', 'NeXTerra', 'Purgatoire', 'Kalahari', 'Solara'] }
+        },
+        evening: {
+          activeServer: 'primary',
+          primary: { name: 'Free Fire Esport', status: 'active', reason: '', regTime: '19:00', discordCheckinTime: '19:30', startTime: '20:30', maps: ['Bermuda', 'Purgatory', 'Kalahari', 'Alpine', 'NeXTerra'] },
+          backup:  { name: 'Akashi Gaming',    status: 'standby', reason: '', regTime: '18:30', discordCheckinTime: '19:35', startTime: '20:30', maps: ['Bermuda', 'NeXTerra', 'Purgatoire', 'Kalahari', 'Solara'] }
+        },
+        extra: {
+          activeServer: 'primary',
+          primary: { name: 'Free Fire Esport', status: 'active', reason: '', regTime: '21:00', discordCheckinTime: '21:45', startTime: '22:30', maps: ['Bermuda', 'Purgatory', 'Kalahari', 'Alpine', 'NeXTerra'] },
+          backup:  { name: 'Akashi Gaming',    status: 'standby', reason: '', regTime: '21:00', discordCheckinTime: '21:45', startTime: '22:30', maps: ['Bermuda', 'NeXTerra', 'Purgatoire', 'Kalahari', 'Solara'] }
+        }
+      };
+
+      function getDualServerState(slotKey) {
+        const def = DEFAULT_DUAL_SERVERS[slotKey] || DEFAULT_DUAL_SERVERS.evening;
+        const raw = state?.dualServers?.[slotKey] || {};
+        const adminForcedRole = (raw.adminForcedRole === 'primary' || raw.adminForcedRole === 'backup') ? raw.adminForcedRole : null;
+        const primary = { ...def.primary, ...(raw.primary || {}) };
+        const backup = { ...def.backup, ...(raw.backup || {}) };
+        const activeServer = resolveEffectiveServerRole(slotKey, getTodayDayName(), adminForcedRole);
+        return { activeServer, adminForcedRole, primary, backup };
+      }
+
+      function isServerRoleBannedOrSuspended(slotKey, role, dayName) {
+        const key = getServerStateKey(role);
+        const rawSlot = state?.serverStates?.[slotKey]?.[key] || state?.serverStates?.[key] || {};
+        if (rawSlot.status === 'banned') return true;
+        if (role === 'primary' && getTeamBanDayInfo(dayName)) return true;
+        return false;
+      }
+
+      function resolveEffectiveServerRole(slotKey, dayName = getTodayDayName(), forcedOverride = undefined) {
+        const raw = state?.dualServers?.[slotKey] || {};
+        const forced = forcedOverride !== undefined
+          ? forcedOverride
+          : ((raw.adminForcedRole === 'primary' || raw.adminForcedRole === 'backup') ? raw.adminForcedRole : null);
+        if (forced) return forced;
+        // Automatic failover: Primary by default; if Primary is banned/suspended and Backup is not banned, auto-switch to Backup!
+        const primaryBanned = isServerRoleBannedOrSuspended(slotKey, 'primary', dayName);
+        const backupBanned = isServerRoleBannedOrSuspended(slotKey, 'backup', dayName);
+        if (primaryBanned && !backupBanned) return 'backup';
+        return 'primary';
+      }
+
+      function getServerStateKey(role) {
+        return role === 'backup' ? 'akashi' : 'freefire';
+      }
+
+      function getServerState(slotKey, role) {
+        const key = getServerStateKey(role);
+        const expectedSlotId = getCurrentLobbySlotId(slotKey);
+        const rawSlot = state?.serverStates?.[slotKey]?.[key] || state?.serverStates?.[key] || {};
+        const ds = getDualServerState(slotKey);
+        const defaultStatus = ds.activeServer === role ? 'active' : 'standby';
+        const rawDc = rawSlot.discordCheckin || {};
+        const validDc = (rawDc.slotId === expectedSlotId && ['pending', 'passed', 'failed'].includes(rawDc.status))
+          ? rawDc
+          : { slotId: expectedSlotId, status: 'pending', updatedBy: '', updatedAt: '', updatedTs: 0 };
+        return {
+          status: rawSlot.status || defaultStatus,
+          reason: rawSlot.reason || '',
+          details: rawSlot.details || '',
+          discordCheckin: validDc
+        };
+      }
+
+      function setServerState(slotKey, role, patch) {
+        const key = getServerStateKey(role);
+        if (!state.serverStates || typeof state.serverStates !== 'object') state.serverStates = {};
+        if (!state.serverStates[slotKey] || typeof state.serverStates[slotKey] !== 'object') state.serverStates[slotKey] = {};
+        const cur = getServerState(slotKey, role);
+        state.serverStates[slotKey][key] = { ...cur, ...patch };
+      }
+
+      async function switchActiveDualServer(slotKey, targetRole) {
+        if (isSpectator && !isAdmin) { sfx.error(); return toast('Connecte ton profil pour changer de serveur'); }
+        if (!state.dualServers) state.dualServers = JSON.parse(JSON.stringify(DEFAULT_DUAL_SERVERS));
+        const ds = getDualServerState(slotKey);
+        const otherRole = targetRole === 'backup' ? 'primary' : 'backup';
+        ds.activeServer = targetRole;
+        const targetCur = getServerState(slotKey, targetRole);
+        const otherCur = getServerState(slotKey, otherRole);
+
+        // Preserve banned / missed_checkin status on the other server; only flip 'active' -> 'standby'
+        if (otherCur.status === 'active') setServerState(slotKey, otherRole, { status: 'standby' });
+        if (targetCur.status === 'standby') setServerState(slotKey, targetRole, { status: 'active' });
+
+        ds[targetRole].status = getServerState(slotKey, targetRole).status;
+        ds[otherRole].status = getServerState(slotKey, otherRole).status;
+        state.dualServers[slotKey] = ds;
+
+        // Sync active server config into scrimServers[slotKey]
+        const chosen = ds[targetRole];
+        if (!state.scrimServers) state.scrimServers = JSON.parse(JSON.stringify(DEFAULT_SCRIM_SERVERS));
+        state.scrimServers[slotKey] = {
+          ...getSlotServerConfig(slotKey),
+          enabled: true,
+          name: chosen.name,
+          regTime: chosen.regTime,
+          discordCheckinTime: chosen.discordCheckinTime,
+          startTime: chosen.startTime,
+          maps: [...(chosen.maps || DEFAULT_MAP_LIST)]
+        };
+        if (slotKey === 'afternoon') state.scrimTimes.slot1 = chosen.startTime;
+        if (slotKey === 'evening') state.scrimTimes.slot2 = chosen.startTime;
+
+        forceShowDiscordCheckinEdit = false;
+        await saveData();
+        sfx.confirm();
+        renderDashboard(); renderCalendar(); renderResults();
+        toast(`🔄 Serveur affiché : ${chosen.name} (${chosen.startTime.replace(':', 'h')})`);
+      }
 
       function getSlotServerConfig(slotKey) {
         const def = DEFAULT_SCRIM_SERVERS[slotKey] || DEFAULT_SCRIM_SERVERS.evening;
         const raw = state?.scrimServers?.[slotKey] || {};
-        const fallbackStart = slotKey === 'afternoon' ? (state?.scrimTimes?.slot1 || def.startTime) : (state?.scrimTimes?.slot2 || def.startTime);
+        const ds = getDualServerState(slotKey);
+        const activeSrv = ds[ds.activeServer];
+        const fallbackStart = slotKey === 'afternoon'
+          ? (state?.scrimTimes?.slot1 || activeSrv.startTime || def.startTime)
+          : (slotKey === 'evening' ? (state?.scrimTimes?.slot2 || activeSrv.startTime || def.startTime) : (activeSrv.startTime || def.startTime));
         return {
-          name: (raw.name || def.name).trim(),
-          regTime: /^\d{1,2}:\d{2}$/.test(raw.regTime || '') ? raw.regTime : def.regTime,
-          discordCheckinTime: /^\d{1,2}:\d{2}$/.test(raw.discordCheckinTime || '') ? raw.discordCheckinTime : def.discordCheckinTime,
-          startTime: /^\d{1,2}:\d{2}$/.test(raw.startTime || '') ? raw.startTime : fallbackStart,
-          maps: (Array.isArray(raw.maps) && raw.maps.length > 0) ? raw.maps : [...def.maps]
+          enabled: raw.enabled !== undefined ? !!raw.enabled : def.enabled,
+          name: (activeSrv.name || raw.name || def.name).trim(),
+          regTime: /^\d{1,2}:\d{2}$/.test(activeSrv.regTime || '') ? activeSrv.regTime : (/^\d{1,2}:\d{2}$/.test(raw.regTime || '') ? raw.regTime : def.regTime),
+          discordCheckinTime: /^\d{1,2}:\d{2}$/.test(activeSrv.discordCheckinTime || '') ? activeSrv.discordCheckinTime : (/^\d{1,2}:\d{2}$/.test(raw.discordCheckinTime || '') ? raw.discordCheckinTime : def.discordCheckinTime),
+          startTime: /^\d{1,2}:\d{2}$/.test(activeSrv.startTime || '') ? activeSrv.startTime : fallbackStart,
+          maps: (Array.isArray(activeSrv.maps) && activeSrv.maps.length > 0) ? activeSrv.maps : ((Array.isArray(raw.maps) && raw.maps.length > 0) ? raw.maps : [...def.maps])
         };
+      }
+
+      function getActiveSlotKeys() {
+        const keys = ['afternoon', 'evening', 'extra'].filter((k) => getSlotServerConfig(k).enabled);
+        return keys.length ? keys : ['evening'];
       }
 
       function parseTimeToSlot(id, timeStr, srvCfg = null) {
@@ -1713,9 +1919,11 @@
       function getSlots() {
         const s1 = getSlotServerConfig('afternoon');
         const s2 = getSlotServerConfig('evening');
+        const s3 = getSlotServerConfig('extra');
         return {
           afternoon: parseTimeToSlot('afternoon', s1.startTime, s1),
-          evening:   parseTimeToSlot('evening', s2.startTime, s2)
+          evening:   parseTimeToSlot('evening', s2.startTime, s2),
+          extra:     parseTimeToSlot('extra', s3.startTime, s3)
         };
       }
 
@@ -1755,6 +1963,8 @@
             { id: 'p5', name: 'Vex', ffId: '5190338420', role: 'Remplaçant (Sub)', roles: ['Remplaçant (Sub)'] }
           ],
           availability,
+          backupAvailability: {},
+          weekResetDay: '',
           maps: {
             Bermuda: { primaryName: 'Clock Tower (Split Est)', primaryDetails: 'RYZEN: Maison principale • Anjara: Hangar bas • Niklaus: Tour centrale • Kael: Maisons L Nord', backupName: 'Pochinok (Repli rapide)', backupDetails: 'Split 2-2 Nord/Sud, priorité murs gloo + 1 véhicule.', rotation: 'Sortie impérative avant fin Zone 1 (01:15). Prendre les hauteurs de Peak ou Bimasakti.' },
             Purgatory: { primaryName: 'Brasilia (Quartier Nord)', primaryDetails: 'RYZEN: Grande villa • Anjara: Maisons bleues • Niklaus: Tour sniper • Kael: Garage', backupName: 'Central / Marbleworks', backupDetails: 'Loot express 60s puis prise de pont anticipée.', rotation: 'Ne jamais traverser les ponts après Zone 2 sans gloo. Contrôle collines de Crossroads.' },
@@ -1825,7 +2035,10 @@
           weeklyMvp: { name: 'RYZEN', note: 'Call IGL décisifs & régularité Top 3', updatedAt: 0 },
           bgMusicUrl: './bgm.mp3',
           scrimTimes: { slot1: '15:00', slot2: '20:30' },
+          serversList: [...DEFAULT_SERVERS_LIST],
           scrimServers: JSON.parse(JSON.stringify(DEFAULT_SCRIM_SERVERS)),
+          dualServers: JSON.parse(JSON.stringify(DEFAULT_DUAL_SERVERS)),
+          serverStates: {},
           bannedServerNote: '',
           scrimCancelled: { afternoon: false, evening: false },
           cancelReason: { afternoon: '', evening: '' },
@@ -1902,6 +2115,7 @@
       state.activePlayerId = null;
 
       let activeTab = 'dashboard';
+      let calendarServerRole = 'primary'; // 'primary' (Free Fire Esport) | 'backup' (Akashi Gaming)
       let resultsSubView = 'maps'; // 'maps' | 'stats'
       let resultsSlotKey = 'afternoon'; // 'afternoon' | 'evening'
       let editingMatchId = null;
@@ -2539,6 +2753,8 @@
             return { id: p.id, name: p.name, ffId: p.ffId, role: roles.join(' • '), roles };
           }),
           availability: state.availability,
+          backupAvailability: state.backupAvailability || {},
+          weekResetDay: state.weekResetDay || '',
           maps: state.maps,
           mapList: getMapList(),
           regOfficialPlayers: getRegOfficialList(),
@@ -2554,7 +2770,10 @@
           weeklyMvp: state.weeklyMvp || getDefaultData().weeklyMvp,
           bgMusicUrl: (state.bgMusicUrl || '').trim() || './bgm.mp3',
           scrimTimes: state.scrimTimes || { slot1: '15:00', slot2: '20:30' },
-          scrimServers: { afternoon: getSlotServerConfig('afternoon'), evening: getSlotServerConfig('evening') },
+          serversList: getServersList(),
+          scrimServers: { afternoon: getSlotServerConfig('afternoon'), evening: getSlotServerConfig('evening'), extra: getSlotServerConfig('extra') },
+          dualServers: { afternoon: getDualServerState('afternoon'), evening: getDualServerState('evening'), extra: getDualServerState('extra') },
+          serverStates: state.serverStates || {},
           bannedServerNote: (state.bannedServerNote || '').trim(),
           scrimCancelled: state.scrimCancelled || { afternoon: false, evening: false },
           cancelReason: state.cancelReason || { afternoon: '', evening: '' },
@@ -2602,11 +2821,14 @@
       function getUpcomingSlotInfo() {
         const now = new Date(), m = now.getHours() * 60 + now.getMinutes();
         const slots = getSlots();
-        if (dashSlotMode === 'afternoon') return { day: getTodayDayName(), slotKey: 'afternoon', isTomorrow: false };
-        if (dashSlotMode === 'evening') return { day: getTodayDayName(), slotKey: 'evening', isTomorrow: false };
-        if (m < slots.afternoon.endMins) return { day: getTodayDayName(), slotKey: 'afternoon', isTomorrow: false };
-        if (m < slots.evening.endMins) return { day: getTodayDayName(), slotKey: 'evening', isTomorrow: false };
-        return { day: DAYS[(DAYS.indexOf(getTodayDayName()) + 1) % 7], slotKey: 'afternoon', isTomorrow: true };
+        const activeKeys = getActiveSlotKeys();
+        if (dashSlotMode !== 'auto' && activeKeys.includes(dashSlotMode)) {
+          return { day: getTodayDayName(), slotKey: dashSlotMode, isTomorrow: false };
+        }
+        for (const k of activeKeys) {
+          if (m < slots[k].endMins) return { day: getTodayDayName(), slotKey: k, isTomorrow: false };
+        }
+        return { day: DAYS[(DAYS.indexOf(getTodayDayName()) + 1) % 7], slotKey: activeKeys[0], isTomorrow: true };
       }
 
       function getSlotLineup(day, slotKey) {
@@ -2665,13 +2887,10 @@
         return firstSub.player;
       }
 
-      function getDiscordCheckinState(slotKey) {
-        const expectedSlotId = getCurrentLobbySlotId(slotKey);
-        const raw = state.discordCheckin || {};
-        if (raw.slotId === expectedSlotId && ['pending', 'passed', 'failed'].includes(raw.status)) {
-          return raw;
-        }
-        return { slotId: expectedSlotId, status: 'pending', updatedBy: '', updatedAt: '', updatedTs: 0 };
+      function getDiscordCheckinState(slotKey, roleOverride = null) {
+        const ds = getDualServerState(slotKey);
+        const role = roleOverride || ds.activeServer;
+        return getServerState(slotKey, role).discordCheckin;
       }
 
       function getTeamBanDayInfo(dayName) {
@@ -2695,23 +2914,35 @@
 
       function getScrimCancelState(day, slotKey, isTomorrow = false) {
         const lineup = getSlotLineup(day, slotKey);
-        const banInfo = getTeamBanDayInfo(day);
-        const isBanned = !!banInfo;
-        const manual = !isTomorrow && !!(state.scrimCancelled && state.scrimCancelled[slotKey]);
-        const customReason = (state.cancelReason && state.cancelReason[slotKey]) || '';
-        const customDetails = (state.cancelDetails && state.cancelDetails[slotKey]) || '';
+        const ds = getDualServerState(slotKey);
+        const activeRole = ds.activeServer;
+        const srvSt = getServerState(slotKey, activeRole);
+        const onPrimary = activeRole === 'primary';
+        const banInfo = onPrimary ? getTeamBanDayInfo(day) : null;
+
+        const isBanned = !!banInfo || srvSt.status === 'banned';
+        const dc = (!isTomorrow && day === getTodayDayName()) ? srvSt.discordCheckin : { status: 'pending' };
+        const discordFailed = dc.status === 'failed' || srvSt.status === 'missed_checkin';
+        const manual = !isTomorrow && (srvSt.status === 'cancelled' || (onPrimary && !!(state.scrimCancelled && state.scrimCancelled[slotKey])));
         const pastH45 = isSlotCancelLocked(day, slotKey, isTomorrow);
         const autoIncomplete = pastH45 && lineup.starters.length < 4;
-        const dc = (!isTomorrow && day === getTodayDayName()) ? getDiscordCheckinState(slotKey) : { status: 'pending' };
-        const discordFailed = dc.status === 'failed';
-        const isCancelled = isBanned || manual || autoIncomplete || discordFailed;
-        let reason = isBanned ? banInfo.reason : customReason;
-        if (!reason) {
-          if (discordFailed) reason = 'CHECK-IN DISCORD RATÉ (Hors Top 12)';
-          else if (autoIncomplete) reason = `ROSTER INCOMPLET (${lineup.starters.length}/4 joueurs confirmés à H-45)`;
-          else reason = 'Scrim annulé par l\'Admin';
+
+        const isCancelled = isBanned || discordFailed || manual || autoIncomplete;
+
+        // Strictly isolated reason per server (never leak Free Fire Esport ban reason into Akashi Gaming!)
+        let reason = '';
+        let details = srvSt.details || '';
+        if (isBanned) {
+          reason = srvSt.reason || (banInfo ? banInfo.reason : 'Team banni pendant 3 jours');
+          details = srvSt.details || (banInfo ? banInfo.details : '');
+        } else if (discordFailed) {
+          reason = 'Check-in Discord raté — Hors Top 12';
+        } else if (manual) {
+          reason = srvSt.reason || (onPrimary && state.cancelReason?.[slotKey]) || 'Scrim annulé par l\'Admin';
+          details = srvSt.details || (onPrimary && state.cancelDetails?.[slotKey]) || '';
+        } else if (autoIncomplete) {
+          reason = `Pas assez de joueurs (${lineup.starters.length}/4 à H-45)`;
         }
-        const details = isBanned ? (banInfo.details || customDetails) : customDetails;
         return { isCancelled, manual, autoIncomplete, discordFailed, isBanned, banInfo, confirmedCount: lineup.starters.length, reason, details };
       }
 
@@ -2907,51 +3138,46 @@
         const entry = activeP ? getPlayerSlotEntry(info.day, info.slotKey, activeP.id) : { status: 'absent' };
         const cancelBtn = document.getElementById('quickCancelBtn');
         const lockBanner = document.getElementById('checkinLockBanner');
+        const cancelState = getScrimCancelState(info.day, info.slotKey, info.isTomorrow);
         const lockedRaw = isSlotCancelLocked(info.day, info.slotKey, info.isTomorrow);
-        const hardLocked = isHardLockedForPlayer(info.day, info.slotKey, info.isTomorrow);
+        const hardLocked = isHardLockedForPlayer(info.day, info.slotKey, info.isTomorrow) || cancelState.isCancelled;
 
-        // Update H-45 Lock Banner
+        // Single Clean Lock Indicator (H-45 OR Pas de scrim)
+        const mapsBox = document.getElementById('checkinMapsPickerBox');
+        const qBtn = document.getElementById('quickCheckinBtn');
+        const sBtn = document.getElementById('quickSubBtn');
+
         if (lockBanner) {
-          if (lockedRaw) {
-            lockBanner.className = 'rounded-lg px-3 py-2 text-[11px] font-bold leading-snug border border-accent/60 bg-accent/15 text-red-200';
-            lockBanner.innerHTML = `🔒 INSCRIPTIONS FERMÉES (45 min avant le match) — Impossible de changer sa présence ou ses maps maintenant. Contacte l'Admin dans le Support en cas d'urgence.${isAdmin ? ' <span class="inline-block mt-1 px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px]">🛡️ Accès Admin actif</span>' : ''}`;
+          if (cancelState.isCancelled) {
+            lockBanner.className = 'rounded-lg px-3 py-2 text-xs font-bold leading-snug border border-accent/60 bg-accent/15 text-red-200';
+            lockBanner.textContent = `🚫 Pas de scrim sur ${slot.serverName} — Inscriptions verrouillées`;
+          } else if (lockedRaw) {
+            lockBanner.className = 'rounded-lg px-3 py-2 text-xs font-bold leading-snug border border-accent/60 bg-accent/15 text-red-200 flex items-center justify-between gap-2';
+            lockBanner.innerHTML = `<span>🔒 Inscriptions verrouillées à ${slot.checkin} (45 min avant)</span>${isAdmin ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px]">🛡️ Admin</span>' : ''}`;
           } else {
             lockBanner.className = 'rounded-lg px-3 py-2 text-[11px] font-semibold leading-snug border border-amberpro/35 bg-amberpro/10 text-amberpro';
-            lockBanner.textContent = `⏳ Fin des inscriptions à ${slot.checkin} (45 min avant) — Plus aucun changement possible après.`;
+            lockBanner.textContent = `⏳ Fin des inscriptions à ${slot.checkin} (45 min avant)`;
           }
         }
 
         const mapSel = document.getElementById('mapCountSelect');
         if (mapSel) mapSel.disabled = isSpectator || hardLocked;
+        if (mapsBox) mapsBox.classList.toggle('hidden', hardLocked && !isAdmin);
         renderCheckinSpecificMaps(isSpectator || hardLocked);
 
         if (hardLocked && !isSpectator) {
-          const qBtn = document.getElementById('quickCheckinBtn');
-          const sBtn = document.getElementById('quickSubBtn');
-          if (qBtn) {
-            qBtn.disabled = true;
-            qBtn.className = 'w-full py-3 px-4 rounded-xl bg-hudpanel border border-white/10 text-slate-500 font-esport text-xl font-extrabold tracking-wider cursor-not-allowed flex items-center justify-center gap-2';
-            qBtn.innerHTML = '<span>🔒</span> INSCRIPTIONS FERMÉES';
-          }
-          if (sBtn) {
-            sBtn.disabled = true;
-            sBtn.className = 'w-full py-2 px-4 rounded-lg bg-hudpanel border border-white/10 text-slate-500 font-bold text-xs uppercase tracking-wider cursor-not-allowed flex items-center justify-center gap-2';
-            sBtn.innerHTML = '<span>🔒</span> Changements bloqués';
-          }
+          if (qBtn) qBtn.classList.add('hidden');
+          if (sBtn) sBtn.classList.add('hidden');
+          if (cancelBtn) cancelBtn.classList.add('hidden');
+          return;
         }
 
         if (!cancelBtn) return;
         if (isSpectator || (entry.status !== 'present' && entry.status !== 'sub')) { cancelBtn.classList.add('hidden'); return; }
         cancelBtn.classList.remove('hidden');
-        if (hardLocked) {
-          cancelBtn.disabled = true;
-          cancelBtn.className = 'w-full py-2 px-3 rounded-lg bg-hudpanel border border-white/10 text-slate-500 text-[11px] font-bold cursor-not-allowed flex items-center justify-center gap-1.5 text-center';
-          cancelBtn.innerHTML = '<span>🔒</span> Trop tard pour annuler — Contacter l\'Admin';
-        } else {
-          cancelBtn.disabled = false;
-          cancelBtn.className = 'w-full py-2 px-4 rounded-lg bg-red-950/60 hover:bg-accent/25 border border-accent/40 text-red-300 hover:text-white text-xs font-bold uppercase tracking-wider transition flex items-center justify-center gap-2 cursor-pointer';
-          cancelBtn.innerHTML = '<span>✖️</span> Annuler ma présence';
-        }
+        cancelBtn.disabled = false;
+        cancelBtn.className = 'w-full py-2 px-4 rounded-lg bg-red-950/60 hover:bg-accent/25 border border-accent/40 text-red-300 hover:text-white text-xs font-bold uppercase tracking-wider transition flex items-center justify-center gap-2 cursor-pointer';
+        cancelBtn.innerHTML = '<span>❌</span> Annuler ma présence';
       }
 
       // Personal Status Banner (Top of Dashboard)
@@ -2972,19 +3198,28 @@
         const activeP = !isSpectator ? state.roster.find((p) => p.id === state.activePlayerId) : null;
 
         const baseCls = 'rounded-xl border-2 p-4 md:p-5 transition-all relative overflow-hidden';
-        pillEl.textContent = isSpectator
-          ? '👁️ Spectateur'
-          : (activeP ? `👤 ${activeP.name} • ${info.day} ${slot.short}` : `${info.day} ${slot.short}`);
+        const ds = getDualServerState(info.slotKey);
+        const otherRole = ds.activeServer === 'primary' ? 'backup' : 'primary';
+        const otherServerName = ds[otherRole].name;
 
-        // Case 4: Scrim Cancelled
+        pillEl.textContent = isSpectator
+          ? `🏆 ${slot.serverName}`
+          : `🏆 Serveur : ${slot.serverName}`;
+
+        // Case 4: Scrim Cancelled (Unified Single Red Banner + Admin Manage Button only)
+        const manageBtn = document.getElementById('bannerManageScrimBtn');
+        if (manageBtn) manageBtn.classList.toggle('hidden', !(cancelState.isCancelled && isAdmin));
+
         if (cancelState.isCancelled) {
           banner.className = `${baseCls} border-accent bg-accent/15`;
           tagEl.className = 'font-mono text-[10px] font-bold uppercase tracking-widest text-accent';
-          tagEl.textContent = `ALERTE CRÉNEAU • ${info.day.toUpperCase()} ${slot.short}`;
+          tagEl.textContent = `PAS DE SCRIM • ${info.day.toUpperCase()} ${slot.short}`;
           titleEl.className = 'font-esport text-2xl md:text-3xl font-extrabold text-white leading-tight tracking-wide';
-          titleEl.textContent = `🚫 PAS DE SCRIM SUR CE CRÉNEAU (${cancelState.reason})`;
+          titleEl.textContent = `🚫 Pas de scrim sur ${slot.serverName} (${cancelState.reason})`;
           subEl.className = 'text-xs font-semibold text-red-200 mt-1';
-          subEl.textContent = 'Aucun match prévu sur cette session.';
+          subEl.textContent = cancelState.details
+            ? `⚖️ ${cancelState.details}`
+            : 'Aucun match prévu sur cette session.';
           return;
         }
 
@@ -3050,40 +3285,55 @@
         const info = getUpcomingSlotInfo(), slot = slots[info.slotKey], lineup = getSlotLineup(info.day, info.slotKey);
         const cancelState = getScrimCancelState(info.day, info.slotKey, info.isTomorrow);
 
-        // Update dynamic slot toggle labels
-        document.getElementById('dashSlot1Btn').textContent = slots.afternoon.short;
-        document.getElementById('dashSlot2Btn').textContent = slots.evening.short;
-        document.querySelectorAll('.dash-slot-btn').forEach((b) => { b.className = `dash-slot-btn px-3 py-1 rounded-md transition ${b.dataset.dashSlot === dashSlotMode ? 'bg-accent text-white' : 'text-slate-400 hover:text-white'}`; });
+        // Update dynamic slot toggle labels (show only active slots)
+        const activeKeys = getActiveSlotKeys();
+        const d1 = document.getElementById('dashSlot1Btn');
+        const d2 = document.getElementById('dashSlot2Btn');
+        const d3 = document.getElementById('dashSlot3Btn');
+        if (d1) { d1.textContent = slots.afternoon.short; d1.classList.toggle('hidden', !activeKeys.includes('afternoon')); }
+        if (d2) { d2.textContent = slots.evening.short; d2.classList.toggle('hidden', !activeKeys.includes('evening')); }
+        if (d3) { d3.textContent = slots.extra.short; d3.classList.toggle('hidden', !activeKeys.includes('extra')); }
+        document.querySelectorAll('.dash-slot-btn').forEach((b) => {
+          const isHidden = b.classList.contains('hidden');
+          b.className = `dash-slot-btn px-3 py-1 rounded-md transition ${isHidden ? 'hidden' : ''} ${b.dataset.dashSlot === dashSlotMode ? 'bg-accent text-white' : 'text-slate-400 hover:text-white'}`;
+        });
 
-        // No Scrim Banner
+        // Keep legacy noScrimBanner hidden (merged into Personal Status Banner above)
         const noScrimBanner = document.getElementById('noScrimBanner');
-        if (cancelState.isCancelled) {
-          noScrimBanner.classList.remove('hidden');
-          document.getElementById('noScrimTitle').textContent = cancelState.autoIncomplete && !cancelState.manual
-            ? `🚫 PAS DE SCRIM — PAS ASSEZ DE JOUEURS (${cancelState.confirmedCount}/4 inscrits)`
-            : `🚫 PAS DE SCRIM — ${cancelState.reason.toUpperCase()}`;
-          document.getElementById('noScrimSubtitle').textContent = `Créneau ${info.day} ${slot.short} • Raison : ${cancelState.reason}`;
-        } else {
-          noScrimBanner.classList.add('hidden');
-        }
+        if (noScrimBanner) noScrimBanner.classList.add('hidden');
+
+        // Clean Server Header + Discreet Auto-Failover Info Line (Zero big selector cards for players)
+        const ds = getDualServerState(info.slotKey);
+        const otherRole = ds.activeServer === 'primary' ? 'backup' : 'primary';
+        const otherSt = getServerState(info.slotKey, otherRole);
+        const otherBanned = isServerRoleBannedOrSuspended(info.slotKey, otherRole, info.day);
+        const otherCancelled = otherBanned || otherSt.status === 'cancelled' || otherSt.status === 'missed_checkin';
 
         document.getElementById('countdownSessionTag').textContent = info.isTomorrow ? 'PROCHAIN SCRIM (DEMAIN)' : 'PROCHAIN SCRIM DU JOUR';
         document.getElementById('countdownSessionTitle').textContent = `Session ${slot.short} — ${info.day}`;
         const srvBadge = document.getElementById('dashServerBadge');
-        if (srvBadge) srvBadge.textContent = `🏆 SERVEUR : ${slot.serverName.toUpperCase()}`;
+        if (srvBadge) srvBadge.textContent = `🏆 SERVEUR ACTIF : ${slot.serverName.toUpperCase()}`;
         const srvSched = document.getElementById('dashServerScheduleLine');
-        if (srvSched) srvSched.textContent = `📋 Reg Discord : ${slot.regShort} • 🎯 Check-in Discord : ${slot.dcShort} • 🕒 Début : ${slot.short}`;
+        if (srvSched) srvSched.textContent = `📋 Reg : ${slot.regShort} • 🎯 Check-in : ${slot.dcShort} • 🕒 Début : ${slot.short}`;
+
+        const autoInfoEl = document.getElementById('dashAutoSwitchInfo');
+        if (autoInfoEl) {
+          if (otherCancelled) {
+            const otherNum = otherRole === 'primary' ? 'Serveur 1' : 'Serveur 2';
+            const otherReason = otherBanned ? (otherSt.reason || 'suspendu pour 3 jours') : (otherSt.reason || 'annulé');
+            autoInfoEl.textContent = `ℹ️ ${otherNum} (${ds[otherRole].name}) ${otherReason} — Bascule automatique sur ${slot.serverName}.`;
+            autoInfoEl.classList.remove('hidden');
+          } else {
+            autoInfoEl.classList.add('hidden');
+          }
+        }
+
         const banNoteEl = document.getElementById('dashBannedServerInfo');
         if (banNoteEl) {
           const bn = (state.bannedServerNote || '').trim();
           banNoteEl.textContent = bn;
           banNoteEl.classList.toggle('hidden', !bn);
         }
-        document.getElementById('timeCheckin').textContent = slot.checkin;
-        document.getElementById('timeLobby').textContent = slot.h30;
-        const timeRoomEl = document.getElementById('timeRoom');
-        if (timeRoomEl) timeRoomEl.textContent = slot.h5;
-        document.getElementById('timeStart').textContent = slot.short;
         document.getElementById('lineupSlotLabel').textContent = `(${info.day} • ${slot.short})`;
 
         const badge = document.getElementById('lineupStatusBadge');
@@ -3234,11 +3484,9 @@
         const slot = getSlots()[slotKey];
         const now = new Date();
         const startT = new Date(now); startT.setHours(slot.startH, slot.startM, 0, 0);
-        const regT = new Date(now); regT.setHours(slot.regH, slot.regM, 0, 0);
         const dcT = new Date(now); dcT.setHours(slot.dcH, slot.dcM, 0, 0);
-        const openT = regT < dcT ? regT : dcT;
         const closeT = new Date(startT.getTime() + 90 * 60000);
-        return now >= openT && now <= closeT;
+        return now >= dcT && now <= closeT;
       }
 
       function renderDiscordCheckin() {
@@ -3248,6 +3496,7 @@
         const card = document.getElementById('discordCheckinCard');
         const unlockTxt = document.getElementById('discordUnlockTimeText');
         const compactWrap = document.getElementById('discordConfirmedBadgeWrap');
+        const compactLabel = document.getElementById('discordCompactLabel');
         const compactEditBtn = document.getElementById('editDiscordConfirmedBtn');
         if (!lockedBar || !card) return;
 
@@ -3256,8 +3505,8 @@
         const isOpen = isDiscordCheckinWindowOpen(info.day, info.slotKey, info.isTomorrow);
         const cancelState = getScrimCancelState(info.day, info.slotKey, info.isTomorrow);
 
-        // Hide Discord Check-in completely when there is no scrim (manual cancel, 3-day ban, or H-45 incomplete)
-        if (cancelState.isCancelled && !cancelState.discordFailed) {
+        // Hide Discord Check-in completely when this server is Banned or manually cancelled
+        if (cancelState.isBanned || (cancelState.isCancelled && !cancelState.discordFailed)) {
           forceShowDiscordCheckinEdit = false;
           card.classList.add('hidden');
           lockedBar.classList.add('hidden');
@@ -3277,11 +3526,18 @@
         const dc = getDiscordCheckinState(info.slotKey);
         const canEdit = !isSpectator || isAdmin;
 
-        // Compact badge mode when validated ("passed") and not manually editing
-        if (dc.status === 'passed' && !forceShowDiscordCheckinEdit) {
+        // Auto-collapse big card into compact badge on BOTH "passed" AND "failed"
+        if ((dc.status === 'passed' || dc.status === 'failed') && !forceShowDiscordCheckinEdit) {
           card.classList.add('hidden');
           if (compactWrap) {
             compactWrap.classList.remove('hidden');
+            if (dc.status === 'passed') {
+              compactWrap.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/45 text-emerald-400 text-[10px] font-extrabold uppercase tracking-wider';
+              if (compactLabel) compactLabel.textContent = '✅ Scrim confirmé (Top 12)';
+            } else {
+              compactWrap.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-accent/15 border border-accent/55 text-accent text-[10px] font-extrabold uppercase tracking-wider';
+              if (compactLabel) compactLabel.textContent = '❌ Check-in Discord raté (Hors Top 12)';
+            }
             if (compactEditBtn) compactEditBtn.classList.toggle('hidden', !canEdit);
           }
           return;
@@ -3421,37 +3677,23 @@
 
         const digitsEl = document.getElementById('countdownDigits'), phaseEl = document.getElementById('countdownPhaseLabel');
         const h5Banner = document.getElementById('h5RoomAlertBanner');
-        const steps = ['stepCheckin', 'stepLobby', 'stepRoom', 'stepStart'].map((id) => document.getElementById(id));
-        steps.forEach((el) => {
-          if (!el) return;
-          el.classList.remove('bg-accent/10', 'bg-accent/15', 'bg-amberpro/10', 'border-accent/40', 'border-accent/60', 'border-amberpro/40', 'animate-pulse');
-          el.querySelector('.step-dot').className = 'step-dot w-3 h-3 rounded-full bg-slate-600 ring-4 ring-hudcard mb-2';
-        });
         if (h5Banner) h5Banner.classList.add('hidden');
 
         if (diffMs <= 0 && diffMs > -90 * 60 * 1000) {
           digitsEl.textContent = 'LIVE'; digitsEl.classList.add('text-accent');
           phaseEl.textContent = '🔥 Scrim en cours !';
-          steps[3].classList.add('bg-accent/10', 'border-accent/40');
-          steps[3].querySelector('.step-dot').className = 'step-dot w-3 h-3 rounded-full bg-accent ring-4 ring-hudcard mb-2 animate-pulse';
         } else {
           digitsEl.classList.remove('text-accent');
           const safe = diffMs < 0 ? diffMs + 86400000 : diffMs;
           const h = Math.floor(safe / 3600000), m = Math.floor((safe % 3600000) / 60000), s = Math.floor((safe % 60000) / 1000);
           digitsEl.textContent = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
           if (now >= roomT && now < target) {
-            phaseEl.textContent = '⚠️ PLUS QUE 5 MIN — TOUT LE MONDE EN SALLE !';
-            steps[2].classList.add('bg-accent/15', 'border-accent/60', 'animate-pulse');
-            steps[2].querySelector('.step-dot').className = 'step-dot w-3 h-3 rounded-full bg-accent ring-4 ring-hudcard mb-2 animate-pulse';
+            phaseEl.textContent = '⚠️ PLUS QUE 5 MIN — EN SALLE !';
             if (h5Banner) h5Banner.classList.remove('hidden');
           } else if (now >= lobbyT && now < roomT) {
             phaseEl.textContent = '🔑 CODES DU LOBBY DISPONIBLES !';
-            steps[1].classList.add('bg-amberpro/10', 'border-amberpro/40');
-            steps[1].querySelector('.step-dot').className = 'step-dot w-3 h-3 rounded-full bg-amberpro ring-4 ring-hudcard mb-2 animate-pulse';
           } else if (now >= checkinT && now < lobbyT) {
-            phaseEl.textContent = '🔒 INSCRIPTIONS FERMÉES';
-            steps[0].classList.add('bg-amberpro/10', 'border-amberpro/40');
-            steps[0].querySelector('.step-dot').className = 'step-dot w-3 h-3 rounded-full bg-amberpro ring-4 ring-hudcard mb-2 animate-pulse';
+            phaseEl.textContent = '🔒 INSCRIPTIONS VERROUILLÉES';
           } else phaseEl.textContent = `Début du scrim (${slot.short}) dans`;
         }
         updateCancelButtonState();
@@ -3460,54 +3702,111 @@
         renderPersonalStatusBanner();
       }
 
-      // Calendar
+      // Calendar (Independent per Server + Auto Cross-Out Past Days)
+      function getCalAvailabilityStore(srvRole) {
+        if (srvRole === 'backup') {
+          if (!state.backupAvailability || typeof state.backupAvailability !== 'object') state.backupAvailability = {};
+          return state.backupAvailability;
+        }
+        return state.availability;
+      }
+
+      function getCalPlayerSlotEntry(srvRole, day, slotKey, playerId) {
+        const store = getCalAvailabilityStore(srvRole);
+        const raw = store?.[day]?.[slotKey]?.[playerId];
+        return normalizeSlotEntry(raw);
+      }
+
       function renderCalendar() {
-        const grid = document.getElementById('calendarGrid'), todayName = getTodayDayName(), slots = getSlots();
+        const grid = document.getElementById('calendarGrid'), todayName = getTodayDayName(), todayIdx = DAYS.indexOf(todayName);
+        const srvRole = calendarServerRole === 'backup' ? 'backup' : 'primary';
+        const dsDef = getDualServerState('evening');
+        const primaryName = dsDef.primary.name || 'Free Fire Esport';
+        const backupName = dsDef.backup.name || 'Akashi Gaming';
+
+        const pBtn = document.getElementById('calSrvPrimaryBtn');
+        const bBtn = document.getElementById('calSrvBackupBtn');
+        const hintEl = document.getElementById('calServerInfoHint');
+        if (pBtn) pBtn.textContent = `1. ${primaryName}`;
+        if (bBtn) bBtn.textContent = `2. ${backupName}`;
+        document.querySelectorAll('.cal-srv-btn').forEach((b) => {
+          const act = b.dataset.calSrv === srvRole;
+          b.className = `cal-srv-btn px-4 py-1.5 rounded-lg text-xs font-bold transition ${act ? 'bg-accent text-white shadow-sm' : 'text-slate-400 hover:text-white'}`;
+        });
+
+        // Slots displayed for the selected calendar server
+        const calSlotKeys = srvRole === 'backup'
+          ? (getSlotServerConfig('extra').enabled ? ['evening', 'extra'] : ['evening'])
+          : getActiveSlotKeys();
+
+        if (hintEl) {
+          hintEl.textContent = srvRole === 'backup'
+            ? `🏆 ${backupName} — Planning indépendant (20h30)`
+            : `🏆 ${primaryName} — Planning principal`;
+        }
+
+        const unbarredByFreshReset = state.weekResetDay && state.weekResetDay === todayName;
         grid.innerHTML = '';
-        DAYS.forEach((day) => {
+
+        DAYS.forEach((day, dayIdx) => {
           const isToday = day === todayName;
-          const banInfo = getTeamBanDayInfo(day);
-          const isBannedDay = !!banInfo;
+          const isPastDay = !unbarredByFreshReset && dayIdx < todayIdx;
+          const banInfo = srvRole === 'primary' ? getTeamBanDayInfo(day) : null;
+          const isBackupBanned = srvRole === 'backup' && calSlotKeys.every((sk) => getServerState(sk, 'backup').status === 'banned');
+          const isBannedDay = !!banInfo || isBackupBanned;
+          const isLockedDay = isPastDay || isBannedDay;
+
           const card = document.createElement('div');
-          card.className = `hud-card p-4 ${isBannedDay ? 'border-accent/70 bg-accent/5 opacity-80' : (isToday ? 'ring-1 ring-accent/60' : '')}`;
+          card.className = `hud-card p-4 ${isPastDay ? 'opacity-55 border-white/5 bg-hudcard/60' : (isBannedDay ? 'border-accent/70 bg-accent/5 opacity-80' : (isToday ? 'ring-1 ring-accent/60' : ''))}`;
           let html = '';
-          ['afternoon', 'evening'].forEach((slotKey) => {
-            const slot = slots[slotKey];
-            const presentCount = state.roster.filter((p) => getPlayerSlotEntry(day, slotKey, p.id).status === 'present').length;
-            const myStatus = getPlayerSlotEntry(day, slotKey, state.activePlayerId).status;
+
+          calSlotKeys.forEach((slotKey) => {
+            const dsSlot = getDualServerState(slotKey);
+            const srvCfg = dsSlot[srvRole];
+            const slot = parseTimeToSlot(slotKey, srvCfg.startTime, srvCfg);
+            const presentCount = state.roster.filter((p) => getCalPlayerSlotEntry(srvRole, day, slotKey, p.id).status === 'present').length;
+            const myStatus = getCalPlayerSlotEntry(srvRole, day, slotKey, state.activePlayerId).status;
             const alertMissing = presentCount < 4, isFullForMe = myStatus !== 'present' && presentCount >= 4;
             const pills = state.roster.map((p) => {
-              const entry = getPlayerSlotEntry(day, slotKey, p.id), st = entry.status;
+              const entry = getCalPlayerSlotEntry(srvRole, day, slotKey, p.id), st = entry.status;
               const dot = st === 'present' ? '🟢' : st === 'sub' ? '🟡' : '🔴';
-              const cls = isBannedDay
+              const cls = isLockedDay
                 ? 'bg-white/5 border-white/10 text-slate-500 line-through opacity-50'
                 : (st === 'present' ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400' : st === 'sub' ? 'bg-amberpro/15 border-amberpro/30 text-amberpro' : 'bg-white/5 border-white/10 text-slate-500 line-through');
               const mapTag = (st !== 'absent' && entry.mapCount && entry.mapCount !== 'Toutes les maps') ? ` (${entry.mapCount})` : '';
               return `<span class="px-2 py-0.5 rounded border text-[11px] font-semibold ${cls}">${dot} ${p.name}${mapTag}</span>`;
             }).join('');
+
             html += `
-              <div class="hud-inner p-3 space-y-2.5 ${isBannedDay ? 'border-accent/60 bg-accent/10' : (alertMissing ? 'border-accent/45' : '')}">
+              <div class="hud-inner p-3 space-y-2.5 ${isBannedDay ? 'border-accent/60 bg-accent/10' : (isPastDay ? 'border-white/5' : (alertMissing ? 'border-accent/45' : ''))}">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <div class="text-xs font-extrabold ${isBannedDay ? 'line-through text-red-300/80' : 'text-white'}">${slotKey === 'afternoon' ? '☀️' : '🌙'} ${slot.short} <span class="text-slate-400 font-normal">(${slot.label})</span></div>
-                    <div class="font-mono text-[11px] ${isBannedDay ? 'text-accent font-extrabold' : (alertMissing ? 'text-accent font-bold' : 'text-emerald-400 font-bold')}">${isBannedDay ? '🚫 Pas de scrim (Banni)' : `${presentCount}/4 titulaires`}</div>
+                    <div class="text-xs font-extrabold ${isLockedDay ? 'line-through text-slate-400' : 'text-white'}">${slotKey === 'afternoon' ? '☀️' : '🌙'} ${slot.short} <span class="text-slate-400 font-normal">(${slot.label})</span></div>
+                    <div class="font-mono text-[11px] ${isBannedDay ? 'text-accent font-extrabold' : (isPastDay ? 'text-slate-500' : (alertMissing ? 'text-accent font-bold' : 'text-emerald-400 font-bold'))}">${isPastDay ? '✓ Journée terminée' : (isBannedDay ? '🚫 Pas de scrim (Banni)' : `${presentCount}/4 titulaires`)}</div>
                   </div>
                   <div class="flex gap-1">
-                    <button data-day="${day}" data-slot="${slotKey}" data-status="present" ${(isFullForMe || isBannedDay) ? 'disabled' : ''} class="cal-status-btn px-2.5 py-1 rounded-md text-xs font-bold border transition ${isBannedDay ? 'bg-hudpanel border-white/10 text-slate-600 cursor-not-allowed opacity-50' : (myStatus === 'present' ? 'bg-emerald-600 border-emerald-400 text-white' : isFullForMe ? 'bg-hudpanel border-white/10 text-slate-500 cursor-not-allowed' : 'bg-hudpanel border-white/10 text-slate-400 hover:text-white')}">${isBannedDay ? '🚫' : (isFullForMe ? 'Complet (4/4)' : '🟢')}</button>
-                    <button data-day="${day}" data-slot="${slotKey}" data-status="sub" ${isBannedDay ? 'disabled' : ''} class="cal-status-btn px-2.5 py-1 rounded-md text-xs font-bold border transition ${isBannedDay ? 'bg-hudpanel border-white/10 text-slate-600 cursor-not-allowed opacity-50' : (myStatus === 'sub' ? 'bg-amberpro border-amber-300 text-black' : 'bg-hudpanel border-white/10 text-slate-400 hover:text-white')}">🟡</button>
-                    <button data-day="${day}" data-slot="${slotKey}" data-status="absent" ${isBannedDay ? 'disabled' : ''} class="cal-status-btn px-2.5 py-1 rounded-md text-xs font-bold border transition ${isBannedDay ? 'bg-hudpanel border-white/10 text-slate-600 cursor-not-allowed opacity-50' : (myStatus === 'absent' ? 'bg-accent border-red-400 text-white' : 'bg-hudpanel border-white/10 text-slate-400 hover:text-white')}">🔴</button>
+                    <button data-day="${day}" data-slot="${slotKey}" data-status="present" ${(isFullForMe || isLockedDay) ? 'disabled' : ''} class="cal-status-btn px-2.5 py-1 rounded-md text-xs font-bold border transition ${isLockedDay ? 'bg-hudpanel border-white/10 text-slate-600 cursor-not-allowed opacity-50' : (myStatus === 'present' ? 'bg-emerald-600 border-emerald-400 text-white' : isFullForMe ? 'bg-hudpanel border-white/10 text-slate-500 cursor-not-allowed' : 'bg-hudpanel border-white/10 text-slate-400 hover:text-white')}">${isBannedDay ? '🚫' : (isPastDay ? '✓' : (isFullForMe ? 'Complet (4/4)' : '🟢'))}</button>
+                    <button data-day="${day}" data-slot="${slotKey}" data-status="sub" ${isLockedDay ? 'disabled' : ''} class="cal-status-btn px-2.5 py-1 rounded-md text-xs font-bold border transition ${isLockedDay ? 'bg-hudpanel border-white/10 text-slate-600 cursor-not-allowed opacity-50' : (myStatus === 'sub' ? 'bg-amberpro border-amber-300 text-black' : 'bg-hudpanel border-white/10 text-slate-400 hover:text-white')}">🟡</button>
+                    <button data-day="${day}" data-slot="${slotKey}" data-status="absent" ${isLockedDay ? 'disabled' : ''} class="cal-status-btn px-2.5 py-1 rounded-md text-xs font-bold border transition ${isLockedDay ? 'bg-hudpanel border-white/10 text-slate-600 cursor-not-allowed opacity-50' : (myStatus === 'absent' ? 'bg-accent border-red-400 text-white' : 'bg-hudpanel border-white/10 text-slate-400 hover:text-white')}">🔴</button>
                   </div>
                 </div>
-                ${isBannedDay
-                  ? `<div class="rounded bg-accent/20 border border-accent/50 px-2.5 py-1.5 text-[11px] font-bold text-red-200">🚫 Pas de scrim — ${escapeHtml(banInfo.reason)}${banInfo.details ? ` <span class="block text-[10px] font-normal text-red-200/80 mt-0.5">⚖️ ${escapeHtml(banInfo.details)}</span>` : ''}</div>`
-                  : (alertMissing ? '<div class="rounded bg-accent/15 border border-accent/35 px-2.5 py-1 text-[11px] font-bold text-accent">⚠️ Moins de 4 titulaires confirmés</div>' : '')}
+                ${isBannedDay && !isPastDay
+                  ? `<div class="rounded bg-accent/20 border border-accent/50 px-2.5 py-1.5 text-[11px] font-bold text-red-200">🚫 Pas de scrim — ${escapeHtml(banInfo ? banInfo.reason : 'Serveur banni')}${banInfo && banInfo.details ? ` <span class="block text-[10px] font-normal text-red-200/80 mt-0.5">⚖️ ${escapeHtml(banInfo.details)}</span>` : ''}</div>`
+                  : (!isLockedDay && alertMissing ? '<div class="rounded bg-accent/15 border border-accent/35 px-2.5 py-1 text-[11px] font-bold text-accent">⚠️ Moins de 4 titulaires confirmés</div>' : '')}
                 <div class="flex flex-wrap gap-1.5">${pills}</div>
               </div>`;
           });
+
+          const headerBadge = isPastDay
+            ? `<span class="px-2.5 py-0.5 rounded-full bg-white/10 text-slate-400 font-mono text-[10px] font-extrabold uppercase tracking-wider">✓ JOUR PASSÉ</span>`
+            : (isBannedDay
+              ? `<span class="px-2.5 py-0.5 rounded-full bg-accent text-white font-mono text-[10px] font-extrabold uppercase tracking-wider">🚫 BANNI (${banInfo ? banInfo.total : 3} JOURS)${banInfo ? ` • Jour ${banInfo.index}/${banInfo.total}` : ''}</span>`
+              : '');
+
           card.innerHTML = `
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <div class="font-esport text-2xl font-extrabold flex items-center gap-2 ${isBannedDay ? 'line-through text-red-300' : 'text-white'}">${day} ${isToday ? '<span class="no-underline text-[10px] font-sans font-extrabold uppercase px-2 py-0.5 rounded bg-accent text-white">Aujourd\'hui</span>' : ''}</div>
-              ${isBannedDay ? `<span class="px-2.5 py-0.5 rounded-full bg-accent text-white font-mono text-[10px] font-extrabold uppercase tracking-wider">🚫 BANNI (${banInfo.total} JOURS) • Jour ${banInfo.index}/${banInfo.total}</span>` : ''}
+              <div class="font-esport text-2xl font-extrabold flex items-center gap-2 ${isPastDay ? 'line-through text-slate-400' : (isBannedDay ? 'line-through text-red-300' : 'text-white')}">${day} ${isToday ? '<span class="no-underline text-[10px] font-sans font-extrabold uppercase px-2 py-0.5 rounded bg-accent text-white">Aujourd\'hui</span>' : ''}</div>
+              ${headerBadge}
             </div>
             <div class="space-y-3">${html}</div>`;
           grid.appendChild(card);
@@ -3515,23 +3814,32 @@
 
         grid.querySelectorAll('.cal-status-btn').forEach((btn) => btn.addEventListener('click', async () => {
           if (btn.disabled) return;
-          if (isSpectator) { sfx.error(); return toast('👁️ Mode Spectateur — Choisis un profil pour voter'); }
-          const { day, slot, status } = btn.dataset, curSt = getPlayerSlotEntry(day, slot, state.activePlayerId).status;
-          if (isHardLockedForPlayer(day, slot, false)) { sfx.error(); return toast('🔒 Check-in verrouillé (H-45 atteint) — Contacte l\'Admin dans le Support'); }
-          if (status === 'present' && curSt !== 'present' && !(await canConfirmStarterInFirestore(day, slot, state.activePlayerId))) { sfx.error(); return; }
-          if (!state.availability[day]) state.availability[day] = { afternoon: {}, evening: {} };
-          if (!state.availability[day][slot]) state.availability[day][slot] = {};
+          if (isSpectator || !state.activePlayerId) { sfx.error(); return toast('👁️ Connecte ton profil pour voter'); }
+          const { day, slot, status } = btn.dataset;
+          const curSt = getCalPlayerSlotEntry(srvRole, day, slot, state.activePlayerId).status;
+          if (isHardLockedForPlayer(day, slot, false)) { sfx.error(); return toast('🔒 Inscriptions verrouillées (45 min avant)'); }
+
+          const store = getCalAvailabilityStore(srvRole);
+          if (!store[day]) store[day] = { afternoon: {}, evening: {}, extra: {} };
+          if (!store[day][slot]) store[day][slot] = {};
+
+          if (srvRole === 'primary' && status === 'present' && curSt !== 'present' && !(await canConfirmStarterInFirestore(day, slot, state.activePlayerId))) { sfx.error(); return; }
+          if (srvRole === 'backup' && status === 'present' && curSt !== 'present') {
+            const cnt = state.roster.filter((p) => p.id !== state.activePlayerId && getCalPlayerSlotEntry('backup', day, slot, p.id).status === 'present').length;
+            if (cnt >= 4) { sfx.error(); return toast('🔒 Complet (4/4)'); }
+          }
+
           const chosenMaps = getSelectedMapLabel();
           if (status === 'absent') {
-            delete state.availability[day][slot][state.activePlayerId];
-            if (curSt === 'present') promoteFirstSubIfNeeded(day, slot);
+            delete store[day][slot][state.activePlayerId];
+            if (srvRole === 'primary' && curSt === 'present') promoteFirstSubIfNeeded(day, slot);
           } else {
-            state.availability[day][slot][state.activePlayerId] = { status, mapCount: chosenMaps, confirmedAt: Date.now() };
-            if (curSt === 'present' && status === 'sub') promoteFirstSubIfNeeded(day, slot);
+            store[day][slot][state.activePlayerId] = { status, mapCount: chosenMaps, confirmedAt: Date.now() };
+            if (srvRole === 'primary' && curSt === 'present' && status === 'sub') promoteFirstSubIfNeeded(day, slot);
           }
           status === 'present' ? sfx.confirm() : sfx.click();
           saveData(); renderCalendar(); renderDashboard();
-          toast(`Statut mis à jour (${day} ${getSlots()[slot].short})`);
+          toast(`Statut mis à jour (${day} • ${srvRole === 'backup' ? backupName : primaryName})`);
         }));
       }
 
@@ -4329,20 +4637,27 @@
           const newStatus = btn.dataset.dcStatus;
           forceShowDiscordCheckinEdit = false;
           const info = getUpcomingSlotInfo();
+          const ds = getDualServerState(info.slotKey);
+          const activeRole = ds.activeServer;
           const activeP = state.roster.find((p) => p.id === state.activePlayerId);
           const author = activeP ? activeP.name : (isAdmin ? 'Admin' : 'Joueur');
           const now = new Date();
           const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-          state.discordCheckin = {
+          const dcPayload = {
             slotId: getCurrentLobbySlotId(info.slotKey),
             status: newStatus,
             updatedBy: author,
             updatedAt: timeStr,
             updatedTs: Date.now()
           };
+          setServerState(info.slotKey, activeRole, {
+            status: newStatus === 'failed' ? 'missed_checkin' : 'active',
+            reason: newStatus === 'failed' ? 'Check-in Discord raté — Hors Top 12' : '',
+            discordCheckin: dcPayload
+          });
           await saveData();
-          if (newStatus === 'passed') { sfx.confirm(); toast('✅ Check-in Discord validé (Top 12) !'); }
-          else if (newStatus === 'failed') { sfx.error(); toast('❌ Check-in Discord raté — Pas de scrim sur ce créneau'); }
+          if (newStatus === 'passed') { sfx.confirm(); toast(`✅ ${ds[activeRole].name} — Scrim confirmé (Top 12) !`); }
+          else if (newStatus === 'failed') { sfx.error(); toast(`❌ ${ds[activeRole].name} — Check-in Discord raté (Hors Top 12)`); }
           else { sfx.click(); toast('⏳ Check-in Discord remis en attente'); }
           renderDashboard();
           renderResults();
@@ -4480,23 +4795,107 @@
         copyText(`🔑 ACCÈS LOBBY ITREIGN\n• ID Salle : ${rid}\n• MDP : ${pwd}\n• Teamcode : ${tc}`, '🔑 Tous les codes copiés !');
       });
 
+      function syncServersCatalogUI() {
+        const list = getServersList();
+        const dl = document.getElementById('organizerServerSuggestions');
+        if (dl) dl.innerHTML = list.map((s) => `<option value="${escapeHtml(s)}"></option>`).join('');
+
+        const qSel = document.getElementById('quickSwitchServerSelect');
+        if (qSel) {
+          const prev = qSel.value;
+          qSel.innerHTML = list.map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+          if (list.includes(prev)) qSel.value = prev;
+        }
+
+        const catBox = document.getElementById('serversCatalogList');
+        if (catBox) {
+          catBox.innerHTML = list.map((s) => `
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-hudpanel border border-white/10 text-xs font-bold text-white">
+              <span>🏆 ${escapeHtml(s)}</span>
+              ${list.length > 1 ? `<button type="button" data-del-server="${escapeHtml(s)}" class="del-server-btn text-slate-400 hover:text-accent text-[10px] font-bold" title="Supprimer">✕</button>` : ''}
+            </span>`).join('');
+          catBox.querySelectorAll('.del-server-btn').forEach((b) => b.addEventListener('click', async () => {
+            if (!isAdmin) return;
+            const target = b.dataset.delServer;
+            state.serversList = getServersList().filter((x) => x !== target);
+            await saveData(); sfx.cancel(); syncServersCatalogUI();
+            toast(`Serveur « ${target} » retiré du catalogue`);
+          }));
+        }
+      }
+
+      async function addServerToCatalog(rawName) {
+        if (!isAdmin) return false;
+        const name = (rawName || '').trim();
+        if (!name) return false;
+        const list = getServersList();
+        if (!list.includes(name)) {
+          state.serversList = [...list, name];
+          await saveData();
+        }
+        syncServersCatalogUI();
+        return true;
+      }
+
+      document.getElementById('addServerCatalogBtn').addEventListener('click', async () => {
+        const inp = document.getElementById('newServerCatalogInput');
+        if (await addServerToCatalog(inp.value)) {
+          const added = inp.value.trim();
+          inp.value = '';
+          sfx.confirm();
+          toast(`🏆 Serveur « ${added} » ajouté au catalogue !`);
+        }
+      });
+
+      document.getElementById('quickAddServerBtn').addEventListener('click', async () => {
+        const inp = document.getElementById('quickAddServerInput');
+        const val = inp.value.trim();
+        if (await addServerToCatalog(val)) {
+          document.getElementById('quickSwitchServerSelect').value = val;
+          inp.value = '';
+          sfx.confirm();
+          toast(`🏆 Serveur « ${val} » ajouté !`);
+        }
+      });
+
+      document.getElementById('toggleSlot3Btn').addEventListener('click', () => {
+        sfx.click();
+        const box = document.getElementById('slot3ConfigBox');
+        const willShow = box.classList.contains('hidden');
+        box.classList.toggle('hidden', !willShow);
+        if (willShow) document.getElementById('slot3EnabledInput').checked = true;
+      });
+
       // Admin Servers & Scrim Times Modal
       document.getElementById('openScrimTimesBtn').addEventListener('click', () => {
         if (!isAdmin) return;
         sfx.click();
+        syncServersCatalogUI();
         const s1 = getSlotServerConfig('afternoon');
         const s2 = getSlotServerConfig('evening');
+        const s3 = getSlotServerConfig('extra');
+
+        document.getElementById('slot1EnabledInput').checked = s1.enabled;
         document.getElementById('slot1ServerInput').value = s1.name;
         document.getElementById('slot1RegInput').value = s1.regTime;
         document.getElementById('slot1DcInput').value = s1.discordCheckinTime;
         document.getElementById('slot1TimeInput').value = s1.startTime;
         document.getElementById('slot1MapsInput').value = s1.maps.join(', ');
 
+        document.getElementById('slot2EnabledInput').checked = s2.enabled;
         document.getElementById('slot2ServerInput').value = s2.name;
         document.getElementById('slot2RegInput').value = s2.regTime;
         document.getElementById('slot2DcInput').value = s2.discordCheckinTime;
         document.getElementById('slot2TimeInput').value = s2.startTime;
         document.getElementById('slot2MapsInput').value = s2.maps.join(', ');
+
+        document.getElementById('slot3EnabledInput').checked = s3.enabled;
+        document.getElementById('slot3ServerInput').value = s3.name;
+        document.getElementById('slot3RegInput').value = s3.regTime;
+        document.getElementById('slot3DcInput').value = s3.discordCheckinTime;
+        document.getElementById('slot3TimeInput').value = s3.startTime;
+        document.getElementById('slot3MapsInput').value = s3.maps.join(', ');
+        document.getElementById('slot3ConfigBox').classList.toggle('hidden', !s3.enabled);
 
         document.getElementById('bannedServerNoteInput').value = state.bannedServerNote || '';
         document.getElementById('scrimTimesModal').classList.remove('hidden');
@@ -4508,47 +4907,69 @@
           const arr = (str || '').split(',').map((x) => x.trim()).filter(Boolean);
           return arr.length ? arr : fallback;
         };
+        const e1 = document.getElementById('slot1EnabledInput').checked;
+        const e2 = document.getElementById('slot2EnabledInput').checked;
+        const e3 = document.getElementById('slot3EnabledInput').checked;
+        if (!e1 && !e2 && !e3) { sfx.error(); return toast('Active au moins 1 créneau dans la journée'); }
+
         const s1Start = document.getElementById('slot1TimeInput').value || '15:00';
         const s2Start = document.getElementById('slot2TimeInput').value || '20:30';
+        const s3Start = document.getElementById('slot3TimeInput').value || '22:30';
+        const n1 = document.getElementById('slot1ServerInput').value.trim() || 'Free Fire Esport';
+        const n2 = document.getElementById('slot2ServerInput').value.trim() || 'Akashi Gaming';
+        const n3 = document.getElementById('slot3ServerInput').value.trim() || 'Akashi Gaming';
+
+        state.serversList = [...new Set([...getServersList(), n1, n2, ...(e3 ? [n3] : [])])];
         state.scrimTimes = { slot1: s1Start, slot2: s2Start };
         state.scrimServers = {
           afternoon: {
-            name: document.getElementById('slot1ServerInput').value.trim() || 'Free Fire Esport',
+            enabled: e1,
+            name: n1,
             regTime: document.getElementById('slot1RegInput').value || '13:30',
             discordCheckinTime: document.getElementById('slot1DcInput').value || '14:00',
             startTime: s1Start,
             maps: parseMaps(document.getElementById('slot1MapsInput').value, DEFAULT_SCRIM_SERVERS.afternoon.maps)
           },
           evening: {
-            name: document.getElementById('slot2ServerInput').value.trim() || 'Akashi Gaming',
+            enabled: e2,
+            name: n2,
             regTime: document.getElementById('slot2RegInput').value || '18:30',
             discordCheckinTime: document.getElementById('slot2DcInput').value || '19:35',
             startTime: s2Start,
             maps: parseMaps(document.getElementById('slot2MapsInput').value, DEFAULT_SCRIM_SERVERS.evening.maps)
+          },
+          extra: {
+            enabled: e3,
+            name: n3,
+            regTime: document.getElementById('slot3RegInput').value || '21:00',
+            discordCheckinTime: document.getElementById('slot3DcInput').value || '21:45',
+            startTime: s3Start,
+            maps: parseMaps(document.getElementById('slot3MapsInput').value, DEFAULT_SCRIM_SERVERS.extra.maps)
           }
         };
         state.bannedServerNote = document.getElementById('bannedServerNoteInput').value.trim();
+        if (dashSlotMode !== 'auto' && !getActiveSlotKeys().includes(dashSlotMode)) dashSlotMode = 'auto';
         await saveData();
         document.getElementById('scrimTimesModal').classList.add('hidden');
         sfx.confirm(); renderDashboard(); renderCalendar(); renderResults();
-        toast(`🕒 Serveurs & horaires synchronisés (${state.scrimServers.afternoon.name} / ${state.scrimServers.evening.name})`);
+        toast('🕒 Serveurs, créneaux & horaires synchronisés !');
       });
 
       document.getElementById('quickSwitchServerBtn').addEventListener('click', async () => {
         if (!isAdmin) return;
         const slotKey = document.getElementById('cancelSlotSelect').value;
-        const newServer = document.getElementById('quickSwitchServerInput').value.trim();
-        if (!newServer) { sfx.error(); return toast('Indique le nom du nouveau serveur'); }
+        const newServer = document.getElementById('quickSwitchServerSelect').value.trim();
+        if (!newServer) { sfx.error(); return toast('Sélectionne un serveur'); }
         const oldServer = getSlotServerConfig(slotKey).name;
         if (!state.scrimServers) state.scrimServers = JSON.parse(JSON.stringify(DEFAULT_SCRIM_SERVERS));
-        state.scrimServers[slotKey] = { ...getSlotServerConfig(slotKey), name: newServer };
+        state.scrimServers[slotKey] = { ...getSlotServerConfig(slotKey), enabled: true, name: newServer };
         if (state.teamBan?.active) {
           state.bannedServerNote = `🚫 Banni sur ${oldServer} (3j) — Actif sur ${newServer}`;
           state.teamBan = { active: false, startDate: '', dates: [], days: [], reason: '', details: '' };
         }
-        if (!state.scrimCancelled) state.scrimCancelled = { afternoon: false, evening: false };
-        if (!state.cancelReason) state.cancelReason = { afternoon: '', evening: '' };
-        if (!state.cancelDetails) state.cancelDetails = { afternoon: '', evening: '' };
+        if (!state.scrimCancelled) state.scrimCancelled = { afternoon: false, evening: false, extra: false };
+        if (!state.cancelReason) state.cancelReason = { afternoon: '', evening: '', extra: '' };
+        if (!state.cancelDetails) state.cancelDetails = { afternoon: '', evening: '', extra: '' };
         state.scrimCancelled[slotKey] = false;
         state.cancelReason[slotKey] = '';
         state.cancelDetails[slotKey] = '';
@@ -4562,10 +4983,35 @@
       function openScrimCancelModal() {
         if (!isAdmin) return;
         sfx.click();
+        syncServersCatalogUI();
         const info = getUpcomingSlotInfo();
-        document.getElementById('cancelSlotSelect').value = info.slotKey;
-        const existingReason = (state.teamBan?.active ? state.teamBan.reason : state.cancelReason?.[info.slotKey]) || '';
-        const existingDetails = (state.teamBan?.active ? state.teamBan.details : state.cancelDetails?.[info.slotKey]) || '';
+        const slots = getSlots();
+        const cancelSel = document.getElementById('cancelSlotSelect');
+        cancelSel.innerHTML = getActiveSlotKeys().map((k) => {
+          const icon = k === 'afternoon' ? '☀️' : k === 'evening' ? '🌙' : '🔥';
+          return `<option value="${k}">${icon} ${slots[k].short} — ${escapeHtml(slots[k].serverName)}</option>`;
+        }).join('');
+        cancelSel.value = getActiveSlotKeys().includes(info.slotKey) ? info.slotKey : getActiveSlotKeys()[0];
+        // Admin Exclusive: Force Server 1 / Server 2 / Auto
+        const ds = getDualServerState(cancelSel.value);
+        const srvTargetSel = document.getElementById('cancelServerTargetSelect');
+        if (srvTargetSel) {
+          srvTargetSel.innerHTML = `
+            <option value="primary">1. ${escapeHtml(ds.primary.name)}</option>
+            <option value="backup">2. ${escapeHtml(ds.backup.name)}</option>`;
+          srvTargetSel.value = ds.activeServer;
+        }
+        const forceSel = document.getElementById('adminForceServerSelect');
+        if (forceSel) {
+          forceSel.innerHTML = `
+            <option value="auto">🤖 Automatique (Serveur 1 ➔ bascule auto sur Serveur 2 si banni)</option>
+            <option value="primary">1️⃣ Forcer Serveur 1 (${escapeHtml(ds.primary.name)})</option>
+            <option value="backup">2️⃣ Forcer Serveur 2 (${escapeHtml(ds.backup.name)})</option>`;
+          forceSel.value = ds.adminForcedRole || 'auto';
+        }
+
+        const existingReason = getServerState(cancelSel.value, ds.activeServer).reason || '';
+        const existingDetails = getServerState(cancelSel.value, ds.activeServer).details || '';
         const presetSel = document.getElementById('cancelReasonPreset');
         const presetVals = Array.from(presetSel.options).map((o) => o.value);
         if (existingReason && !presetVals.includes(existingReason)) {
@@ -4582,6 +5028,22 @@
         document.getElementById('scrimCancelModal').classList.remove('hidden');
       }
 
+      // Admin Exclusive: Manual Server Override Listener
+      document.getElementById('applyAdminForceServerBtn').addEventListener('click', async () => {
+        if (!isAdmin) return;
+        const slotKey = document.getElementById('cancelSlotSelect').value;
+        const mode = document.getElementById('adminForceServerSelect').value;
+        if (!state.dualServers) state.dualServers = JSON.parse(JSON.stringify(DEFAULT_DUAL_SERVERS));
+        const ds = getDualServerState(slotKey);
+        ds.adminForcedRole = (mode === 'primary' || mode === 'backup') ? mode : null;
+        state.dualServers[slotKey] = ds;
+        forceShowDiscordCheckinEdit = false;
+        await saveData();
+        document.getElementById('scrimCancelModal').classList.add('hidden');
+        sfx.confirm(); renderDashboard(); renderCalendar(); renderResults();
+        toast(mode === 'auto' ? '🤖 Mode serveur Automatique activé' : `🛡️ Affichage forcé sur ${ds[mode].name}`);
+      });
+
       document.getElementById('openScrimCancelBtn').addEventListener('click', openScrimCancelModal);
       document.getElementById('bannerManageScrimBtn').addEventListener('click', openScrimCancelModal);
       document.getElementById('cancelReasonPreset').addEventListener('change', (e) => {
@@ -4594,14 +5056,12 @@
       document.getElementById('scrimCancelForm').addEventListener('submit', async (e) => {
         e.preventDefault(); if (!isAdmin) return;
         const slotKey = document.getElementById('cancelSlotSelect').value;
+        const ds = getDualServerState(slotKey);
+        const targetRole = document.getElementById('cancelServerTargetSelect')?.value || ds.activeServer;
         const preset = document.getElementById('cancelReasonPreset').value;
         const reason = preset === 'custom' ? (document.getElementById('cancelReasonCustom').value.trim() || 'Scrim annulé par l\'Admin') : preset;
         const details = document.getElementById('cancelDetailsInput').value.trim();
         const apply3DayBan = document.getElementById('cancelApply3DayBan').checked || reason === 'Team banni pendant 3 jours';
-
-        if (!state.scrimCancelled) state.scrimCancelled = { afternoon: false, evening: false };
-        if (!state.cancelReason) state.cancelReason = { afternoon: '', evening: '' };
-        if (!state.cancelDetails) state.cancelDetails = { afternoon: '', evening: '' };
 
         if (apply3DayBan) {
           const todayIdx = DAYS.indexOf(getTodayDayName());
@@ -4610,43 +5070,49 @@
             const d = new Date(); d.setDate(d.getDate() + offset);
             return d.toISOString().slice(0, 10);
           });
-          state.teamBan = { active: true, startDate: banDates[0], dates: banDates, days: banDays, reason, details };
-          state.scrimCancelled = { afternoon: true, evening: true };
-          state.cancelReason = { afternoon: reason, evening: reason };
-          state.cancelDetails = { afternoon: details, evening: details };
+          if (targetRole === 'primary') {
+            state.teamBan = { active: true, startDate: banDates[0], dates: banDates, days: banDays, reason, details };
+            ['afternoon', 'evening', 'extra'].forEach((sk) => setServerState(sk, 'primary', { status: 'banned', reason, details }));
+          } else {
+            setServerState(slotKey, 'backup', { status: 'banned', reason, details });
+          }
         } else {
-          state.scrimCancelled[slotKey] = true;
-          state.cancelReason[slotKey] = reason;
-          state.cancelDetails[slotKey] = details;
+          setServerState(slotKey, targetRole, { status: 'cancelled', reason, details });
         }
 
         await saveData();
         document.getElementById('scrimCancelModal').classList.add('hidden');
-        sfx.sanction(); renderDashboard(); renderCalendar();
-        toast(apply3DayBan ? `🚫 Ban 3 jours appliqué (${state.teamBan.days.join(', ')})` : `🚫 Pas de scrim activé (${getSlots()[slotKey].short})`);
+        sfx.sanction(); renderDashboard(); renderCalendar(); renderResults();
+        toast(apply3DayBan ? `🚫 Ban 3 jours appliqué sur ${ds[targetRole].name}` : `🚫 Pas de scrim sur ${ds[targetRole].name} (${getSlots()[slotKey].short})`);
       });
 
       document.getElementById('reactivateScrimBtn').addEventListener('click', async () => {
         if (!isAdmin) return;
         const slotKey = document.getElementById('cancelSlotSelect').value;
-        if (!state.scrimCancelled) state.scrimCancelled = { afternoon: false, evening: false };
-        if (!state.cancelReason) state.cancelReason = { afternoon: '', evening: '' };
-        if (!state.cancelDetails) state.cancelDetails = { afternoon: '', evening: '' };
-        const wasBanned = !!(state.teamBan && state.teamBan.active);
+        const ds = getDualServerState(slotKey);
+        const targetRole = document.getElementById('cancelServerTargetSelect')?.value || ds.activeServer;
+        const wasBanned = !!(targetRole === 'primary' && state.teamBan && state.teamBan.active);
         if (wasBanned) {
           state.teamBan = { active: false, startDate: '', dates: [], days: [], reason: '', details: '' };
-          state.scrimCancelled = { afternoon: false, evening: false };
-          state.cancelReason = { afternoon: '', evening: '' };
-          state.cancelDetails = { afternoon: '', evening: '' };
+          ['afternoon', 'evening', 'extra'].forEach((sk) => setServerState(sk, 'primary', {
+            status: 'active', reason: '', details: '',
+            discordCheckin: { slotId: getCurrentLobbySlotId(sk), status: 'pending', updatedBy: '', updatedAt: '', updatedTs: 0 }
+          }));
         } else {
+          setServerState(slotKey, targetRole, {
+            status: 'active', reason: '', details: '',
+            discordCheckin: { slotId: getCurrentLobbySlotId(slotKey), status: 'pending', updatedBy: '', updatedAt: '', updatedTs: 0 }
+          });
+        }
+        if (targetRole === 'primary' && state.scrimCancelled) {
           state.scrimCancelled[slotKey] = false;
-          state.cancelReason[slotKey] = '';
-          state.cancelDetails[slotKey] = '';
+          if (state.cancelReason) state.cancelReason[slotKey] = '';
+          if (state.cancelDetails) state.cancelDetails[slotKey] = '';
         }
         await saveData();
         document.getElementById('scrimCancelModal').classList.add('hidden');
-        sfx.confirm(); renderDashboard(); renderCalendar();
-        toast(wasBanned ? '✅ Ban 3 jours levé & Scrims réactivés !' : `✅ Scrim réactivé (${getSlots()[slotKey].short})`);
+        sfx.confirm(); renderDashboard(); renderCalendar(); renderResults();
+        toast(`✅ ${ds[targetRole].name} réactivé (${getSlots()[slotKey].short})`);
       });
 
       document.getElementById('openShareBtnHero').addEventListener('click', () => {
@@ -4696,9 +5162,14 @@
         if (document.getElementById('resetPwdInput').value !== (state.resetPassword || 'RESET-ITREIGN')) { sfx.error(); return document.getElementById('resetConfirmError').classList.remove('hidden'); }
         document.getElementById('resetConfirmModal').classList.add('hidden');
         if (pendingResetAction === 'week') {
-          DAYS.forEach((d) => (state.availability[d] = { afternoon: {}, evening: {} }));
+          DAYS.forEach((d) => {
+            state.availability[d] = { afternoon: {}, evening: {}, extra: {} };
+            if (!state.backupAvailability) state.backupAvailability = {};
+            state.backupAvailability[d] = { afternoon: {}, evening: {}, extra: {} };
+          });
+          state.weekResetDay = getTodayDayName();
           state.lobbyAccess = { slotId: '', roomId: '', roomPwd: '', teamcode: '', updatedBy: '', updatedAt: '', updatedTs: 0 };
-          await saveData(); renderCalendar(); renderDashboard(); sfx.cancel(); toast('🔄 Semaine réinitialisée');
+          await saveData(); renderCalendar(); renderDashboard(); sfx.cancel(); toast('🔄 Nouvelle semaine lancée — Tous les jours débarrés !');
         } else if (pendingResetAction === 'factory') {
           const cp = state.activePlayerId, ap = state.adminPassword || 'itreign2026', rp = state.resetPassword || 'RESET-ITREIGN';
           state = getDefaultData(); state.activePlayerId = cp; state.adminPassword = ap; state.resetPassword = rp;
@@ -4794,6 +5265,10 @@
         (state.sanctions || []).forEach((s) => (s.active = false));
         sfx.confirm(); saveData(); renderRoster(); toast('🟢 Toutes les sanctions levées');
       });
+
+      document.querySelectorAll('.cal-srv-btn').forEach((b) => b.addEventListener('click', () => {
+        sfx.click(); calendarServerRole = b.dataset.calSrv; renderCalendar();
+      }));
 
       document.getElementById('resetWeekBtn').addEventListener('click', () => openResetConfirmModal('week'));
       document.getElementById('factoryResetBtn').addEventListener('click', () => openResetConfirmModal('factory'));
@@ -5074,7 +5549,9 @@
         const slots = getSlots();
         const todayDay = getTodayDayName();
         const dateStr = new Date().toISOString().slice(0, 10);
-        const slotKey = resultsSlotKey === 'evening' ? 'evening' : 'afternoon';
+        const activeKeys = getActiveSlotKeys();
+        if (!activeKeys.includes(resultsSlotKey)) resultsSlotKey = activeKeys[0];
+        const slotKey = resultsSlotKey;
         const slot = slots[slotKey];
         const lineup = getSlotLineup(todayDay, slotKey);
         const sessionKey = getSessionResultKey(dateStr, slotKey);
@@ -5082,13 +5559,16 @@
         // Update direct slot switcher buttons
         const b1 = document.getElementById('resSlot1Btn');
         const b2 = document.getElementById('resSlot2Btn');
+        const b3 = document.getElementById('resSlot3Btn');
         const tBadge = document.getElementById('resultsTodayBadge');
         if (tBadge) tBadge.textContent = `📅 ${todayDay} • ${dateStr}`;
-        if (b1) b1.textContent = `☀️ Session ${slots.afternoon.short}`;
-        if (b2) b2.textContent = `🌙 Session ${slots.evening.short}`;
+        if (b1) { b1.textContent = `☀️ Session ${slots.afternoon.short}`; b1.classList.toggle('hidden', !activeKeys.includes('afternoon')); }
+        if (b2) { b2.textContent = `🌙 Session ${slots.evening.short}`; b2.classList.toggle('hidden', !activeKeys.includes('evening')); }
+        if (b3) { b3.textContent = `🔥 Session ${slots.extra.short}`; b3.classList.toggle('hidden', !activeKeys.includes('extra')); }
         document.querySelectorAll('.res-slot-btn').forEach((b) => {
+          const isHid = b.classList.contains('hidden');
           const act = b.dataset.resSlot === slotKey;
-          b.className = `res-slot-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${act ? 'bg-accent text-white shadow-sm' : 'text-slate-400 hover:text-white'}`;
+          b.className = `res-slot-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${isHid ? 'hidden' : ''} ${act ? 'bg-accent text-white shadow-sm' : 'text-slate-400 hover:text-white'}`;
         });
 
         const titleEl = document.getElementById('liveSessionTitle');
