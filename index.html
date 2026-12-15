@@ -1859,8 +1859,27 @@
       }
 
       function getActiveSlotKeys() {
-        const keys = ['afternoon', 'evening', 'extra'].filter((k) => getSlotServerConfig(k).enabled);
-        return keys.length ? keys : ['evening'];
+        const rawActive = ['afternoon', 'evening', 'extra'].filter((k) => {
+          const cfg = getSlotServerConfig(k);
+          if (!cfg.enabled) return false;
+          // If afternoon auto-failed over to Akashi Gaming (backup), Akashi has no afternoon slot — only evening 20h30
+          const ds = getDualServerState(k);
+          if (k === 'afternoon' && ds.activeServer === 'backup' && ds.backup.startTime === getDualServerState('evening').backup.startTime) {
+            return false;
+          }
+          return true;
+        });
+
+        // Deduplicate by startTime: if two active slots share the same startTime (e.g. 20:30), prefer 'evening' over 'afternoon'
+        const byTime = new Map();
+        rawActive.forEach((k) => {
+          const t = getSlotServerConfig(k).startTime;
+          if (!byTime.has(t) || k === 'evening') {
+            byTime.set(t, k);
+          }
+        });
+        const uniqueKeys = ['afternoon', 'evening', 'extra'].filter((k) => Array.from(byTime.values()).includes(k));
+        return uniqueKeys.length ? uniqueKeys : ['evening'];
       }
 
       function parseTimeToSlot(id, timeStr, srvCfg = null) {
@@ -3792,7 +3811,7 @@
                     <div class="font-mono text-[11px] ${isBannedDay ? 'text-accent font-extrabold' : (isPastDay ? 'text-slate-500' : (alertMissing ? 'text-accent font-bold' : 'text-emerald-400 font-bold'))}">${isPastDay ? '✓ Journée terminée' : (isBannedDay ? '🚫 Pas de scrim (Banni)' : `${presentCount}/4 titulaires`)}</div>
                   </div>
                   <div class="flex gap-1 items-center">
-                    ${!isLockedDay ? `<button type="button" data-cal-announce-day="${day}" data-cal-announce-slot="${slotKey}" class="cal-announce-btn px-2 py-1 rounded-md text-xs font-bold border bg-sky-500/15 hover:bg-sky-500/30 border-sky-400/40 text-sky-300 transition" title="Copier l'annonce Inscription (Messenger)">📢</button>` : ''}
+                    ${!isLockedDay ? `<button type="button" data-cal-announce-day="${day}" data-cal-announce-slot="${slotKey}" class="cal-announce-btn px-2 py-1 rounded-md text-[10px] font-bold border bg-sky-500/15 hover:bg-sky-500/30 border-sky-400/40 text-sky-300 transition" title="Copier l'annonce Inscription (Messenger)">📢 Annonce</button>` : ''}
                     <button data-day="${day}" data-slot="${slotKey}" data-status="present" ${(isFullForMe || isLockedDay) ? 'disabled' : ''} class="cal-status-btn px-2.5 py-1 rounded-md text-xs font-bold border transition ${isLockedDay ? 'bg-hudpanel border-white/10 text-slate-600 cursor-not-allowed opacity-50' : (myStatus === 'present' ? 'bg-emerald-600 border-emerald-400 text-white' : isFullForMe ? 'bg-hudpanel border-white/10 text-slate-500 cursor-not-allowed' : 'bg-hudpanel border-white/10 text-slate-400 hover:text-white')}">${isBannedDay ? '🚫' : (isPastDay ? '✓' : (isFullForMe ? 'Complet (4/4)' : '🟢'))}</button>
                     <button data-day="${day}" data-slot="${slotKey}" data-status="sub" ${isLockedDay ? 'disabled' : ''} class="cal-status-btn px-2.5 py-1 rounded-md text-xs font-bold border transition ${isLockedDay ? 'bg-hudpanel border-white/10 text-slate-600 cursor-not-allowed opacity-50' : (myStatus === 'sub' ? 'bg-amberpro border-amber-300 text-black' : 'bg-hudpanel border-white/10 text-slate-400 hover:text-white')}">🟡</button>
                     <button data-day="${day}" data-slot="${slotKey}" data-status="absent" ${isLockedDay ? 'disabled' : ''} class="cal-status-btn px-2.5 py-1 rounded-md text-xs font-bold border transition ${isLockedDay ? 'bg-hudpanel border-white/10 text-slate-600 cursor-not-allowed opacity-50' : (myStatus === 'absent' ? 'bg-accent border-red-400 text-white' : 'bg-hudpanel border-white/10 text-slate-400 hover:text-white')}">🔴</button>
@@ -4931,6 +4950,15 @@
         const s1Start = document.getElementById('slot1TimeInput').value || '15:00';
         const s2Start = document.getElementById('slot2TimeInput').value || '20:30';
         const s3Start = document.getElementById('slot3TimeInput').value || '22:30';
+        const enabledTimes = [
+          ...(e1 ? [s1Start] : []),
+          ...(e2 ? [s2Start] : []),
+          ...(e3 ? [s3Start] : [])
+        ];
+        if (new Set(enabledTimes).size !== enabledTimes.length) {
+          sfx.error();
+          return toast('⚠️ Deux créneaux actifs ne peuvent pas avoir la même heure de début !');
+        }
         const n1 = document.getElementById('slot1ServerInput').value.trim() || 'Free Fire Esport';
         const n2 = document.getElementById('slot2ServerInput').value.trim() || 'Akashi Gaming';
         const n3 = document.getElementById('slot3ServerInput').value.trim() || 'Akashi Gaming';
@@ -5134,7 +5162,7 @@
       function buildCheckinAnnouncementText(day, slot) {
         const mapsCount = (Array.isArray(slot.serverMaps) && slot.serverMaps.length) ? slot.serverMaps.length : getMapList().length;
         return [
-          `📢 ANNONCE — ITREIGN E-SPORT`,
+          `📢 ANNONCE INSCRIPTION — ITREIGN E-SPORT`,
           ``,
           `🔥 SCRIM ${String(day || '').toUpperCase()} • ${slot.short} (${mapsCount} MAPS)`,
           `🏆 Serveur : ${slot.serverName}`,
