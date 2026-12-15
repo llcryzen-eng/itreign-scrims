@@ -335,7 +335,7 @@
             <div class="font-mono text-5xl xl:text-6xl font-bold text-white tabular-nums tracking-tight mt-1 leading-none" id="countdownDigits">00:00:00</div>
           </div>
 
-          <div class="lg:col-span-4 px-1">
+          <div id="scrimTimelineContainer" class="lg:col-span-4 px-1">
             <div class="relative grid grid-cols-4 gap-1 items-start">
               <div class="absolute left-5 right-5 top-5 h-[2px] bg-white/10 z-0"></div>
               <div id="stepCheckin" class="relative z-10 flex flex-col items-center text-center px-1 py-2 rounded-lg border border-transparent transition">
@@ -1323,6 +1323,7 @@
         <div>
           <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Raison affichée sur le bandeau</label>
           <select id="cancelReasonPreset" class="w-full hud-inner px-3 py-2 text-xs font-semibold text-white">
+            <option value="Team banni pendant 3 jours">🚫 Team banni pendant 3 jours</option>
             <option value="Joueurs incomplets à H-45">Joueurs incomplets à H-45</option>
             <option value="Organisateur / Lobby annulé">Organisateur / Lobby annulé</option>
             <option value="Problème de connexion / Maintenance">Problème de connexion / Maintenance</option>
@@ -1332,9 +1333,17 @@
         <div id="cancelCustomWrap" class="hidden">
           <input type="text" id="cancelReasonCustom" placeholder="Écris la raison exacte..." class="w-full hud-inner px-3 py-2 text-xs text-white" />
         </div>
+        <label class="flex items-center gap-2.5 rounded-lg bg-accent/10 border border-accent/40 px-3 py-2 cursor-pointer">
+          <input type="checkbox" id="cancelApply3DayBan" class="accent-red-500 w-4 h-4 shrink-0" />
+          <span class="text-xs font-bold text-red-200 leading-snug">🚫 Appliquer un ban de 3 jours à partir d'aujourd'hui (barre les 3 jours dans le Calendrier)</span>
+        </label>
+        <div>
+          <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Sanctions / Détails (Optionnel — repris dans le récap Messenger)</label>
+          <textarea id="cancelDetailsInput" rows="2" placeholder="Ex : Suspension 72h suite à un retard / forfait..." class="w-full hud-inner px-3 py-2 text-xs text-white focus:outline-none focus:border-accent"></textarea>
+        </div>
         <div class="grid grid-cols-2 gap-2.5 pt-1">
           <button type="submit" data-action="cancel" class="py-2.5 rounded-lg bg-accent hover:bg-red-500 text-white font-bold text-xs uppercase tracking-wider">🚫 Forcer « Pas de scrim »</button>
-          <button type="button" id="reactivateScrimBtn" class="py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase tracking-wider">✅ Réactiver le scrim</button>
+          <button type="button" id="reactivateScrimBtn" class="py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase tracking-wider">✅ Réactiver / Lever ban</button>
         </div>
       </form>
     </div>
@@ -1701,6 +1710,8 @@
           scrimTimes: { slot1: '15:00', slot2: '20:30' },
           scrimCancelled: { afternoon: false, evening: false },
           cancelReason: { afternoon: '', evening: '' },
+          cancelDetails: { afternoon: '', evening: '' },
+          teamBan: { active: false, startDate: '', dates: [], days: [], reason: '', details: '' },
           lobbyAccess: { slotId: '', roomId: '', roomPwd: '', teamcode: '', updatedBy: '', updatedAt: '', updatedTs: 0 },
           discordCheckin: { slotId: '', status: 'pending', updatedBy: '', updatedAt: '', updatedTs: 0 },
           liveSessionMaps: { sessionKey: '', maps: [] },
@@ -2426,6 +2437,8 @@
           scrimTimes: state.scrimTimes || { slot1: '15:00', slot2: '20:30' },
           scrimCancelled: state.scrimCancelled || { afternoon: false, evening: false },
           cancelReason: state.cancelReason || { afternoon: '', evening: '' },
+          cancelDetails: state.cancelDetails || { afternoon: '', evening: '' },
+          teamBan: state.teamBan || { active: false, startDate: '', dates: [], days: [], reason: '', details: '' },
           lobbyAccess: state.lobbyAccess || { slotId: '', roomId: '', roomPwd: '', teamcode: '', updatedBy: '', updatedAt: '', updatedTs: 0 },
           discordCheckin: state.discordCheckin || { slotId: '', status: 'pending', updatedBy: '', updatedAt: '', updatedTs: 0 },
           liveSessionMaps: state.liveSessionMaps || { sessionKey: '', maps: [] },
@@ -2540,22 +2553,45 @@
         return { slotId: expectedSlotId, status: 'pending', updatedBy: '', updatedAt: '', updatedTs: 0 };
       }
 
+      function getTeamBanDayInfo(dayName) {
+        const ban = state.teamBan;
+        if (!ban || !ban.active || !Array.isArray(ban.days) || !ban.days.length) return null;
+        if (Array.isArray(ban.dates) && ban.dates.length) {
+          const todayIso = new Date().toISOString().slice(0, 10);
+          if (todayIso > ban.dates[ban.dates.length - 1]) return null;
+        }
+        const idx = ban.days.indexOf(dayName);
+        if (idx === -1) return null;
+        return {
+          index: idx + 1,
+          total: ban.days.length,
+          days: ban.days,
+          dates: ban.dates || [],
+          reason: ban.reason || 'Team banni pendant 3 jours',
+          details: ban.details || ''
+        };
+      }
+
       function getScrimCancelState(day, slotKey, isTomorrow = false) {
         const lineup = getSlotLineup(day, slotKey);
+        const banInfo = getTeamBanDayInfo(day);
+        const isBanned = !!banInfo;
         const manual = !isTomorrow && !!(state.scrimCancelled && state.scrimCancelled[slotKey]);
         const customReason = (state.cancelReason && state.cancelReason[slotKey]) || '';
+        const customDetails = (state.cancelDetails && state.cancelDetails[slotKey]) || '';
         const pastH45 = isSlotCancelLocked(day, slotKey, isTomorrow);
         const autoIncomplete = pastH45 && lineup.starters.length < 4;
         const dc = (!isTomorrow && day === getTodayDayName()) ? getDiscordCheckinState(slotKey) : { status: 'pending' };
         const discordFailed = dc.status === 'failed';
-        const isCancelled = manual || autoIncomplete || discordFailed;
-        let reason = customReason;
+        const isCancelled = isBanned || manual || autoIncomplete || discordFailed;
+        let reason = isBanned ? banInfo.reason : customReason;
         if (!reason) {
           if (discordFailed) reason = 'CHECK-IN DISCORD RATÉ (Hors Top 12)';
           else if (autoIncomplete) reason = `ROSTER INCOMPLET (${lineup.starters.length}/4 joueurs confirmés à H-45)`;
           else reason = 'Scrim annulé par l\'Admin';
         }
-        return { isCancelled, manual, autoIncomplete, discordFailed, confirmedCount: lineup.starters.length, reason };
+        const details = isBanned ? (banInfo.details || customDetails) : customDetails;
+        return { isCancelled, manual, autoIncomplete, discordFailed, isBanned, banInfo, confirmedCount: lineup.starters.length, reason, details };
       }
 
       async function canConfirmStarterInFirestore(day, slotKey, playerId) {
@@ -3085,6 +3121,17 @@
         if (unlockTxt) unlockTxt.textContent = slot.h60;
 
         const isOpen = isDiscordCheckinWindowOpen(info.day, info.slotKey, info.isTomorrow);
+        const cancelState = getScrimCancelState(info.day, info.slotKey, info.isTomorrow);
+
+        // Hide Discord Check-in completely when there is no scrim (manual cancel, 3-day ban, or H-45 incomplete)
+        if (cancelState.isCancelled && !cancelState.discordFailed) {
+          forceShowDiscordCheckinEdit = false;
+          card.classList.add('hidden');
+          lockedBar.classList.add('hidden');
+          if (compactWrap) compactWrap.classList.add('hidden');
+          return;
+        }
+
         if (!isOpen) {
           forceShowDiscordCheckinEdit = false;
           card.classList.add('hidden');
@@ -3172,6 +3219,9 @@
       function renderLobbyAccess() {
         const info = getUpcomingSlotInfo();
         const slot = getSlots()[info.slotKey];
+        const cancelState = getScrimCancelState(info.day, info.slotKey, info.isTomorrow);
+        const triggerRow = document.getElementById('lobbyAccessTriggerRow');
+        const timelineBox = document.getElementById('scrimTimelineContainer');
         const lockedBtn = document.getElementById('lobbyAccessLockedBtn');
         const openBtn = document.getElementById('openLobbyModalBtn');
         const liveDot = document.getElementById('lobbyCodesLiveDot');
@@ -3179,6 +3229,13 @@
         const modal = document.getElementById('lobbyAccessModal');
         const unlockTxt = document.getElementById('lobbyUnlockTimeText');
         if (!lockedBtn || !openBtn) return;
+
+        if (timelineBox) timelineBox.classList.toggle('hidden', cancelState.isCancelled);
+        if (triggerRow) triggerRow.classList.toggle('hidden', cancelState.isCancelled);
+        if (cancelState.isCancelled) {
+          if (modal) modal.classList.add('hidden');
+          return;
+        }
 
         if (unlockTxt) unlockTxt.textContent = slot.h30;
 
@@ -3276,8 +3333,10 @@
         grid.innerHTML = '';
         DAYS.forEach((day) => {
           const isToday = day === todayName;
+          const banInfo = getTeamBanDayInfo(day);
+          const isBannedDay = !!banInfo;
           const card = document.createElement('div');
-          card.className = `hud-card p-4 ${isToday ? 'ring-1 ring-accent/60' : ''}`;
+          card.className = `hud-card p-4 ${isBannedDay ? 'border-accent/70 bg-accent/5 opacity-80' : (isToday ? 'ring-1 ring-accent/60' : '')}`;
           let html = '';
           ['afternoon', 'evening'].forEach((slotKey) => {
             const slot = slots[slotKey];
@@ -3287,28 +3346,37 @@
             const pills = state.roster.map((p) => {
               const entry = getPlayerSlotEntry(day, slotKey, p.id), st = entry.status;
               const dot = st === 'present' ? '🟢' : st === 'sub' ? '🟡' : '🔴';
-              const cls = st === 'present' ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400' : st === 'sub' ? 'bg-amberpro/15 border-amberpro/30 text-amberpro' : 'bg-white/5 border-white/10 text-slate-500 line-through';
+              const cls = isBannedDay
+                ? 'bg-white/5 border-white/10 text-slate-500 line-through opacity-50'
+                : (st === 'present' ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400' : st === 'sub' ? 'bg-amberpro/15 border-amberpro/30 text-amberpro' : 'bg-white/5 border-white/10 text-slate-500 line-through');
               const mapTag = (st !== 'absent' && entry.mapCount && entry.mapCount !== 'Toutes les maps') ? ` (${entry.mapCount})` : '';
               return `<span class="px-2 py-0.5 rounded border text-[11px] font-semibold ${cls}">${dot} ${p.name}${mapTag}</span>`;
             }).join('');
             html += `
-              <div class="hud-inner p-3 space-y-2.5 ${alertMissing ? 'border-accent/45' : ''}">
+              <div class="hud-inner p-3 space-y-2.5 ${isBannedDay ? 'border-accent/60 bg-accent/10' : (alertMissing ? 'border-accent/45' : '')}">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <div class="text-xs font-extrabold text-white">${slotKey === 'afternoon' ? '☀️' : '🌙'} ${slot.short} <span class="text-slate-400 font-normal">(${slot.label})</span></div>
-                    <div class="font-mono text-[11px] ${alertMissing ? 'text-accent font-bold' : 'text-emerald-400 font-bold'}">${presentCount}/4 titulaires</div>
+                    <div class="text-xs font-extrabold ${isBannedDay ? 'line-through text-red-300/80' : 'text-white'}">${slotKey === 'afternoon' ? '☀️' : '🌙'} ${slot.short} <span class="text-slate-400 font-normal">(${slot.label})</span></div>
+                    <div class="font-mono text-[11px] ${isBannedDay ? 'text-accent font-extrabold' : (alertMissing ? 'text-accent font-bold' : 'text-emerald-400 font-bold')}">${isBannedDay ? '🚫 Pas de scrim (Banni)' : `${presentCount}/4 titulaires`}</div>
                   </div>
                   <div class="flex gap-1">
-                    <button data-day="${day}" data-slot="${slotKey}" data-status="present" ${isFullForMe ? 'disabled' : ''} class="cal-status-btn px-2.5 py-1 rounded-md text-xs font-bold border transition ${myStatus === 'present' ? 'bg-emerald-600 border-emerald-400 text-white' : isFullForMe ? 'bg-hudpanel border-white/10 text-slate-500 cursor-not-allowed' : 'bg-hudpanel border-white/10 text-slate-400 hover:text-white'}">${isFullForMe ? 'Complet (4/4)' : '🟢'}</button>
-                    <button data-day="${day}" data-slot="${slotKey}" data-status="sub" class="cal-status-btn px-2.5 py-1 rounded-md text-xs font-bold border transition ${myStatus === 'sub' ? 'bg-amberpro border-amber-300 text-black' : 'bg-hudpanel border-white/10 text-slate-400 hover:text-white'}">🟡</button>
-                    <button data-day="${day}" data-slot="${slotKey}" data-status="absent" class="cal-status-btn px-2.5 py-1 rounded-md text-xs font-bold border transition ${myStatus === 'absent' ? 'bg-accent border-red-400 text-white' : 'bg-hudpanel border-white/10 text-slate-400 hover:text-white'}">🔴</button>
+                    <button data-day="${day}" data-slot="${slotKey}" data-status="present" ${(isFullForMe || isBannedDay) ? 'disabled' : ''} class="cal-status-btn px-2.5 py-1 rounded-md text-xs font-bold border transition ${isBannedDay ? 'bg-hudpanel border-white/10 text-slate-600 cursor-not-allowed opacity-50' : (myStatus === 'present' ? 'bg-emerald-600 border-emerald-400 text-white' : isFullForMe ? 'bg-hudpanel border-white/10 text-slate-500 cursor-not-allowed' : 'bg-hudpanel border-white/10 text-slate-400 hover:text-white')}">${isBannedDay ? '🚫' : (isFullForMe ? 'Complet (4/4)' : '🟢')}</button>
+                    <button data-day="${day}" data-slot="${slotKey}" data-status="sub" ${isBannedDay ? 'disabled' : ''} class="cal-status-btn px-2.5 py-1 rounded-md text-xs font-bold border transition ${isBannedDay ? 'bg-hudpanel border-white/10 text-slate-600 cursor-not-allowed opacity-50' : (myStatus === 'sub' ? 'bg-amberpro border-amber-300 text-black' : 'bg-hudpanel border-white/10 text-slate-400 hover:text-white')}">🟡</button>
+                    <button data-day="${day}" data-slot="${slotKey}" data-status="absent" ${isBannedDay ? 'disabled' : ''} class="cal-status-btn px-2.5 py-1 rounded-md text-xs font-bold border transition ${isBannedDay ? 'bg-hudpanel border-white/10 text-slate-600 cursor-not-allowed opacity-50' : (myStatus === 'absent' ? 'bg-accent border-red-400 text-white' : 'bg-hudpanel border-white/10 text-slate-400 hover:text-white')}">🔴</button>
                   </div>
                 </div>
-                ${alertMissing ? '<div class="rounded bg-accent/15 border border-accent/35 px-2.5 py-1 text-[11px] font-bold text-accent">⚠️ Moins de 4 titulaires confirmés</div>' : ''}
+                ${isBannedDay
+                  ? `<div class="rounded bg-accent/20 border border-accent/50 px-2.5 py-1.5 text-[11px] font-bold text-red-200">🚫 Pas de scrim — ${escapeHtml(banInfo.reason)}${banInfo.details ? ` <span class="block text-[10px] font-normal text-red-200/80 mt-0.5">⚖️ ${escapeHtml(banInfo.details)}</span>` : ''}</div>`
+                  : (alertMissing ? '<div class="rounded bg-accent/15 border border-accent/35 px-2.5 py-1 text-[11px] font-bold text-accent">⚠️ Moins de 4 titulaires confirmés</div>' : '')}
                 <div class="flex flex-wrap gap-1.5">${pills}</div>
               </div>`;
           });
-          card.innerHTML = `<div class="font-esport text-2xl font-extrabold text-white flex items-center gap-2 mb-3">${day} ${isToday ? '<span class="text-[10px] font-sans font-extrabold uppercase px-2 py-0.5 rounded bg-accent text-white">Aujourd\'hui</span>' : ''}</div><div class="space-y-3">${html}</div>`;
+          card.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div class="font-esport text-2xl font-extrabold flex items-center gap-2 ${isBannedDay ? 'line-through text-red-300' : 'text-white'}">${day} ${isToday ? '<span class="no-underline text-[10px] font-sans font-extrabold uppercase px-2 py-0.5 rounded bg-accent text-white">Aujourd\'hui</span>' : ''}</div>
+              ${isBannedDay ? `<span class="px-2.5 py-0.5 rounded-full bg-accent text-white font-mono text-[10px] font-extrabold uppercase tracking-wider">🚫 BANNI (${banInfo.total} JOURS) • Jour ${banInfo.index}/${banInfo.total}</span>` : ''}
+            </div>
+            <div class="space-y-3">${html}</div>`;
           grid.appendChild(card);
         });
 
@@ -3879,19 +3947,32 @@
         }
       }
 
-      // Clean Messenger Recap (with mapCount & No-Scrim banner)
+      // Clean Messenger Recap (Announcement mode on Cancel/Ban, full Line-up when active)
       function buildMessengerRecap(slotKey) {
         const day = getTodayDayName(), slot = getSlots()[slotKey], lineup = getSlotLineup(day, slotKey);
         const cancelState = getScrimCancelState(day, slotKey, false);
-        const st = cancelState.isCancelled
-          ? `🚫 PAS DE SCRIM — ${cancelState.reason}`
-          : (lineup.status === 'complete' ? '✅ LINE-UP COMPLÈTE (4/4)' : lineup.status === 'sub_active' ? '🟡 REMPLAÇANT ACTIVÉ (4/4)' : `🚨 JOUEUR MANQUANT (${lineup.starters.length}/4)`);
+
+        if (cancelState.isCancelled) {
+          const periodLabel = cancelState.isBanned && cancelState.banInfo
+            ? `${cancelState.banInfo.days.join(', ')} (${cancelState.banInfo.total} jours)`
+            : `${day} • Session ${slot.short}`;
+          const detailsTxt = cancelState.details || 'Aucune sanction supplémentaire précisée';
+          return [
+            `⚠️ INFORMATION À L'ÉQUIPE — ITREIGN E-SPORT`,
+            `🚫 Pas de scrim (${periodLabel})`,
+            `📌 Raison : ${cancelState.reason}`,
+            `⚖️ Sanctions / Détails : ${detailsTxt}`
+          ].join('\n');
+        }
+
+        const st = lineup.status === 'complete'
+          ? '✅ ÉQUIPE COMPLÈTE (4/4)'
+          : lineup.status === 'sub_active'
+            ? '🟡 REMPLAÇANT ACTIVÉ (4/4)'
+            : `🚨 JOUEUR MANQUANT (${lineup.starters.length}/4)`;
 
         const lines = [];
-        if (cancelState.isCancelled) {
-          lines.push(`🚫 PAS DE SCRIM (${day} ${slot.short}) — ${cancelState.reason}`, ``);
-        }
-        lines.push(`🔥 ITREIGN E-SPORT — RÉCAP SCRIM 🔥`, `📅 ${day} | Session ${slot.label}`, `⏰ Check-in : ${slot.checkin} | Lobby : ${slot.lobby}`, `📊 Statut : ${st}`, ``, `🎯 TITULAIRES CONFIRMÉS :`);
+        lines.push(`🔥 ITREIGN E-SPORT — RÉCAP SCRIM 🔥`, `📅 ${day} | Session ${slot.label}`, `⏰ Fin inscr. : ${slot.checkin} | Lobby : ${slot.h30} | En salle : ${slot.h5}`, `📊 Statut : ${st}`, ``, `🎯 TITULAIRES CONFIRMÉS :`);
         for (let i = 0; i < 4; i++) {
           const p = lineup.starters[i];
           if (p) {
@@ -4287,13 +4368,14 @@
         toast(`🕒 Horaires synchronisés (${s1} & ${s2})`);
       });
 
-      // Admin Cancel / Reactivate Scrim Modal
+      // Admin Cancel / Reactivate Scrim Modal (with 3-Day Ban & Details)
       function openScrimCancelModal() {
         if (!isAdmin) return;
         sfx.click();
         const info = getUpcomingSlotInfo();
         document.getElementById('cancelSlotSelect').value = info.slotKey;
-        const existingReason = state.cancelReason?.[info.slotKey] || '';
+        const existingReason = (state.teamBan?.active ? state.teamBan.reason : state.cancelReason?.[info.slotKey]) || '';
+        const existingDetails = (state.teamBan?.active ? state.teamBan.details : state.cancelDetails?.[info.slotKey]) || '';
         const presetSel = document.getElementById('cancelReasonPreset');
         const presetVals = Array.from(presetSel.options).map((o) => o.value);
         if (existingReason && !presetVals.includes(existingReason)) {
@@ -4305,6 +4387,8 @@
           document.getElementById('cancelCustomWrap').classList.add('hidden');
           document.getElementById('cancelReasonCustom').value = '';
         }
+        document.getElementById('cancelApply3DayBan').checked = !!(state.teamBan?.active || presetSel.value === 'Team banni pendant 3 jours');
+        document.getElementById('cancelDetailsInput').value = existingDetails;
         document.getElementById('scrimCancelModal').classList.remove('hidden');
       }
 
@@ -4312,6 +4396,9 @@
       document.getElementById('bannerManageScrimBtn').addEventListener('click', openScrimCancelModal);
       document.getElementById('cancelReasonPreset').addEventListener('change', (e) => {
         document.getElementById('cancelCustomWrap').classList.toggle('hidden', e.target.value !== 'custom');
+        if (e.target.value === 'Team banni pendant 3 jours') {
+          document.getElementById('cancelApply3DayBan').checked = true;
+        }
       });
 
       document.getElementById('scrimCancelForm').addEventListener('submit', async (e) => {
@@ -4319,14 +4406,34 @@
         const slotKey = document.getElementById('cancelSlotSelect').value;
         const preset = document.getElementById('cancelReasonPreset').value;
         const reason = preset === 'custom' ? (document.getElementById('cancelReasonCustom').value.trim() || 'Scrim annulé par l\'Admin') : preset;
+        const details = document.getElementById('cancelDetailsInput').value.trim();
+        const apply3DayBan = document.getElementById('cancelApply3DayBan').checked || reason === 'Team banni pendant 3 jours';
+
         if (!state.scrimCancelled) state.scrimCancelled = { afternoon: false, evening: false };
         if (!state.cancelReason) state.cancelReason = { afternoon: '', evening: '' };
-        state.scrimCancelled[slotKey] = true;
-        state.cancelReason[slotKey] = reason;
+        if (!state.cancelDetails) state.cancelDetails = { afternoon: '', evening: '' };
+
+        if (apply3DayBan) {
+          const todayIdx = DAYS.indexOf(getTodayDayName());
+          const banDays = [0, 1, 2].map((offset) => DAYS[(todayIdx + offset) % 7]);
+          const banDates = [0, 1, 2].map((offset) => {
+            const d = new Date(); d.setDate(d.getDate() + offset);
+            return d.toISOString().slice(0, 10);
+          });
+          state.teamBan = { active: true, startDate: banDates[0], dates: banDates, days: banDays, reason, details };
+          state.scrimCancelled = { afternoon: true, evening: true };
+          state.cancelReason = { afternoon: reason, evening: reason };
+          state.cancelDetails = { afternoon: details, evening: details };
+        } else {
+          state.scrimCancelled[slotKey] = true;
+          state.cancelReason[slotKey] = reason;
+          state.cancelDetails[slotKey] = details;
+        }
+
         await saveData();
         document.getElementById('scrimCancelModal').classList.add('hidden');
-        sfx.sanction(); renderDashboard();
-        toast(`🚫 Pas de scrim activé (${getSlots()[slotKey].short})`);
+        sfx.sanction(); renderDashboard(); renderCalendar();
+        toast(apply3DayBan ? `🚫 Ban 3 jours appliqué (${state.teamBan.days.join(', ')})` : `🚫 Pas de scrim activé (${getSlots()[slotKey].short})`);
       });
 
       document.getElementById('reactivateScrimBtn').addEventListener('click', async () => {
@@ -4334,12 +4441,22 @@
         const slotKey = document.getElementById('cancelSlotSelect').value;
         if (!state.scrimCancelled) state.scrimCancelled = { afternoon: false, evening: false };
         if (!state.cancelReason) state.cancelReason = { afternoon: '', evening: '' };
-        state.scrimCancelled[slotKey] = false;
-        state.cancelReason[slotKey] = '';
+        if (!state.cancelDetails) state.cancelDetails = { afternoon: '', evening: '' };
+        const wasBanned = !!(state.teamBan && state.teamBan.active);
+        if (wasBanned) {
+          state.teamBan = { active: false, startDate: '', dates: [], days: [], reason: '', details: '' };
+          state.scrimCancelled = { afternoon: false, evening: false };
+          state.cancelReason = { afternoon: '', evening: '' };
+          state.cancelDetails = { afternoon: '', evening: '' };
+        } else {
+          state.scrimCancelled[slotKey] = false;
+          state.cancelReason[slotKey] = '';
+          state.cancelDetails[slotKey] = '';
+        }
         await saveData();
         document.getElementById('scrimCancelModal').classList.add('hidden');
-        sfx.confirm(); renderDashboard();
-        toast(`✅ Scrim réactivé (${getSlots()[slotKey].short})`);
+        sfx.confirm(); renderDashboard(); renderCalendar();
+        toast(wasBanned ? '✅ Ban 3 jours levé & Scrims réactivés !' : `✅ Scrim réactivé (${getSlots()[slotKey].short})`);
       });
 
       document.getElementById('openShareBtnHero').addEventListener('click', () => {
