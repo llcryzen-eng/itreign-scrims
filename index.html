@@ -760,10 +760,20 @@
         </div>
       </div>
 
-      <!-- Sub-view Switcher -->
-      <div class="flex p-1 rounded-xl bg-hudpanel border border-white/10 w-fit">
-        <button type="button" data-res-view="maps" class="res-view-btn px-4 py-1.5 rounded-lg text-xs font-bold transition">🗺️ Résultats par Map</button>
-        <button type="button" data-res-view="stats" class="res-view-btn px-4 py-1.5 rounded-lg text-xs font-bold transition">🏆 Historique & Stats Cumulées</button>
+      <!-- Sub-view Switcher & Direct Session Slot Selector (15h00 / 20h30) -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex p-1 rounded-xl bg-hudpanel border border-white/10 w-fit">
+          <button type="button" data-res-view="maps" class="res-view-btn px-4 py-1.5 rounded-lg text-xs font-bold transition">🗺️ Résultats par Map</button>
+          <button type="button" data-res-view="stats" class="res-view-btn px-4 py-1.5 rounded-lg text-xs font-bold transition">🏆 Historique & Stats Cumulées</button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="resultsTodayBadge" class="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400 px-2.5 py-1 rounded-lg bg-hudpanel border border-white/10">Aujourd'hui</span>
+          <div class="flex p-1 rounded-xl bg-hudpanel border border-white/10">
+            <button type="button" data-res-slot="afternoon" id="resSlot1Btn" class="res-slot-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition">☀️ Session 15h00</button>
+            <button type="button" data-res-slot="evening" id="resSlot2Btn" class="res-slot-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition">🌙 Session 20h30</button>
+          </div>
+        </div>
       </div>
 
       <!-- VIEW 1: MAP-BY-MAP RESULTS -->
@@ -1661,6 +1671,7 @@
           lobbyAccess: { slotId: '', roomId: '', roomPwd: '', teamcode: '', updatedBy: '', updatedAt: '', updatedTs: 0 },
           discordCheckin: { slotId: '', status: 'pending', updatedBy: '', updatedAt: '', updatedTs: 0 },
           liveSessionMaps: { sessionKey: '', maps: [] },
+          sessionResults: {},
           adminPassword: 'itreign2026',
           resetPassword: 'RESET-ITREIGN'
         };
@@ -1728,6 +1739,8 @@
 
       let activeTab = 'dashboard';
       let resultsSubView = 'maps'; // 'maps' | 'stats'
+      let resultsSlotKey = 'afternoon'; // 'afternoon' | 'evening'
+      let editingMatchId = null;
       let resultsDateFilterVal = 'all';
       let dashSlotMode = 'auto';
       let activeMap = 'Bermuda';
@@ -2382,6 +2395,7 @@
           lobbyAccess: state.lobbyAccess || { slotId: '', roomId: '', roomPwd: '', teamcode: '', updatedBy: '', updatedAt: '', updatedTs: 0 },
           discordCheckin: state.discordCheckin || { slotId: '', status: 'pending', updatedBy: '', updatedAt: '', updatedTs: 0 },
           liveSessionMaps: state.liveSessionMaps || { sessionKey: '', maps: [] },
+          sessionResults: state.sessionResults || {},
           adminPassword: state.adminPassword || 'itreign2026',
           resetPassword: state.resetPassword || 'RESET-ITREIGN',
           updatedAt: new Date().toISOString()
@@ -4634,43 +4648,85 @@
         else state.matchHistory.push(entry);
       }
 
+      function getSessionResultKey(dateStr, slotKey) {
+        const slot = getSlots()[slotKey];
+        return `${dateStr}_${slot.raw}`;
+      }
+
+      function getOrInitSessionMaps(dateStr, slotKey, lineup) {
+        if (!state.sessionResults || typeof state.sessionResults !== 'object') state.sessionResults = {};
+        const key = getSessionResultKey(dateStr, slotKey);
+        const legacyKey = `${dateStr}_${slotKey}`;
+
+        // Migrate existing legacy liveSessionMaps if present for this slot
+        if (!state.sessionResults[key] && state.liveSessionMaps && (state.liveSessionMaps.sessionKey === legacyKey || state.liveSessionMaps.sessionKey === key) && Array.isArray(state.liveSessionMaps.maps) && state.liveSessionMaps.maps.length) {
+          state.sessionResults[key] = { sessionKey: key, slotKey, date: dateStr, maps: state.liveSessionMaps.maps };
+        }
+
+        if (!state.sessionResults[key] || !Array.isArray(state.sessionResults[key].maps) || !state.sessionResults[key].maps.length) {
+          const base = buildDefaultLiveSessionMaps(key, lineup);
+          // If no confirmed players yet (e.g. Admin editing manually), fall back to first 4 roster players
+          if (!base.maps[0]?.playerKills?.length && state.roster.length) {
+            const fallback = state.roster.slice(0, 4).map((p) => ({ playerId: p.id, name: p.name, isSub: false, kills: 0 }));
+            base.maps.forEach((m) => { m.playerKills = fallback.map((fp) => ({ ...fp })); });
+          }
+          state.sessionResults[key] = { sessionKey: key, slotKey, date: dateStr, maps: base.maps };
+        } else {
+          syncPlayersIntoLiveMaps(state.sessionResults[key], lineup);
+        }
+        return state.sessionResults[key];
+      }
+
       function renderLiveSessionMaps() {
-        const info = getUpcomingSlotInfo();
-        const slot = getSlots()[info.slotKey];
-        const lineup = getSlotLineup(info.day, info.slotKey);
-        const cancelState = getScrimCancelState(info.day, info.slotKey, info.isTomorrow);
+        const slots = getSlots();
+        const todayDay = getTodayDayName();
         const dateStr = new Date().toISOString().slice(0, 10);
-        const sessionKey = `${dateStr}_${info.slotKey}`;
+        const slotKey = resultsSlotKey === 'evening' ? 'evening' : 'afternoon';
+        const slot = slots[slotKey];
+        const lineup = getSlotLineup(todayDay, slotKey);
+        const sessionKey = getSessionResultKey(dateStr, slotKey);
+
+        // Update direct slot switcher buttons
+        const b1 = document.getElementById('resSlot1Btn');
+        const b2 = document.getElementById('resSlot2Btn');
+        const tBadge = document.getElementById('resultsTodayBadge');
+        if (tBadge) tBadge.textContent = `📅 ${todayDay} • ${dateStr}`;
+        if (b1) b1.textContent = `☀️ Session ${slots.afternoon.short}`;
+        if (b2) b2.textContent = `🌙 Session ${slots.evening.short}`;
+        document.querySelectorAll('.res-slot-btn').forEach((b) => {
+          const act = b.dataset.resSlot === slotKey;
+          b.className = `res-slot-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${act ? 'bg-accent text-white shadow-sm' : 'text-slate-400 hover:text-white'}`;
+        });
 
         const titleEl = document.getElementById('liveSessionTitle');
         const noteEl = document.getElementById('liveSessionStatusNote');
         const grid = document.getElementById('liveSessionMapsGrid');
         if (!grid) return;
 
-        if (titleEl) titleEl.textContent = `🔥 FEUILLE DE MATCH — ${info.day.toUpperCase()} ${slot.short}`;
+        if (titleEl) titleEl.textContent = `🔥 FEUILLE DE MATCH — ${todayDay.toUpperCase()} ${slot.short}`;
 
-        const isConfirmed = lineup.starters.length >= 4 && !cancelState.isCancelled;
-        if (!isConfirmed) {
+        const hasExistingSession = !!(state.sessionResults && state.sessionResults[sessionKey] && state.sessionResults[sessionKey].maps?.length);
+        const hasHistoryForSlot = (state.matchHistory || []).some((m) => m.date === dateStr && m.slotKey === slotKey);
+        const hasConfirmedPlayers = lineup.starters.length >= 4;
+
+        // Always keep 5 maps visible if confirmed, already saved, has history, OR Admin is connected (zero time restriction)
+        if (!hasExistingSession && !hasHistoryForSlot && !hasConfirmedPlayers && !isAdmin) {
           grid.innerHTML = '';
           noteEl.classList.remove('hidden');
-          noteEl.textContent = cancelState.isCancelled
-            ? `🚫 Session annulée (${cancelState.reason}).`
-            : `⏳ La grille automatique des 5 maps apparaîtra dès que 4 titulaires seront confirmés (${lineup.starters.length}/4 actuellement).`;
+          noteEl.textContent = `⏳ La grille des 5 maps pour la Session ${slot.short} apparaîtra dès que 4 titulaires seront inscrits (${lineup.starters.length}/4 actuellement) ou dès qu'un résultat sera saisi par l'Admin.`;
           return;
         }
 
         noteEl.classList.add('hidden');
-        if (!state.liveSessionMaps || state.liveSessionMaps.sessionKey !== sessionKey || !Array.isArray(state.liveSessionMaps.maps) || !state.liveSessionMaps.maps.length) {
-          state.liveSessionMaps = buildDefaultLiveSessionMaps(sessionKey, lineup);
-        } else {
-          syncPlayersIntoLiveMaps(state.liveSessionMaps, lineup);
-        }
-
+        const sessionObj = getOrInitSessionMaps(dateStr, slotKey, lineup);
         const mapList = getMapList();
-        grid.innerHTML = state.liveSessionMaps.maps.map((m, idx) => {
+
+        grid.innerHTML = sessionObj.maps.map((m, idx) => {
           const totalKills = (m.playerKills || []).reduce((s, pk) => s + (Number(pk.kills) || 0), 0);
           const pts = m.placement ? ((FF_PLACEMENT_PTS[m.placement] ?? 0) + totalKills) : 0;
           const isBooyah = Number(m.placement) === 1;
+          const presentIds = new Set((m.playerKills || []).map((pk) => pk.playerId));
+          const addablePlayers = (state.roster || []).filter((p) => !presentIds.has(p.id));
           return `
             <div class="hud-inner p-3.5 space-y-3 border ${m.saved ? (isBooyah ? 'border-amberpro/60' : 'border-emerald-500/45') : 'border-white/10'}">
               <div class="flex items-center justify-between gap-2">
@@ -4698,7 +4754,10 @@
               <div class="space-y-1.5">
                 ${(m.playerKills || []).map((pk, pIdx) => `
                   <div class="flex items-center justify-between gap-2 rounded bg-hudcard/80 border border-white/5 px-2.5 py-1.5 text-xs">
-                    <span class="font-bold text-slate-200 truncate">${escapeHtml(getLivePlayerName(pk.playerId, pk.name))}${pk.isSub ? ' <span class="text-[9px] text-amberpro font-mono">[SUB]</span>' : ''}</span>
+                    <div class="flex items-center gap-1.5 min-w-0">
+                      ${isAdmin ? `<button type="button" data-lm-idx="${idx}" data-rm-pk="${pIdx}" class="lm-rm-player text-slate-500 hover:text-accent text-[10px] font-bold shrink-0" title="Retirer de cette map">✕</button>` : ''}
+                      <span class="font-bold text-slate-200 truncate">${escapeHtml(getLivePlayerName(pk.playerId, pk.name))}${pk.isSub ? ' <span class="text-[9px] text-amberpro font-mono">[SUB]</span>' : ''}</span>
+                    </div>
                     ${isAdmin ? `
                       <div class="flex items-center gap-1 shrink-0">
                         <button type="button" data-lm-idx="${idx}" data-pk-idx="${pIdx}" data-delta="-1" class="lm-kill-step w-6 h-6 rounded bg-hudpanel hover:bg-white/15 border border-white/10 font-mono font-bold text-white">-</button>
@@ -4706,6 +4765,11 @@
                         <button type="button" data-lm-idx="${idx}" data-pk-idx="${pIdx}" data-delta="1" class="lm-kill-step w-6 h-6 rounded bg-hudpanel hover:bg-accent border border-white/10 font-mono font-bold text-white">+</button>
                       </div>` : `<span class="font-mono font-extrabold text-accent">${pk.kills || 0} kill${(pk.kills || 0) > 1 ? 's' : ''}</span>`}
                   </div>`).join('')}
+                ${isAdmin && addablePlayers.length ? `
+                  <select data-lm-add-player="${idx}" class="lm-add-player-select w-full bg-hudpanel/60 border border-dashed border-white/15 rounded px-2 py-1 text-[10px] font-bold text-slate-300 focus:outline-none focus:border-sky-400">
+                    <option value="">+ Ajouter un joueur sur cette map...</option>
+                    ${addablePlayers.map((p) => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('')}
+                  </select>` : ''}
               </div>
 
               <!-- Footer Totals + Save Button -->
@@ -4721,35 +4785,49 @@
         if (isAdmin) {
           grid.querySelectorAll('.lm-map-select').forEach((sel) => sel.addEventListener('change', () => {
             const idx = parseInt(sel.dataset.lmMap, 10);
-            state.liveSessionMaps.maps[idx].mapName = sel.value;
+            sessionObj.maps[idx].mapName = sel.value;
             sfx.click(); saveData();
           }));
           grid.querySelectorAll('.lm-top-select').forEach((sel) => sel.addEventListener('change', () => {
             const idx = parseInt(sel.dataset.lmTop, 10);
-            state.liveSessionMaps.maps[idx].placement = sel.value ? parseInt(sel.value, 10) : null;
+            sessionObj.maps[idx].placement = sel.value ? parseInt(sel.value, 10) : null;
             sfx.click(); renderLiveSessionMaps();
           }));
           grid.querySelectorAll('.lm-kill-step').forEach((b) => b.addEventListener('click', () => {
             const idx = parseInt(b.dataset.lmIdx, 10), pIdx = parseInt(b.dataset.pkIdx, 10), delta = parseInt(b.dataset.delta, 10);
-            const pk = state.liveSessionMaps.maps[idx].playerKills[pIdx];
+            const pk = sessionObj.maps[idx].playerKills[pIdx];
             pk.kills = Math.max(0, (Number(pk.kills) || 0) + delta);
             sfx.click(); renderLiveSessionMaps();
           }));
           grid.querySelectorAll('.lm-kill-input').forEach((inp) => inp.addEventListener('change', () => {
             const idx = parseInt(inp.dataset.lmIdx, 10), pIdx = parseInt(inp.dataset.pkIdx, 10);
-            state.liveSessionMaps.maps[idx].playerKills[pIdx].kills = Math.max(0, parseInt(inp.value, 10) || 0);
+            sessionObj.maps[idx].playerKills[pIdx].kills = Math.max(0, parseInt(inp.value, 10) || 0);
             renderLiveSessionMaps();
+          }));
+          grid.querySelectorAll('.lm-rm-player').forEach((b) => b.addEventListener('click', () => {
+            const idx = parseInt(b.dataset.lmIdx, 10), pIdx = parseInt(b.dataset.rmPk, 10);
+            sessionObj.maps[idx].playerKills.splice(pIdx, 1);
+            sfx.click(); saveData(); renderLiveSessionMaps();
+          }));
+          grid.querySelectorAll('.lm-add-player-select').forEach((sel) => sel.addEventListener('change', () => {
+            const idx = parseInt(sel.dataset.lmAddPlayer, 10), pid = sel.value;
+            if (!pid) return;
+            const p = state.roster.find((x) => x.id === pid);
+            if (p) {
+              sessionObj.maps[idx].playerKills.push({ playerId: p.id, name: p.name, isSub: false, kills: 0 });
+              sfx.click(); saveData(); renderLiveSessionMaps();
+            }
           }));
           grid.querySelectorAll('.lm-save-btn').forEach((b) => b.addEventListener('click', async () => {
             const idx = parseInt(b.dataset.lmSave, 10);
-            const m = state.liveSessionMaps.maps[idx];
+            const m = sessionObj.maps[idx];
             if (!m.placement) { sfx.error(); return toast('Choisis d\'abord le Top / Placement de la map'); }
             m.saved = true;
             m.savedAt = Date.now();
-            upsertLiveMapIntoHistory(m, dateStr, info.slotKey);
+            upsertLiveMapIntoHistory(m, dateStr, slotKey);
             await saveData();
             sfx.confirm(); renderResults();
-            toast(`💾 Map ${idx + 1} (${m.mapName}) enregistrée !`);
+            toast(`💾 Session ${slot.short} — Map ${idx + 1} (${m.mapName}) enregistrée !`);
           }));
         }
       }
@@ -4810,7 +4888,7 @@
                   <div class="flex items-center gap-1.5">
                     <span class="px-2.5 py-1 rounded-md font-mono text-[11px] font-extrabold ${isBooyah ? 'bg-amberpro text-black' : 'bg-hudpanel border border-white/10 text-white'}">${getPlacementLabel(m.placement)}</span>
                     <span class="px-2.5 py-1 rounded-md bg-emerald-500/15 border border-emerald-500/35 font-mono text-[11px] font-extrabold text-emerald-400">${m.points} pts</span>
-                    ${isAdmin ? `<button type="button" data-del-match="${m.id}" class="del-match-btn px-2 py-1 rounded bg-red-950/60 hover:bg-accent/30 text-red-400 text-xs font-bold" title="Supprimer">🗑</button>` : ''}
+                    ${isAdmin ? `<button type="button" data-edit-match="${m.id}" class="edit-match-btn px-2 py-1 rounded bg-hudpanel hover:bg-white/15 border border-white/10 text-sky-400 text-xs font-bold" title="Modifier">✏️</button><button type="button" data-del-match="${m.id}" class="del-match-btn px-2 py-1 rounded bg-red-950/60 hover:bg-accent/30 text-red-400 text-xs font-bold" title="Supprimer">🗑</button>` : ''}
                   </div>
                 </div>
                 <div class="grid grid-cols-2 gap-2">
@@ -4879,6 +4957,12 @@
             </div>`).join('')
           : '<div class="text-xs text-slate-500 italic">Historique vide.</div>';
 
+        document.querySelectorAll('.edit-match-btn').forEach((b) => b.addEventListener('click', () => {
+          if (!isAdmin) return;
+          const match = (state.matchHistory || []).find((x) => x.id === b.dataset.editMatch);
+          if (match) openAddMatchModal(match);
+        }));
+
         document.querySelectorAll('.del-match-btn').forEach((b) => b.addEventListener('click', () => {
           if (!isAdmin || !confirm('Supprimer ce résultat de l\'historique ?')) return;
           state.matchHistory = (state.matchHistory || []).filter((x) => x.id !== b.dataset.delMatch);
@@ -4894,27 +4978,32 @@
         document.getElementById('matchPreviewPoints').textContent = `${pts} pts`;
       }
 
-      function openAddMatchModal() {
+      function openAddMatchModal(existingMatch = null) {
         if (!isAdmin) return;
         sfx.click();
+        const isEdit = !!(existingMatch && existingMatch.id);
+        editingMatchId = isEdit ? existingMatch.id : null;
         const slots = getSlots();
-        document.getElementById('matchDateInput').value = new Date().toISOString().slice(0, 10);
+        document.getElementById('matchDateInput').value = isEdit ? (existingMatch.date || new Date().toISOString().slice(0, 10)) : new Date().toISOString().slice(0, 10);
         document.getElementById('matchSlotSelect').innerHTML = `
-          <option value="afternoon">☀️ ${slots.afternoon.short}</option>
-          <option value="evening">🌙 ${slots.evening.short}</option>`;
-        document.getElementById('matchMapSelect').innerHTML = getMapList().map((m) => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('');
-        document.getElementById('matchPlacementSelect').value = '1';
+          <option value="afternoon" ${(isEdit ? existingMatch.slotKey : resultsSlotKey) === 'afternoon' ? 'selected' : ''}>☀️ ${slots.afternoon.short}</option>
+          <option value="evening" ${(isEdit ? existingMatch.slotKey : resultsSlotKey) === 'evening' ? 'selected' : ''}>🌙 ${slots.evening.short}</option>`;
+        const maps = getMapList();
+        const targetMap = isEdit ? existingMatch.mapName : maps[0];
+        const mapOpts = maps.includes(targetMap) ? maps : [targetMap, ...maps];
+        document.getElementById('matchMapSelect').innerHTML = mapOpts.map((m) => `<option value="${escapeHtml(m)}" ${m === targetMap ? 'selected' : ''}>${escapeHtml(m)}</option>`).join('');
+        document.getElementById('matchPlacementSelect').value = isEdit ? String(existingMatch.placement || 1) : '1';
 
         const container = document.getElementById('matchPlayersInputs');
         const rosterOpts = (selectedId) => state.roster.map((p) => `<option value="${p.id}" ${p.id === selectedId ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('');
-        container.innerHTML = [0, 1, 2, 3].map((i) => {
-          const defId = state.roster[i]?.id || state.roster[0]?.id || '';
-          return `
+        const rows = isEdit && Array.isArray(existingMatch.playerKills) && existingMatch.playerKills.length
+          ? existingMatch.playerKills
+          : [0, 1, 2, 3].map((i) => ({ playerId: state.roster[i]?.id || state.roster[0]?.id || '', kills: 0 }));
+        container.innerHTML = rows.map((row) => `
             <div class="grid grid-cols-12 gap-2 items-center">
-              <select class="match-player-select col-span-8 hud-inner px-2.5 py-1.5 text-xs font-bold text-white">${rosterOpts(defId)}</select>
-              <input type="number" min="0" max="50" value="0" class="match-player-kills col-span-4 hud-inner px-2.5 py-1.5 text-xs font-mono font-bold text-white text-center" placeholder="Kills" />
-            </div>`;
-        }).join('');
+              <select class="match-player-select col-span-8 hud-inner px-2.5 py-1.5 text-xs font-bold text-white">${rosterOpts(row.playerId)}</select>
+              <input type="number" min="0" max="50" value="${row.kills || 0}" class="match-player-kills col-span-4 hud-inner px-2.5 py-1.5 text-xs font-mono font-bold text-white text-center" placeholder="Kills" />
+            </div>`).join('');
         container.querySelectorAll('.match-player-kills').forEach((inp) => inp.addEventListener('input', updateMatchPreviewTotals));
         updateMatchPreviewTotals();
         document.getElementById('addMatchModal').classList.remove('hidden');
@@ -4922,46 +5011,52 @@
 
       document.getElementById('addExtraLiveMapBtn').addEventListener('click', async () => {
         if (!isAdmin) return;
-        const info = getUpcomingSlotInfo(), lineup = getSlotLineup(info.day, info.slotKey);
-        const dateStr = new Date().toISOString().slice(0, 10), sessionKey = `${dateStr}_${info.slotKey}`;
-        if (!state.liveSessionMaps || state.liveSessionMaps.sessionKey !== sessionKey) {
-          state.liveSessionMaps = buildDefaultLiveSessionMaps(sessionKey, lineup);
-        }
-        const nextIdx = state.liveSessionMaps.maps.length + 1;
+        const todayDay = getTodayDayName(), slotKey = resultsSlotKey === 'evening' ? 'evening' : 'afternoon';
+        const lineup = getSlotLineup(todayDay, slotKey);
+        const dateStr = new Date().toISOString().slice(0, 10);
+        const sessionObj = getOrInitSessionMaps(dateStr, slotKey, lineup);
+        const nextIdx = sessionObj.maps.length + 1;
         const mapList = getMapList();
         const confirmedPlayers = [
           ...lineup.starters.map((p) => ({ playerId: p.id, name: p.name, isSub: !!p.promotedSub, kills: 0 })),
           ...(lineup.allSubs || []).map((p) => ({ playerId: p.id, name: p.name, isSub: true, kills: 0 }))
         ];
-        state.liveSessionMaps.maps.push({
-          id: `lm_${sessionKey}_${nextIdx}_${Date.now()}`,
+        const fallbackPlayers = confirmedPlayers.length ? confirmedPlayers : state.roster.slice(0, 4).map((p) => ({ playerId: p.id, name: p.name, isSub: false, kills: 0 }));
+        sessionObj.maps.push({
+          id: `lm_${sessionObj.sessionKey}_${nextIdx}_${Date.now()}`,
           mapIndex: nextIdx,
           mapName: mapList[(nextIdx - 1) % mapList.length] || `Map ${nextIdx}`,
           placement: null,
           saved: false,
-          playerKills: confirmedPlayers
+          playerKills: fallbackPlayers
         });
         await saveData(); sfx.confirm(); renderLiveSessionMaps();
-        toast(`🗺️ Map ${nextIdx} ajoutée à la session`);
+        toast(`🗺️ Map ${nextIdx} ajoutée à la Session ${getSlots()[slotKey].short}`);
       });
 
       document.getElementById('archiveLiveSessionBtn').addEventListener('click', async () => {
         if (!isAdmin) return;
-        const info = getUpcomingSlotInfo(), dateStr = new Date().toISOString().slice(0, 10);
-        const maps = state.liveSessionMaps?.maps || [];
+        const todayDay = getTodayDayName(), slotKey = resultsSlotKey === 'evening' ? 'evening' : 'afternoon';
+        const dateStr = new Date().toISOString().slice(0, 10);
+        const sessionObj = getOrInitSessionMaps(dateStr, slotKey, getSlotLineup(todayDay, slotKey));
+        const maps = sessionObj.maps || [];
         let archivedCount = 0;
         maps.forEach((m) => {
           if (m.placement) {
             m.saved = true;
             m.savedAt = m.savedAt || Date.now();
-            upsertLiveMapIntoHistory(m, dateStr, info.slotKey);
+            upsertLiveMapIntoHistory(m, dateStr, slotKey);
             archivedCount++;
           }
         });
         if (!archivedCount) { sfx.error(); return toast('Renseigne le placement d\'au moins 1 map avant d\'archiver'); }
         await saveData(); sfx.fanfare(); renderResults();
-        toast(`✅ ${archivedCount} map(s) archivée(s) dans l'Historique !`);
+        toast(`✅ ${archivedCount} map(s) de la Session ${getSlots()[slotKey].short} archivée(s) !`);
       });
+
+      document.querySelectorAll('.res-slot-btn').forEach((b) => b.addEventListener('click', () => {
+        sfx.click(); resultsSlotKey = b.dataset.resSlot; renderLiveSessionMaps();
+      }));
 
       document.querySelectorAll('.res-view-btn').forEach((b) => b.addEventListener('click', () => {
         sfx.click(); resultsSubView = b.dataset.resView; renderResults();
@@ -4969,7 +5064,7 @@
       document.getElementById('resultsDateFilter').addEventListener('change', (e) => {
         sfx.click(); resultsDateFilterVal = e.target.value; renderResults();
       });
-      document.getElementById('openAddMatchBtn').addEventListener('click', openAddMatchModal);
+      document.getElementById('openAddMatchBtn').addEventListener('click', () => openAddMatchModal(null));
       document.getElementById('matchPlacementSelect').addEventListener('change', updateMatchPreviewTotals);
       document.getElementById('addMatchForm').addEventListener('submit', async (e) => {
         e.preventDefault(); if (!isAdmin) return;
@@ -4986,7 +5081,15 @@
         const totalKills = playerKills.reduce((s, pk) => s + pk.kills, 0);
         const points = (FF_PLACEMENT_PTS[placement] ?? 0) + totalKills;
         if (!state.matchHistory) state.matchHistory = [];
-        state.matchHistory.push({ id: 'mh_' + Date.now(), date, slotKey, mapName, placement, totalKills, points, playerKills, createdAt: Date.now() });
+        if (editingMatchId) {
+          const idx = state.matchHistory.findIndex((x) => x.id === editingMatchId);
+          if (idx !== -1) {
+            state.matchHistory[idx] = { ...state.matchHistory[idx], date, slotKey, mapName, placement, totalKills, points, playerKills };
+          }
+          editingMatchId = null;
+        } else {
+          state.matchHistory.push({ id: 'mh_' + Date.now(), date, slotKey, mapName, placement, totalKills, points, playerKills, createdAt: Date.now() });
+        }
         await saveData();
         document.getElementById('addMatchModal').classList.add('hidden');
         sfx.confirm(); renderResults();
