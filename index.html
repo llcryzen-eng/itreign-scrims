@@ -3791,7 +3791,8 @@
                     <div class="text-xs font-extrabold ${isLockedDay ? 'line-through text-slate-400' : 'text-white'}">${slotKey === 'afternoon' ? '☀️' : '🌙'} ${slot.short} <span class="text-slate-400 font-normal">(${slot.label})</span></div>
                     <div class="font-mono text-[11px] ${isBannedDay ? 'text-accent font-extrabold' : (isPastDay ? 'text-slate-500' : (alertMissing ? 'text-accent font-bold' : 'text-emerald-400 font-bold'))}">${isPastDay ? '✓ Journée terminée' : (isBannedDay ? '🚫 Pas de scrim (Banni)' : `${presentCount}/4 titulaires`)}</div>
                   </div>
-                  <div class="flex gap-1">
+                  <div class="flex gap-1 items-center">
+                    ${!isLockedDay ? `<button type="button" data-cal-announce-day="${day}" data-cal-announce-slot="${slotKey}" class="cal-announce-btn px-2 py-1 rounded-md text-xs font-bold border bg-sky-500/15 hover:bg-sky-500/30 border-sky-400/40 text-sky-300 transition" title="Copier l'annonce Inscription (Messenger)">📢</button>` : ''}
                     <button data-day="${day}" data-slot="${slotKey}" data-status="present" ${(isFullForMe || isLockedDay) ? 'disabled' : ''} class="cal-status-btn px-2.5 py-1 rounded-md text-xs font-bold border transition ${isLockedDay ? 'bg-hudpanel border-white/10 text-slate-600 cursor-not-allowed opacity-50' : (myStatus === 'present' ? 'bg-emerald-600 border-emerald-400 text-white' : isFullForMe ? 'bg-hudpanel border-white/10 text-slate-500 cursor-not-allowed' : 'bg-hudpanel border-white/10 text-slate-400 hover:text-white')}">${isBannedDay ? '🚫' : (isPastDay ? '✓' : (isFullForMe ? 'Complet (4/4)' : '🟢'))}</button>
                     <button data-day="${day}" data-slot="${slotKey}" data-status="sub" ${isLockedDay ? 'disabled' : ''} class="cal-status-btn px-2.5 py-1 rounded-md text-xs font-bold border transition ${isLockedDay ? 'bg-hudpanel border-white/10 text-slate-600 cursor-not-allowed opacity-50' : (myStatus === 'sub' ? 'bg-amberpro border-amber-300 text-black' : 'bg-hudpanel border-white/10 text-slate-400 hover:text-white')}">🟡</button>
                     <button data-day="${day}" data-slot="${slotKey}" data-status="absent" ${isLockedDay ? 'disabled' : ''} class="cal-status-btn px-2.5 py-1 rounded-md text-xs font-bold border transition ${isLockedDay ? 'bg-hudpanel border-white/10 text-slate-600 cursor-not-allowed opacity-50' : (myStatus === 'absent' ? 'bg-accent border-red-400 text-white' : 'bg-hudpanel border-white/10 text-slate-400 hover:text-white')}">🔴</button>
@@ -3818,6 +3819,14 @@
             <div class="space-y-3">${html}</div>`;
           grid.appendChild(card);
         });
+
+        grid.querySelectorAll('.cal-announce-btn').forEach((btn) => btn.addEventListener('click', () => {
+          const d = btn.dataset.calAnnounceDay, sk = btn.dataset.calAnnounceSlot;
+          const dsSlot = getDualServerState(sk);
+          const srvCfg = dsSlot[srvRole];
+          const sl = parseTimeToSlot(sk, srvCfg.startTime, srvCfg);
+          copyText(buildCheckinAnnouncementText(d, sl), '✅ Annonce copiée pour Messenger !');
+        }));
 
         grid.querySelectorAll('.cal-status-btn').forEach((btn) => btn.addEventListener('click', async () => {
           if (btn.disabled) return;
@@ -5122,15 +5131,28 @@
         toast(`✅ ${ds[targetRole].name} réactivé (${getSlots()[slotKey].short})`);
       });
 
+      function buildCheckinAnnouncementText(day, slot) {
+        return [
+          `📢 ANNONCE — ITREIGN E-SPORT`,
+          ``,
+          `🔥 SCRIM ${String(day || '').toUpperCase()} • ${slot.short}`,
+          `🏆 Serveur : ${slot.serverName}`,
+          ``,
+          `Inscrivez-vous dès maintenant et au plus tard 45 min avant le match (avant ${slot.checkin}) sur l'application (Titulaire ou Sub) :`,
+          ``,
+          `✅ Team complète (4/4) = Scrim confirmé`,
+          `❌ Team incomplète = Pas de scrim`,
+          ``,
+          `⏰ Le scrim sera confirmé 1 heure avant le match.`,
+          `🎮 Entrée en squad obligatoire !`,
+          `⚠️ Après ${slot.checkin}, les inscriptions sont verrouillées !`
+        ].join('\n');
+      }
+
       document.getElementById('copyCheckinAnnounceBtn').addEventListener('click', () => {
         const info = getUpcomingSlotInfo();
         const slot = getSlots()[info.slotKey];
-        const msg = [
-          `🔥 SCRIM ITREIGN — ${info.day.toUpperCase()} ${slot.short} (${slot.serverName})`,
-          `👉 Confirmez votre présence sur l'app (Titulaire ou Sub) au moins 45 min avant le match (avant ${slot.checkin}).`,
-          `⚠️ Après ${slot.checkin}, les inscriptions sont verrouillées !`
-        ].join('\n');
-        copyText(msg, '✅ Annonce copiée pour Messenger !');
+        copyText(buildCheckinAnnouncementText(info.day, slot), '✅ Annonce copiée pour Messenger !');
       });
 
       document.getElementById('openShareBtnHero').addEventListener('click', () => {
