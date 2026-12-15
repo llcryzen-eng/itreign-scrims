@@ -256,9 +256,9 @@
         </button>
       </div>
 
-      <!-- DISCORD CHECK-IN (TOP 12) — OPENS AT H-60 FOR ALL PLAYERS -->
+      <!-- DISCORD CHECK-IN (TOP 12) — OPENS AT SERVER REG / CHECK-IN TIME FOR ALL PLAYERS -->
       <div id="discordCheckinLockedBar" class="hud-card px-4 py-2.5 flex items-center justify-between gap-2 text-xs text-slate-400">
-        <span>🎯 <strong class="text-slate-300">Inscription Discord (Top 12)</strong> — Disponible 1h avant le match (<span id="discordUnlockTimeText" class="font-mono text-amberpro">14h00</span>)</span>
+        <span>🎯 <strong class="text-slate-300">Inscription / Check-in Discord (Top 12)</strong> — Ouverture à <span id="discordUnlockTimeText" class="font-mono text-amberpro">18h30</span></span>
       </div>
 
       <div id="discordCheckinCard" class="hidden hud-card border-amberpro/50 p-4 md:p-5 space-y-3 relative overflow-hidden">
@@ -310,15 +310,18 @@
             <div class="flex flex-wrap items-center gap-2">
               <span class="w-2 h-2 rounded-full bg-accent animate-pulse"></span>
               <span class="font-mono text-[11px] font-bold uppercase tracking-widest text-accent" id="countdownSessionTag">PROCHAIN SCRIM</span>
+              <span id="dashServerBadge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-sky-500/15 border border-sky-400/45 text-sky-300 font-mono text-[10px] font-extrabold uppercase tracking-wider">🏆 SERVEUR : AKASHI GAMING</span>
               <span id="discordConfirmedBadgeWrap" class="hidden inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/45 text-emerald-400 text-[10px] font-extrabold uppercase tracking-wider">
                 <span>✅ Scrim confirmé</span>
                 <button type="button" id="editDiscordConfirmedBtn" class="underline decoration-emerald-400/60 hover:text-white text-[9px] font-bold normal-case ml-0.5">Modifier</button>
               </span>
             </div>
             <h1 class="font-esport text-4xl md:text-5xl font-extrabold text-white leading-none mt-1" id="countdownSessionTitle">Session 15h00 — Aujourd'hui</h1>
+            <div id="dashServerScheduleLine" class="font-mono text-[11px] text-slate-400 mt-1">📋 Reg Discord : 18h30 • 🎯 Check-in Discord : 19h35 • 🕒 Début : 20h30</div>
+            <div id="dashBannedServerInfo" class="hidden mt-1.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amberpro/10 border border-amberpro/35 text-[11px] font-bold text-amberpro"></div>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <button type="button" id="openScrimTimesBtn" class="hidden px-2.5 py-1.5 rounded-lg bg-hudpanel hover:bg-white/10 border border-white/10 text-amberpro text-xs font-bold transition">🕒 Modifier les heures</button>
+            <button type="button" id="openScrimTimesBtn" class="hidden px-2.5 py-1.5 rounded-lg bg-hudpanel hover:bg-white/10 border border-white/10 text-amberpro text-xs font-bold transition">🕒 Serveurs & Heures</button>
             <button type="button" id="openManageMapsDashBtn" class="hidden px-2.5 py-1.5 rounded-lg bg-hudpanel hover:bg-white/10 border border-white/10 text-sky-400 text-xs font-bold transition">🗺️ Gérer les maps</button>
             <button type="button" id="openScrimCancelBtn" class="hidden px-2.5 py-1.5 rounded-lg bg-accent/15 hover:bg-accent/25 border border-accent/40 text-accent text-xs font-bold transition">🚫 Gérer Scrim</button>
             <div class="flex p-1 rounded-lg bg-hudpanel border border-white/10 text-xs font-bold">
@@ -1283,24 +1286,82 @@
     </div>
   </div>
 
-  <!-- MODAL: ADMIN SCRIM TIMES -->
+  <!-- MODAL: ADMIN SERVERS & SCRIM TIMES -->
   <div id="scrimTimesModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="hud-card max-w-sm w-full p-5 space-y-4">
+    <div class="hud-card max-w-lg w-full p-5 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
-        <h3 class="font-esport text-2xl font-extrabold text-amberpro">🕒 MODIFIER LES HEURES</h3>
+        <h3 class="font-esport text-2xl font-extrabold text-amberpro">🕒 SERVEURS & HORAIRES DES SCRIMS</h3>
         <button class="close-modal text-slate-400 hover:text-white text-xl font-bold">✕</button>
       </div>
-      <p class="text-xs text-slate-400">Le compte à rebours, le verrouillage H-45 et l'ouverture du lobby H-15 se recalculent automatiquement pour toute la squad.</p>
-      <form id="scrimTimesForm" class="space-y-3">
-        <div>
-          <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">☀️ Créneau 1 (Après-midi)</label>
-          <input type="time" id="slot1TimeInput" required class="w-full hud-inner px-3 py-2 text-sm font-mono text-white" />
+      <p class="text-xs text-slate-400">Configure le serveur organisateur, les horaires (Reg Discord, Check-in Discord, Début) et les 5 maps pour chaque créneau.</p>
+      <datalist id="organizerServerSuggestions">
+        <option value="Akashi Gaming"></option>
+        <option value="Free Fire Esport"></option>
+        <option value="Garena Scrims"></option>
+        <option value="Booyah League"></option>
+      </datalist>
+      <form id="scrimTimesForm" class="space-y-4">
+        <!-- Slot 1 -->
+        <div class="hud-inner p-3.5 space-y-2.5">
+          <div class="font-mono text-[10px] font-bold uppercase tracking-widest text-amberpro">☀️ CRÉNEAU 1 (APRÈS-MIDI)</div>
+          <div>
+            <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Serveur Organisateur</label>
+            <input type="text" id="slot1ServerInput" list="organizerServerSuggestions" placeholder="Ex : Free Fire Esport" class="w-full bg-hudpanel border border-white/10 rounded-lg px-3 py-1.5 text-xs font-bold text-white" />
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="block text-[9px] font-bold uppercase text-slate-400 mb-1">Reg. Discord</label>
+              <input type="time" id="slot1RegInput" required class="w-full bg-hudpanel border border-white/10 rounded-lg px-2 py-1.5 text-xs font-mono text-white" />
+            </div>
+            <div>
+              <label class="block text-[9px] font-bold uppercase text-slate-400 mb-1">Check-in Discord</label>
+              <input type="time" id="slot1DcInput" required class="w-full bg-hudpanel border border-white/10 rounded-lg px-2 py-1.5 text-xs font-mono text-white" />
+            </div>
+            <div>
+              <label class="block text-[9px] font-bold uppercase text-slate-400 mb-1">Début Scrim</label>
+              <input type="time" id="slot1TimeInput" required class="w-full bg-hudpanel border border-white/10 rounded-lg px-2 py-1.5 text-xs font-mono text-white" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-[9px] font-bold uppercase text-slate-400 mb-1">5 Maps (séparées par virgules)</label>
+            <input type="text" id="slot1MapsInput" placeholder="Bermuda, Purgatory, Kalahari, Alpine, NeXTerra" class="w-full bg-hudpanel border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-slate-200" />
+          </div>
         </div>
-        <div>
-          <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">🌙 Créneau 2 (Soir)</label>
-          <input type="time" id="slot2TimeInput" required class="w-full hud-inner px-3 py-2 text-sm font-mono text-white" />
+
+        <!-- Slot 2 -->
+        <div class="hud-inner p-3.5 space-y-2.5">
+          <div class="font-mono text-[10px] font-bold uppercase tracking-widest text-sky-400">🌙 CRÉNEAU 2 (SOIR)</div>
+          <div>
+            <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Serveur Organisateur</label>
+            <input type="text" id="slot2ServerInput" list="organizerServerSuggestions" placeholder="Ex : Akashi Gaming" class="w-full bg-hudpanel border border-white/10 rounded-lg px-3 py-1.5 text-xs font-bold text-white" />
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="block text-[9px] font-bold uppercase text-slate-400 mb-1">Reg. Discord</label>
+              <input type="time" id="slot2RegInput" required class="w-full bg-hudpanel border border-white/10 rounded-lg px-2 py-1.5 text-xs font-mono text-white" />
+            </div>
+            <div>
+              <label class="block text-[9px] font-bold uppercase text-slate-400 mb-1">Check-in Discord</label>
+              <input type="time" id="slot2DcInput" required class="w-full bg-hudpanel border border-white/10 rounded-lg px-2 py-1.5 text-xs font-mono text-white" />
+            </div>
+            <div>
+              <label class="block text-[9px] font-bold uppercase text-slate-400 mb-1">Début Scrim</label>
+              <input type="time" id="slot2TimeInput" required class="w-full bg-hudpanel border border-white/10 rounded-lg px-2 py-1.5 text-xs font-mono text-white" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-[9px] font-bold uppercase text-slate-400 mb-1">5 Maps (séparées par virgules)</label>
+            <input type="text" id="slot2MapsInput" placeholder="Bermuda, NeXTerra, Purgatoire, Kalahari, Solara" class="w-full bg-hudpanel border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-slate-200" />
+          </div>
         </div>
-        <button type="submit" class="w-full py-2.5 rounded-lg bg-amberpro text-black font-extrabold text-xs uppercase tracking-wider">Synchroniser les horaires</button>
+
+        <!-- Optional Banned Server Info Badge -->
+        <div>
+          <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Badge info serveur banni (Optionnel)</label>
+          <input type="text" id="bannedServerNoteInput" placeholder="Ex : 🚫 Banni sur Free Fire Esport (3j) — Actif sur Akashi Gaming" class="w-full hud-inner px-3 py-2 text-xs text-amberpro" />
+        </div>
+
+        <button type="submit" class="w-full py-2.5 rounded-lg bg-amberpro text-black font-extrabold text-xs uppercase tracking-wider">💾 Synchroniser serveurs & horaires</button>
       </form>
     </div>
   </div>
@@ -1346,6 +1407,15 @@
           <button type="button" id="reactivateScrimBtn" class="py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase tracking-wider">✅ Réactiver / Lever ban</button>
         </div>
       </form>
+
+      <!-- Quick Switch Server & Reactivate (e.g. Ban on Free Fire Esport -> Switch to Akashi Gaming) -->
+      <div class="pt-3 border-t border-white/10 space-y-2">
+        <div class="font-mono text-[10px] font-bold uppercase tracking-wider text-sky-400">🔄 BASCULE RAPIDE DE SERVEUR (SANS PERDRE LES JOUEURS)</div>
+        <div class="flex gap-2">
+          <input type="text" id="quickSwitchServerInput" list="organizerServerSuggestions" value="Akashi Gaming" placeholder="Nouveau serveur (ex: Akashi Gaming)..." class="flex-1 hud-inner px-3 py-1.5 text-xs font-bold text-white" />
+          <button type="button" id="quickSwitchServerBtn" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold text-[11px] uppercase tracking-wider shrink-0">🔄 Basculer & Activer</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1552,8 +1622,39 @@
         return roles.map((r) => `<span class="inline-block px-1.5 py-0.5 rounded border text-[9px] font-extrabold uppercase tracking-wider ${roleBadgeClass(r)}">${escapeHtml(r)}</span>`).join('');
       }
 
-      function parseTimeToSlot(id, timeStr) {
-        const clean = /^\d{1,2}:\d{2}$/.test(timeStr || '') ? timeStr : (id === 'afternoon' ? '15:00' : '20:30');
+      const DEFAULT_SCRIM_SERVERS = {
+        afternoon: {
+          name: 'Free Fire Esport',
+          regTime: '13:30',
+          discordCheckinTime: '14:00',
+          startTime: '15:00',
+          maps: ['Bermuda', 'Purgatory', 'Kalahari', 'Alpine', 'NeXTerra']
+        },
+        evening: {
+          name: 'Akashi Gaming',
+          regTime: '18:30',
+          discordCheckinTime: '19:35',
+          startTime: '20:30',
+          maps: ['Bermuda', 'NeXTerra', 'Purgatoire', 'Kalahari', 'Solara']
+        }
+      };
+
+      function getSlotServerConfig(slotKey) {
+        const def = DEFAULT_SCRIM_SERVERS[slotKey] || DEFAULT_SCRIM_SERVERS.evening;
+        const raw = state?.scrimServers?.[slotKey] || {};
+        const fallbackStart = slotKey === 'afternoon' ? (state?.scrimTimes?.slot1 || def.startTime) : (state?.scrimTimes?.slot2 || def.startTime);
+        return {
+          name: (raw.name || def.name).trim(),
+          regTime: /^\d{1,2}:\d{2}$/.test(raw.regTime || '') ? raw.regTime : def.regTime,
+          discordCheckinTime: /^\d{1,2}:\d{2}$/.test(raw.discordCheckinTime || '') ? raw.discordCheckinTime : def.discordCheckinTime,
+          startTime: /^\d{1,2}:\d{2}$/.test(raw.startTime || '') ? raw.startTime : fallbackStart,
+          maps: (Array.isArray(raw.maps) && raw.maps.length > 0) ? raw.maps : [...def.maps]
+        };
+      }
+
+      function parseTimeToSlot(id, timeStr, srvCfg = null) {
+        const cfg = srvCfg || DEFAULT_SCRIM_SERVERS[id] || DEFAULT_SCRIM_SERVERS.afternoon;
+        const clean = /^\d{1,2}:\d{2}$/.test(timeStr || '') ? timeStr : cfg.startTime;
         const [hRaw, mRaw] = clean.split(':').map(Number);
         const startH = Math.max(0, Math.min(23, hRaw || 0));
         const startM = Math.max(0, Math.min(59, mRaw || 0));
@@ -1566,19 +1667,34 @@
           const norm = ((mins % 1440) + 1440) % 1440;
           return `${String(Math.floor(norm / 60)).padStart(2, '0')}:${String(norm % 60).padStart(2, '0')}`;
         };
+        const parseHM = (str, fallbackMins) => {
+          if (!/^\d{1,2}:\d{2}$/.test(str || '')) return fallbackMins;
+          const [hh, mm] = str.split(':').map(Number);
+          return Math.max(0, Math.min(23, hh || 0)) * 60 + Math.max(0, Math.min(59, mm || 0));
+        };
         const checkinMin = ((totalStart - 45) % 1440 + 1440) % 1440;
         const h60Min = ((totalStart - 60) % 1440 + 1440) % 1440;
+        const regMin = parseHM(cfg.regTime, ((totalStart - 120) % 1440 + 1440) % 1440);
+        const dcMin = parseHM(cfg.discordCheckinTime, h60Min);
         const h30Min = ((totalStart - 30) % 1440 + 1440) % 1440;
         const lobbyMin = ((totalStart - 15) % 1440 + 1440) % 1440;
         const h5Min = ((totalStart - 5) % 1440 + 1440) % 1440;
         const h50Min = ((totalStart - 50) % 1440 + 1440) % 1440;
         return {
           id,
+          serverName: cfg.name,
+          serverMaps: cfg.maps,
           raw: fmtColon(totalStart),
           short: fmt(totalStart),
           label: `${fmt(totalStart)} - ${fmt(totalStart + 120)}`,
+          regRaw: fmtColon(regMin),
+          regShort: fmt(regMin),
+          regH: Math.floor(regMin / 60), regM: regMin % 60,
+          dcRaw: fmtColon(dcMin),
+          dcShort: fmt(dcMin),
+          dcH: Math.floor(dcMin / 60), dcM: dcMin % 60,
           checkin: fmt(checkinMin),
-          h60: fmt(h60Min),
+          h60: fmt(Math.min(regMin, dcMin)),
           h30: fmt(h30Min),
           lobby: fmt(lobbyMin),
           h5: fmt(h5Min),
@@ -1595,10 +1711,11 @@
       }
 
       function getSlots() {
-        const times = state?.scrimTimes || { slot1: '15:00', slot2: '20:30' };
+        const s1 = getSlotServerConfig('afternoon');
+        const s2 = getSlotServerConfig('evening');
         return {
-          afternoon: parseTimeToSlot('afternoon', times.slot1 || '15:00'),
-          evening:   parseTimeToSlot('evening', times.slot2 || '20:30')
+          afternoon: parseTimeToSlot('afternoon', s1.startTime, s1),
+          evening:   parseTimeToSlot('evening', s2.startTime, s2)
         };
       }
 
@@ -1708,6 +1825,8 @@
           weeklyMvp: { name: 'RYZEN', note: 'Call IGL décisifs & régularité Top 3', updatedAt: 0 },
           bgMusicUrl: './bgm.mp3',
           scrimTimes: { slot1: '15:00', slot2: '20:30' },
+          scrimServers: JSON.parse(JSON.stringify(DEFAULT_SCRIM_SERVERS)),
+          bannedServerNote: '',
           scrimCancelled: { afternoon: false, evening: false },
           cancelReason: { afternoon: '', evening: '' },
           cancelDetails: { afternoon: '', evening: '' },
@@ -2435,6 +2554,8 @@
           weeklyMvp: state.weeklyMvp || getDefaultData().weeklyMvp,
           bgMusicUrl: (state.bgMusicUrl || '').trim() || './bgm.mp3',
           scrimTimes: state.scrimTimes || { slot1: '15:00', slot2: '20:30' },
+          scrimServers: { afternoon: getSlotServerConfig('afternoon'), evening: getSlotServerConfig('evening') },
+          bannedServerNote: (state.bannedServerNote || '').trim(),
           scrimCancelled: state.scrimCancelled || { afternoon: false, evening: false },
           cancelReason: state.cancelReason || { afternoon: '', evening: '' },
           cancelDetails: state.cancelDetails || { afternoon: '', evening: '' },
@@ -2948,6 +3069,16 @@
 
         document.getElementById('countdownSessionTag').textContent = info.isTomorrow ? 'PROCHAIN SCRIM (DEMAIN)' : 'PROCHAIN SCRIM DU JOUR';
         document.getElementById('countdownSessionTitle').textContent = `Session ${slot.short} — ${info.day}`;
+        const srvBadge = document.getElementById('dashServerBadge');
+        if (srvBadge) srvBadge.textContent = `🏆 SERVEUR : ${slot.serverName.toUpperCase()}`;
+        const srvSched = document.getElementById('dashServerScheduleLine');
+        if (srvSched) srvSched.textContent = `📋 Reg Discord : ${slot.regShort} • 🎯 Check-in Discord : ${slot.dcShort} • 🕒 Début : ${slot.short}`;
+        const banNoteEl = document.getElementById('dashBannedServerInfo');
+        if (banNoteEl) {
+          const bn = (state.bannedServerNote || '').trim();
+          banNoteEl.textContent = bn;
+          banNoteEl.classList.toggle('hidden', !bn);
+        }
         document.getElementById('timeCheckin').textContent = slot.checkin;
         document.getElementById('timeLobby').textContent = slot.h30;
         const timeRoomEl = document.getElementById('timeRoom');
@@ -3103,7 +3234,9 @@
         const slot = getSlots()[slotKey];
         const now = new Date();
         const startT = new Date(now); startT.setHours(slot.startH, slot.startM, 0, 0);
-        const openT = new Date(startT.getTime() - 60 * 60000);
+        const regT = new Date(now); regT.setHours(slot.regH, slot.regM, 0, 0);
+        const dcT = new Date(now); dcT.setHours(slot.dcH, slot.dcM, 0, 0);
+        const openT = regT < dcT ? regT : dcT;
         const closeT = new Date(startT.getTime() + 90 * 60000);
         return now >= openT && now <= closeT;
       }
@@ -3118,7 +3251,7 @@
         const compactEditBtn = document.getElementById('editDiscordConfirmedBtn');
         if (!lockedBar || !card) return;
 
-        if (unlockTxt) unlockTxt.textContent = slot.h60;
+        if (unlockTxt) unlockTxt.textContent = `${slot.regShort} (Check-in ${slot.dcShort})`;
 
         const isOpen = isDiscordCheckinWindowOpen(info.day, info.slotKey, info.isTomorrow);
         const cancelState = getScrimCancelState(info.day, info.slotKey, info.isTomorrow);
@@ -3972,7 +4105,7 @@
             : `🚨 JOUEUR MANQUANT (${lineup.starters.length}/4)`;
 
         const lines = [];
-        lines.push(`🔥 ITREIGN E-SPORT — RÉCAP SCRIM 🔥`, `📅 ${day} | Session ${slot.label}`, `⏰ Fin inscr. : ${slot.checkin} | Lobby : ${slot.h30} | En salle : ${slot.h5}`, `📊 Statut : ${st}`, ``, `🎯 TITULAIRES CONFIRMÉS :`);
+        lines.push(`🔥 ITREIGN E-SPORT — RÉCAP SCRIM 🔥`, `🏆 Serveur : ${slot.serverName}`, `📅 ${day} | Session ${slot.label}`, `📋 Reg Discord : ${slot.regShort} | 🎯 Check-in : ${slot.dcShort} | 🔑 Lobby : ${slot.h30} | ⏰ En salle : ${slot.h5}`, `📊 Statut : ${st}`, ``, `🎯 TITULAIRES CONFIRMÉS :`);
         for (let i = 0; i < 4; i++) {
           const p = lineup.starters[i];
           if (p) {
@@ -4347,25 +4480,82 @@
         copyText(`🔑 ACCÈS LOBBY ITREIGN\n• ID Salle : ${rid}\n• MDP : ${pwd}\n• Teamcode : ${tc}`, '🔑 Tous les codes copiés !');
       });
 
-      // Admin Scrim Times Modal
+      // Admin Servers & Scrim Times Modal
       document.getElementById('openScrimTimesBtn').addEventListener('click', () => {
         if (!isAdmin) return;
         sfx.click();
-        const times = state.scrimTimes || { slot1: '15:00', slot2: '20:30' };
-        document.getElementById('slot1TimeInput').value = times.slot1 || '15:00';
-        document.getElementById('slot2TimeInput').value = times.slot2 || '20:30';
+        const s1 = getSlotServerConfig('afternoon');
+        const s2 = getSlotServerConfig('evening');
+        document.getElementById('slot1ServerInput').value = s1.name;
+        document.getElementById('slot1RegInput').value = s1.regTime;
+        document.getElementById('slot1DcInput').value = s1.discordCheckinTime;
+        document.getElementById('slot1TimeInput').value = s1.startTime;
+        document.getElementById('slot1MapsInput').value = s1.maps.join(', ');
+
+        document.getElementById('slot2ServerInput').value = s2.name;
+        document.getElementById('slot2RegInput').value = s2.regTime;
+        document.getElementById('slot2DcInput').value = s2.discordCheckinTime;
+        document.getElementById('slot2TimeInput').value = s2.startTime;
+        document.getElementById('slot2MapsInput').value = s2.maps.join(', ');
+
+        document.getElementById('bannedServerNoteInput').value = state.bannedServerNote || '';
         document.getElementById('scrimTimesModal').classList.remove('hidden');
       });
 
       document.getElementById('scrimTimesForm').addEventListener('submit', async (e) => {
         e.preventDefault(); if (!isAdmin) return;
-        const s1 = document.getElementById('slot1TimeInput').value || '15:00';
-        const s2 = document.getElementById('slot2TimeInput').value || '20:30';
-        state.scrimTimes = { slot1: s1, slot2: s2 };
+        const parseMaps = (str, fallback) => {
+          const arr = (str || '').split(',').map((x) => x.trim()).filter(Boolean);
+          return arr.length ? arr : fallback;
+        };
+        const s1Start = document.getElementById('slot1TimeInput').value || '15:00';
+        const s2Start = document.getElementById('slot2TimeInput').value || '20:30';
+        state.scrimTimes = { slot1: s1Start, slot2: s2Start };
+        state.scrimServers = {
+          afternoon: {
+            name: document.getElementById('slot1ServerInput').value.trim() || 'Free Fire Esport',
+            regTime: document.getElementById('slot1RegInput').value || '13:30',
+            discordCheckinTime: document.getElementById('slot1DcInput').value || '14:00',
+            startTime: s1Start,
+            maps: parseMaps(document.getElementById('slot1MapsInput').value, DEFAULT_SCRIM_SERVERS.afternoon.maps)
+          },
+          evening: {
+            name: document.getElementById('slot2ServerInput').value.trim() || 'Akashi Gaming',
+            regTime: document.getElementById('slot2RegInput').value || '18:30',
+            discordCheckinTime: document.getElementById('slot2DcInput').value || '19:35',
+            startTime: s2Start,
+            maps: parseMaps(document.getElementById('slot2MapsInput').value, DEFAULT_SCRIM_SERVERS.evening.maps)
+          }
+        };
+        state.bannedServerNote = document.getElementById('bannedServerNoteInput').value.trim();
         await saveData();
         document.getElementById('scrimTimesModal').classList.add('hidden');
-        sfx.confirm(); renderDashboard(); renderCalendar();
-        toast(`🕒 Horaires synchronisés (${s1} & ${s2})`);
+        sfx.confirm(); renderDashboard(); renderCalendar(); renderResults();
+        toast(`🕒 Serveurs & horaires synchronisés (${state.scrimServers.afternoon.name} / ${state.scrimServers.evening.name})`);
+      });
+
+      document.getElementById('quickSwitchServerBtn').addEventListener('click', async () => {
+        if (!isAdmin) return;
+        const slotKey = document.getElementById('cancelSlotSelect').value;
+        const newServer = document.getElementById('quickSwitchServerInput').value.trim();
+        if (!newServer) { sfx.error(); return toast('Indique le nom du nouveau serveur'); }
+        const oldServer = getSlotServerConfig(slotKey).name;
+        if (!state.scrimServers) state.scrimServers = JSON.parse(JSON.stringify(DEFAULT_SCRIM_SERVERS));
+        state.scrimServers[slotKey] = { ...getSlotServerConfig(slotKey), name: newServer };
+        if (state.teamBan?.active) {
+          state.bannedServerNote = `🚫 Banni sur ${oldServer} (3j) — Actif sur ${newServer}`;
+          state.teamBan = { active: false, startDate: '', dates: [], days: [], reason: '', details: '' };
+        }
+        if (!state.scrimCancelled) state.scrimCancelled = { afternoon: false, evening: false };
+        if (!state.cancelReason) state.cancelReason = { afternoon: '', evening: '' };
+        if (!state.cancelDetails) state.cancelDetails = { afternoon: '', evening: '' };
+        state.scrimCancelled[slotKey] = false;
+        state.cancelReason[slotKey] = '';
+        state.cancelDetails[slotKey] = '';
+        await saveData();
+        document.getElementById('scrimCancelModal').classList.add('hidden');
+        sfx.confirm(); renderDashboard(); renderCalendar(); renderResults();
+        toast(`🔄 Basculé sur ${newServer} & Scrim réactivé !`);
       });
 
       // Admin Cancel / Reactivate Scrim Modal (with 3-Day Ban & Details)
@@ -4786,8 +4976,9 @@
         return `Top ${n}`;
       }
 
-      function buildDefaultLiveSessionMaps(sessionKey, lineup) {
-        const mapList = getMapList();
+      function buildDefaultLiveSessionMaps(sessionKey, lineup, slotKey = 'afternoon') {
+        const srvMaps = getSlotServerConfig(slotKey).maps;
+        const mapList = (Array.isArray(srvMaps) && srvMaps.length) ? srvMaps : getMapList();
         const confirmedPlayers = [
           ...lineup.starters.map((p) => ({ playerId: p.id, name: p.name, isSub: !!p.promotedSub, kills: 0 })),
           ...(lineup.allSubs || []).map((p) => ({ playerId: p.id, name: p.name, isSub: true, kills: 0 }))
@@ -4866,7 +5057,7 @@
         }
 
         if (!state.sessionResults[key] || !Array.isArray(state.sessionResults[key].maps) || !state.sessionResults[key].maps.length) {
-          const base = buildDefaultLiveSessionMaps(key, lineup);
+          const base = buildDefaultLiveSessionMaps(key, lineup, slotKey);
           // If no confirmed players yet (e.g. Admin editing manually), fall back to first 4 roster players
           if (!base.maps[0]?.playerKills?.length && state.roster.length) {
             const fallback = state.roster.slice(0, 4).map((p) => ({ playerId: p.id, name: p.name, isSub: false, kills: 0 }));
@@ -4905,7 +5096,7 @@
         const grid = document.getElementById('liveSessionMapsGrid');
         if (!grid) return;
 
-        if (titleEl) titleEl.textContent = `🔥 FEUILLE DE MATCH — ${todayDay.toUpperCase()} ${slot.short}`;
+        if (titleEl) titleEl.textContent = `🔥 FEUILLE DE MATCH — ${todayDay.toUpperCase()} ${slot.short} • 🏆 ${slot.serverName.toUpperCase()}`;
 
         const hasExistingSession = !!(state.sessionResults && state.sessionResults[sessionKey] && state.sessionResults[sessionKey].maps?.length);
         const hasHistoryForSlot = (state.matchHistory || []).some((m) => m.date === dateStr && m.slotKey === slotKey);
