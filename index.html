@@ -1883,14 +1883,14 @@
           const [hh, mm] = str.split(':').map(Number);
           return Math.max(0, Math.min(23, hh || 0)) * 60 + Math.max(0, Math.min(59, mm || 0));
         };
-        const checkinMin = ((totalStart - 45) % 1440 + 1440) % 1440;
         const h60Min = ((totalStart - 60) % 1440 + 1440) % 1440;
         const regMin = parseHM(cfg.regTime, ((totalStart - 120) % 1440 + 1440) % 1440);
         const dcMin = parseHM(cfg.discordCheckinTime, h60Min);
+        const checkinMin = ((regMin - 45) % 1440 + 1440) % 1440;
         const h30Min = ((totalStart - 30) % 1440 + 1440) % 1440;
         const lobbyMin = ((totalStart - 15) % 1440 + 1440) % 1440;
         const h5Min = ((totalStart - 5) % 1440 + 1440) % 1440;
-        const h50Min = ((totalStart - 50) % 1440 + 1440) % 1440;
+        const h50Min = ((regMin - 50) % 1440 + 1440) % 1440;
         return {
           id,
           serverName: cfg.name,
@@ -3160,10 +3160,10 @@
             lockBanner.textContent = `🚫 Pas de scrim sur ${slot.serverName} — Inscriptions verrouillées`;
           } else if (lockedRaw) {
             lockBanner.className = 'rounded-lg px-3 py-2 text-xs font-bold leading-snug border border-accent/60 bg-accent/15 text-red-200 flex items-center justify-between gap-2';
-            lockBanner.innerHTML = `<span>🔒 Inscriptions verrouillées à ${slot.checkin} (45 min avant)</span>${isAdmin ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px]">🛡️ Admin</span>' : ''}`;
+            lockBanner.innerHTML = `<span>🔒 Inscriptions verrouillées à ${slot.checkin} (45 min avant la registration)</span>${isAdmin ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px]">🛡️ Admin</span>' : ''}`;
           } else {
             lockBanner.className = 'rounded-lg px-3 py-2 text-[11px] font-semibold leading-snug border border-amberpro/35 bg-amberpro/10 text-amberpro';
-            lockBanner.textContent = `⏳ Fin des inscriptions à ${slot.checkin} (45 min avant)`;
+            lockBanner.textContent = `⏳ Fin des inscriptions à ${slot.checkin} (45 min avant la registration)`;
           }
         }
 
@@ -3677,7 +3677,7 @@
         const info = getUpcomingSlotInfo(), slot = getSlots()[info.slotKey], now = new Date(), target = new Date(now);
         if (info.isTomorrow) target.setDate(target.getDate() + 1);
         target.setHours(slot.startH, slot.startM, 0, 0);
-        const checkinT = new Date(target.getTime() - 45 * 60000);
+        const checkinT = new Date(target); checkinT.setHours(slot.checkinH, slot.checkinM, 0, 0);
         const lobbyT = new Date(target.getTime() - 30 * 60000);
         const roomT = new Date(target.getTime() - 5 * 60000);
         const diffMs = target - now;
@@ -5132,13 +5132,15 @@
       });
 
       function buildCheckinAnnouncementText(day, slot) {
+        const mapsCount = (Array.isArray(slot.serverMaps) && slot.serverMaps.length) ? slot.serverMaps.length : getMapList().length;
         return [
           `📢 ANNONCE — ITREIGN E-SPORT`,
           ``,
-          `🔥 SCRIM ${String(day || '').toUpperCase()} • ${slot.short}`,
+          `🔥 SCRIM ${String(day || '').toUpperCase()} • ${slot.short} (${mapsCount} MAPS)`,
           `🏆 Serveur : ${slot.serverName}`,
+          `📋 Registration : ${slot.regShort} • Check-in : ${slot.dcShort}`,
           ``,
-          `Inscrivez-vous dès maintenant et au plus tard 45 min avant le match (avant ${slot.checkin}) sur l'application (Titulaire ou Sub) :`,
+          `Inscrivez-vous dès maintenant et au plus tard 45 min avant la registration (avant ${slot.checkin}) sur l'application (Titulaire ou Sub) :`,
           ``,
           `✅ Team complète (4/4) = Scrim confirmé`,
           `❌ Team incomplète = Pas de scrim`,
