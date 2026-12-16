@@ -224,7 +224,7 @@
         <span class="text-slate-600">•</span>
         <span id="activeTeamDocBadge" class="font-mono text-[10px] font-bold text-emerald-400">teams/itreign</span>
       </div>
-      <div class="grid grid-cols-2 gap-1.5 w-full sm:w-auto">
+      <div id="guildTeamSwitchBtns" class="flex flex-wrap gap-1.5 w-full sm:w-auto">
         <button type="button" data-team-switch="itreign" class="team-switch-btn px-4 py-2 rounded-lg text-xs font-extrabold uppercase tracking-wider transition flex items-center justify-center gap-1.5">
           <span>🛡️</span><span>TEAM IT REIGN</span>
         </button>
@@ -399,7 +399,7 @@
             </div>
 
             <!-- Single Clean Action Row -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div id="quickCheckinRow" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <button id="quickCheckinBtn" class="w-full py-3 px-4 rounded-xl bg-accent hover:bg-red-500 text-white font-esport text-2xl font-extrabold tracking-wider cta-glow transition flex items-center justify-center gap-2">
                 <span>✅</span> JE JOUE (TITULAIRE)
               </button>
@@ -417,6 +417,33 @@
               </button>
             </div>
           </div>
+        </div>
+
+        <!-- OPEN SECTION: LIVE STREAM LINK (YOUTUBE / FACEBOOK / TIKTOK) -->
+        <div id="liveStreamBox" class="hidden mt-4 pt-4 border-t border-white/10 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-accent animate-pulse"></span>
+              <span class="font-esport text-xl md:text-2xl font-extrabold text-white leading-none tracking-wide">📺 LIEN DU LIVE <span class="text-slate-400 text-base font-normal">(YouTube / Facebook / TikTok)</span></span>
+            </div>
+            <span id="liveStreamMeta" class="font-mono text-[10px] text-slate-400">Modifiable par tous les membres</span>
+          </div>
+
+          <div id="liveStreamActiveActions" class="hidden flex flex-wrap items-center gap-2">
+            <a id="watchLiveBtn" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 min-w-[180px] py-2.5 px-4 rounded-xl bg-accent hover:bg-red-500 text-white font-esport text-xl font-extrabold tracking-wider cta-glow transition flex items-center justify-center gap-2">
+              🔴 REGARDER LE LIVE
+            </a>
+            <button type="button" id="copyLiveUrlBtn" class="px-4 py-2.5 rounded-xl bg-hudpanel hover:bg-white/10 border border-white/15 text-slate-200 font-bold text-xs uppercase tracking-wider transition flex items-center justify-center gap-1.5">
+              📋 Copier
+            </button>
+          </div>
+
+          <form id="liveStreamForm" class="flex flex-col sm:flex-row gap-2">
+            <input type="text" id="liveStreamUrlInput" placeholder="Coller le lien du live ici (laisser vide s'il n'y a pas de live)..." class="flex-1 bg-hudpanel border border-white/15 rounded-lg px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-accent" />
+            <button type="submit" id="saveLiveUrlBtn" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase tracking-wider transition shrink-0">
+              💾 Enregistrer
+            </button>
+          </form>
         </div>
       </div>
 
@@ -680,6 +707,46 @@
         <button id="addPlayerBtn" class="px-4 py-2 rounded-lg bg-accent hover:bg-red-500 text-white font-bold text-xs uppercase tracking-wider cta-glow transition">
           + Ajouter un joueur
         </button>
+      </div>
+
+      <!-- ADMIN ONLY: GUILD TEAMS MANAGER (guilds/gasy_unity) -->
+      <div id="adminGuildTeamsPanel" class="hidden hud-card border-sky-400/45 p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="font-mono text-[10px] font-bold uppercase tracking-widest text-sky-400">REGISTRE GLOBAL FIRESTORE • guilds/gasy_unity</div>
+            <h2 class="font-esport text-3xl font-extrabold text-white leading-none mt-0.5">🏆 GESTION DES TEAMS DE LA GUILDE</h2>
+            <p class="text-xs text-slate-400 mt-1">Crée autant de teams que nécessaire (Academy, Alpha, Beta…). Chaque team dispose de son propre document Firestore et est détectée automatiquement par le bot Messenger.</p>
+          </div>
+          <span id="adminGuildTeamsCount" class="px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-400/40 font-mono text-[11px] font-bold text-sky-300">2 teams</span>
+        </div>
+
+        <form id="createGuildTeamForm" class="hud-inner p-4 grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+          <div class="md:col-span-4">
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Nom de la nouvelle Team</label>
+            <input type="text" id="newGuildTeamName" required placeholder="Ex : TEAM ACADEMY, TEAM ALPHA..." class="w-full bg-hudpanel border border-white/15 rounded-lg px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-sky-400" />
+          </div>
+          <div class="md:col-span-2">
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Icône</label>
+            <select id="newGuildTeamIcon" class="w-full bg-hudpanel border border-white/15 rounded-lg px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-sky-400">
+              <option value="🛡️">🛡️ Bouclier</option>
+              <option value="⚔️">⚔️ Épées</option>
+              <option value="🔥" selected>🔥 Flamme</option>
+              <option value="👑">👑 Couronne</option>
+              <option value="⚡">⚡ Éclair</option>
+            </select>
+          </div>
+          <div class="md:col-span-4">
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">URL Groupe Messenger (Optionnel)</label>
+            <input type="url" id="newGuildTeamMessengerUrl" placeholder="https://www.facebook.com/messages/t/... (défaut bot si vide)" class="w-full bg-hudpanel border border-white/15 rounded-lg px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-sky-400" />
+          </div>
+          <div class="md:col-span-2">
+            <button type="submit" class="w-full py-2 px-3 rounded-lg bg-sky-500 hover:bg-sky-400 text-black font-extrabold text-xs uppercase tracking-wider transition">
+              ➕ Créer la Team
+            </button>
+          </div>
+        </form>
+
+        <div id="adminGuildTeamsList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
       </div>
 
       <!-- 4-Column Clean Player Cards -->
@@ -1166,7 +1233,7 @@
           </div>
           <button id="closeProfileModalBtn" class="hidden text-slate-400 hover:text-white text-lg font-bold px-2 py-1">✕</button>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div id="welcomeTeamsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[48vh] overflow-y-auto">
           <button type="button" data-welcome-team="itreign" class="welcome-team-btn group p-5 rounded-xl hud-inner hover:border-accent text-left transition space-y-1.5">
             <div class="text-2xl">🛡️</div>
             <div class="font-esport text-3xl font-extrabold text-white group-hover:text-accent transition leading-none">TEAM IT REIGN</div>
@@ -1336,6 +1403,43 @@
             🗑️ Réinitialiser à zéro (Sans MDP)
           </button>
         </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: EDIT GUILD TEAM (ADMIN) -->
+  <div id="editGuildTeamModal" class="hidden fixed inset-0 z-[65] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="hud-card max-w-md w-full p-5 space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <div class="font-mono text-[10px] font-bold uppercase tracking-widest text-sky-400">GUILDE GASY UNITY • ADMIN</div>
+          <h3 class="font-esport text-2xl font-extrabold text-white leading-none mt-0.5">✏️ MODIFIER LA TEAM</h3>
+        </div>
+        <button type="button" class="close-modal text-slate-400 hover:text-white text-xl font-bold">✕</button>
+      </div>
+      <form id="editGuildTeamForm" class="space-y-3">
+        <input type="hidden" id="editGuildTeamId" />
+        <div>
+          <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Nom de la Team</label>
+          <input type="text" id="editGuildTeamName" required class="w-full hud-inner px-3 py-2 text-sm font-bold text-white focus:outline-none focus:border-sky-400" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Icône</label>
+          <select id="editGuildTeamIcon" class="w-full hud-inner px-3 py-2 text-sm font-bold text-white focus:outline-none focus:border-sky-400">
+            <option value="🛡️">🛡️ Bouclier</option>
+            <option value="⚔️">⚔️ Épées</option>
+            <option value="🔥">🔥 Flamme</option>
+            <option value="👑">👑 Couronne</option>
+            <option value="⚡">⚡ Éclair</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">URL Groupe Messenger (Optionnel)</label>
+          <input type="url" id="editGuildTeamMessengerUrl" placeholder="Laisser vide pour l'URL par défaut du bot" class="w-full hud-inner px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-sky-400" />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-black font-extrabold text-xs uppercase tracking-wider transition">
+          💾 Enregistrer les modifications
+        </button>
       </form>
     </div>
   </div>
@@ -1793,21 +1897,58 @@
     const TEAM_STORAGE_KEY = 'ggu_selected_team';
     const HOME_TEAM_KEY = 'ggu_home_team';
     const HOME_PLAYER_KEY = 'ggu_home_player';
-    const TEAMS_CONFIG = {
-      itreign: { id: 'itreign', docId: 'itreign', label: 'TEAM IT REIGN', short: 'IT REIGN', emoji: '🛡️', tag: 'IT' },
-      os:      { id: 'os',      docId: 'os',      label: 'TEAM OS',       short: 'OS',       emoji: '⚔️', tag: 'OS' }
-    };
+    const DEFAULT_GUILD_TEAMS = [
+      { id: 'itreign', name: 'TEAM IT REIGN', icon: '🛡️', messengerUrl: '' },
+      { id: 'os',      name: 'TEAM OS',       icon: '⚔️', messengerUrl: '' }
+    ];
+    const guildDocRef = doc(db, "guilds", "gasy_unity");
+    let guildTeams = JSON.parse(JSON.stringify(DEFAULT_GUILD_TEAMS));
+    let unsubscribeGuildSnapshot = null;
+
+    function normalizeGuildTeam(raw) {
+      if (!raw || typeof raw !== 'object') return null;
+      const id = String(raw.id || '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
+      if (!id) return null;
+      const name = String(raw.name || raw.label || id.toUpperCase()).trim() || id.toUpperCase();
+      const icon = String(raw.icon || raw.emoji || '🛡️').trim() || '🛡️';
+      const messengerUrl = String(raw.messengerUrl || '').trim();
+      return { id, docId: id, name, label: name, icon, emoji: icon, messengerUrl };
+    }
+
+    function getGuildTeams() {
+      const cleaned = (Array.isArray(guildTeams) ? guildTeams : []).map(normalizeGuildTeam).filter(Boolean);
+      return cleaned.length ? cleaned : DEFAULT_GUILD_TEAMS.map(normalizeGuildTeam);
+    }
+
+    function getTeamById(teamId) {
+      if (!teamId) return null;
+      return getGuildTeams().find((t) => t.id === teamId) || null;
+    }
+
+    function slugifyTeamId(name) {
+      let base = String(name || '')
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/^team[\s_-]+/, '')
+        .replace(/[^a-z0-9]+/g, '_')
+        .replace(/^_+|_+$/g, '');
+      if (!base) base = 'team';
+      const existing = new Set(getGuildTeams().map((t) => t.id));
+      if (!existing.has(base)) return base;
+      let i = 2;
+      while (existing.has(`${base}_${i}`)) i++;
+      return `${base}_${i}`;
+    }
+
     let homeTeamId = localStorage.getItem(HOME_TEAM_KEY) || '';
     let homePlayerId = localStorage.getItem(HOME_PLAYER_KEY) || '';
-    let activeTeamId = (homeTeamId === 'os' || homeTeamId === 'itreign')
-      ? homeTeamId
-      : (localStorage.getItem(TEAM_STORAGE_KEY) === 'os' ? 'os' : 'itreign');
-    let teamDocRef = doc(db, "teams", TEAMS_CONFIG[activeTeamId].docId);
+    let activeTeamId = homeTeamId || localStorage.getItem(TEAM_STORAGE_KEY) || 'itreign';
+    let teamDocRef = doc(db, "teams", activeTeamId);
     let unsubscribeTeamSnapshot = null;
 
     (() => {
-      function getActiveTeam() { return TEAMS_CONFIG[activeTeamId] || TEAMS_CONFIG.itreign; }
-      function getHomeTeam() { return TEAMS_CONFIG[homeTeamId] || null; }
+      function getActiveTeam() { return getTeamById(activeTeamId) || getGuildTeams()[0]; }
+      function getHomeTeam() { return getTeamById(homeTeamId); }
       function isViewingOtherTeamReadOnly() {
         return !isAdmin && !isSpectator && !!homeTeamId && activeTeamId !== homeTeamId;
       }
@@ -2224,11 +2365,13 @@
         return normalizeSlotEntry(state.availability?.[day]?.[slotKey]?.[playerId]);
       }
 
-      function getDefaultData(teamId = activeTeamId) {
-        const isOs = teamId === 'os';
+      function getDefaultData(teamId = activeTeamId, customTeamName = '') {
+        const isBlankTeam = teamId !== 'itreign';
+        const teamMeta = getTeamById(teamId);
+        const resolvedTeamName = customTeamName || (teamMeta ? teamMeta.label : (teamId === 'itreign' ? 'TEAM IT REIGN' : String(teamId || 'TEAM').toUpperCase()));
         const availability = {};
         DAYS.forEach((day, idx) => {
-          availability[day] = isOs
+          availability[day] = isBlankTeam
             ? { afternoon: {}, evening: {}, extra: {} }
             : {
                 afternoon: { p1: 'present', p2: 'present', p3: 'present', p4: idx === 2 ? 'absent' : 'present', p5: idx === 2 ? 'present' : 'sub' },
@@ -2237,7 +2380,7 @@
         });
         return {
           activePlayerId: null,
-          roster: isOs ? [] : [
+          roster: isBlankTeam ? [] : [
             { id: 'p1', name: 'RYZEN', ffId: '2489104572', role: 'IGL • Rusher', roles: ['IGL', 'Rusher'] },
             { id: 'p2', name: 'Anjara', ffId: '3104882916', role: 'Rusher • Grenadier / Bomber', roles: ['Rusher', 'Grenadier / Bomber'] },
             { id: 'p3', name: 'Niklaus', ffId: '1983447205', role: 'Support • Sniper', roles: ['Support', 'Sniper'] },
@@ -2257,7 +2400,7 @@
           },
           mapList: [...DEFAULT_MAP_LIST],
           regOfficialPlayers: null,
-          regNoTagPlayers: isOs ? [] : [...DEFAULT_REG_NO_TAG],
+          regNoTagPlayers: isBlankTeam ? [] : [...DEFAULT_REG_NO_TAG],
           teamRegulation: [
             { id: 'reg1', title: '⏰ Horaires & Inscriptions', body: 'Scrims quotidiens à 15h00 et 20h30. Inscription obligatoire au plus tard 40 min après la registration. Entrée en salle au moins 5 minutes avant le lancement.' },
             { id: 'reg2', title: '🎯 Titulaires & Remplaçants', body: 'Maximum 4 titulaires par créneau (premier arrivé, premier servi). En cas d\'absence ou de retard, le remplaçant prioritaire prend immédiatement la place.' },
@@ -2272,7 +2415,7 @@
           debriefs: [],
           sanctions: [],
           chatMessages: [
-            { id: 'm1', playerId: 'system', author: isOs ? 'TEAM OS' : 'TEAM IT REIGN', role: 'Guilde Gasy Unity', text: `Bienvenue sur le HUD ${isOs ? 'TEAM OS' : 'TEAM IT REIGN'} (Guilde Gasy Unity) !`, createdAt: Date.now() }
+            { id: 'm1', playerId: 'system', author: resolvedTeamName, role: 'Guilde Gasy Unity', text: `Bienvenue sur le HUD ${resolvedTeamName} (Guilde Gasy Unity) !`, createdAt: Date.now() }
           ],
           supportTickets: [],
           matchHistory: [],
@@ -2291,6 +2434,7 @@
           cancelDetails: { afternoon: '', evening: '' },
           teamBan: { active: false, startDate: '', dates: [], days: [], reason: '', details: '' },
           lobbyAccess: { slotId: '', roomId: '', roomPwd: '', teamcode: '', updatedBy: '', updatedAt: '', updatedTs: 0 },
+          liveStreamLinks: {},
           discordCheckin: { slotId: '', status: 'pending', updatedBy: '', updatedAt: '', updatedTs: 0 },
           liveSessionMaps: { sessionKey: '', maps: [] },
           sessionResults: {},
@@ -3027,6 +3171,7 @@
           cancelDetails: state.cancelDetails || { afternoon: '', evening: '' },
           teamBan: state.teamBan || { active: false, startDate: '', dates: [], days: [], reason: '', details: '' },
           lobbyAccess: state.lobbyAccess || { slotId: '', roomId: '', roomPwd: '', teamcode: '', updatedBy: '', updatedAt: '', updatedTs: 0 },
+          liveStreamLinks: state.liveStreamLinks || {},
           discordCheckin: state.discordCheckin || { slotId: '', status: 'pending', updatedBy: '', updatedAt: '', updatedTs: 0 },
           liveSessionMaps: state.liveSessionMaps || { sessionKey: '', maps: [] },
           sessionResults: state.sessionResults || {},
@@ -3284,6 +3429,7 @@
         if (isAdmin) {
           box.innerHTML = `
             <span class="hidden sm:inline-flex items-center gap-1 px-2.5 h-8 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 text-[11px] font-bold">🛡️ Admin</span>
+            <button type="button" class="open-guild-teams-btn w-8 h-8 rounded-lg bg-hudpanel hover:bg-white/10 border border-sky-400/40 text-sky-400 text-xs flex items-center justify-center" title="Gestion des Teams de la Guilde (Admin)">🏆</button>
             <button type="button" class="open-bg-music-btn w-8 h-8 rounded-lg bg-hudpanel hover:bg-white/10 border border-white/10 text-sky-400 text-xs flex items-center justify-center" title="Musique de fond (Admin)">🎵</button>
             <button type="button" class="open-change-pwd-btn w-8 h-8 rounded-lg bg-hudpanel hover:bg-white/10 border border-white/10 text-amberpro text-xs flex items-center justify-center" title="Changer MDP Admin">🔑</button>
             <button type="button" class="open-change-reset-pwd-btn w-8 h-8 rounded-lg bg-hudpanel hover:bg-white/10 border border-white/10 text-accent text-xs flex items-center justify-center" title="Changer MDP Reset">🔐</button>
@@ -3294,6 +3440,13 @@
               <span>🛡️</span><span class="hidden sm:inline">Admin</span>
             </button>`;
         }
+        box.querySelectorAll('.open-guild-teams-btn').forEach((b) => b.addEventListener('click', () => {
+          if (!isAdmin) return;
+          sfx.click();
+          switchTab('roster');
+          const p = document.getElementById('adminGuildTeamsPanel');
+          if (p) setTimeout(() => p.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+        }));
         box.querySelectorAll('.open-bg-music-btn').forEach((b) => b.addEventListener('click', () => {
           if (!isAdmin) return;
           sfx.click();
@@ -3319,7 +3472,7 @@
 
       function applyAdminPermissions() {
         renderAdminControls();
-        ['resetWeekBtn', 'addPlayerBtn', 'adminPlayerPwdPanel', 'openSanctionModalBtn', 'resetAllSanctionsBtn', 'debriefForm', 'importJsonBtn', 'factoryResetBtn', 'addRegulationForm', 'addTacticForm', 'addRegOfficialForm', 'addRegNoTagForm', 'supportAdminViewBadge', 'editTournamentBtn', 'editMvpBtn', 'openScrimTimesBtn', 'openManageMapsDashBtn', 'openManageMapsStratBtn', 'openScrimCancelBtn', 'bannerManageScrimBtn', 'openScoringRulesBtn', 'openAddMatchBtn', 'addExtraLiveMapBtn', 'archiveLiveSessionBtn'].forEach((id) => {
+        ['resetWeekBtn', 'addPlayerBtn', 'adminGuildTeamsPanel', 'adminPlayerPwdPanel', 'openSanctionModalBtn', 'resetAllSanctionsBtn', 'debriefForm', 'importJsonBtn', 'factoryResetBtn', 'addRegulationForm', 'addTacticForm', 'addRegOfficialForm', 'addRegNoTagForm', 'supportAdminViewBadge', 'editTournamentBtn', 'editMvpBtn', 'openScrimTimesBtn', 'openManageMapsDashBtn', 'openManageMapsStratBtn', 'openScrimCancelBtn', 'bannerManageScrimBtn', 'openScoringRulesBtn', 'openAddMatchBtn', 'addExtraLiveMapBtn', 'archiveLiveSessionBtn'].forEach((id) => {
           const el = document.getElementById(id);
           if (el) el.classList.toggle('hidden', !isAdmin);
         });
@@ -3360,6 +3513,125 @@
         }
       }
 
+      function renderWelcomeTeamsGrid() {
+        const grid = document.getElementById('welcomeTeamsGrid');
+        if (!grid) return;
+        const teams = getGuildTeams();
+        grid.innerHTML = teams.map((t, idx) => {
+          const hoverBorder = idx === 0 ? 'hover:border-accent' : (idx === 1 ? 'hover:border-sky-400' : 'hover:border-amberpro');
+          const hoverText = idx === 0 ? 'group-hover:text-accent' : (idx === 1 ? 'group-hover:text-sky-400' : 'group-hover:text-amberpro');
+          return `
+            <button type="button" data-welcome-team="${escapeHtml(t.id)}" class="welcome-team-btn group p-5 rounded-xl hud-inner ${hoverBorder} text-left transition space-y-1.5">
+              <div class="text-2xl">${escapeHtml(t.emoji)}</div>
+              <div class="font-esport text-3xl font-extrabold text-white ${hoverText} transition leading-none">${escapeHtml(t.label)}</div>
+              <div class="font-mono text-[10px] text-slate-400 uppercase tracking-wider">Accéder au roster ${escapeHtml(t.label)} →</div>
+            </button>`;
+        }).join('');
+        grid.querySelectorAll('.welcome-team-btn').forEach((b) => b.addEventListener('click', () => {
+          switchActiveTeam(b.dataset.welcomeTeam, { fromWelcomeModal: true });
+        }));
+      }
+
+      async function saveGuildTeamsList(nextTeams) {
+        const cleanList = nextTeams.map((t) => ({
+          id: t.id,
+          name: t.name || t.label,
+          icon: t.icon || t.emoji || '🛡️',
+          messengerUrl: (t.messengerUrl || '').trim()
+        }));
+        guildTeams = cleanList;
+        await setDoc(guildDocRef, {
+          guildName: 'GUILDE GASY UNITY',
+          teams: cleanList,
+          updatedAt: new Date().toISOString()
+        }, { merge: true });
+      }
+
+      function renderAdminGuildTeamsPanel() {
+        const panel = document.getElementById('adminGuildTeamsPanel');
+        const listEl = document.getElementById('adminGuildTeamsList');
+        const cntEl = document.getElementById('adminGuildTeamsCount');
+        if (!panel || !listEl) return;
+        panel.classList.toggle('hidden', !isAdmin);
+        if (!isAdmin) return;
+        const teams = getGuildTeams();
+        if (cntEl) cntEl.textContent = `${teams.length} team${teams.length > 1 ? 's' : ''}`;
+        listEl.innerHTML = teams.map((t) => {
+          const isProtected = t.id === 'itreign' || t.id === 'os';
+          const isCur = t.id === activeTeamId;
+          const urlBadge = t.messengerUrl
+            ? `<span class="text-emerald-400" title="${escapeHtml(t.messengerUrl)}">🔗 URL Messenger dédiée</span>`
+            : `<span class="text-slate-400">🔗 URL Messenger par défaut du bot</span>`;
+          return `
+            <div class="hud-inner p-3.5 flex flex-wrap items-center justify-between gap-2.5 ${isCur ? 'border-sky-400/60' : ''}">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="text-lg">${escapeHtml(t.emoji)}</span>
+                  <span class="font-esport text-2xl font-extrabold text-white leading-none truncate">${escapeHtml(t.label)}</span>
+                  ${isCur ? '<span class="px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-400/40 font-mono text-[9px] font-bold text-sky-300">ACTIVE</span>' : ''}
+                  ${isProtected ? '<span class="px-1.5 py-0.5 rounded bg-white/5 border border-white/10 font-mono text-[9px] font-bold text-slate-400">ORIGINE</span>' : ''}
+                </div>
+                <div class="font-mono text-[10px] text-slate-400 mt-1 flex flex-wrap items-center gap-2">
+                  <span>Firestore : <strong class="text-slate-200">teams/${escapeHtml(t.id)}</strong></span>
+                  <span>•</span>
+                  ${urlBadge}
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" data-edit-guild-team="${escapeHtml(t.id)}" class="edit-guild-team-btn px-2.5 py-1.5 rounded-lg bg-hudpanel hover:bg-white/10 border border-white/15 text-slate-200 font-bold text-[10px] uppercase tracking-wider transition">✏️ Modifier</button>
+                <button type="button" data-delete-guild-team="${escapeHtml(t.id)}" class="delete-guild-team-btn px-2.5 py-1.5 rounded-lg bg-red-950/60 hover:bg-accent/30 border border-accent/40 text-red-300 font-bold text-[10px] uppercase tracking-wider transition ${teams.length <= 1 ? 'opacity-40 cursor-not-allowed' : ''}" ${teams.length <= 1 ? 'disabled' : ''}>🗑️ Supprimer</button>
+              </div>
+            </div>`;
+        }).join('');
+
+        listEl.querySelectorAll('.edit-guild-team-btn').forEach((b) => b.addEventListener('click', () => {
+          const t = getTeamById(b.dataset.editGuildTeam);
+          if (!t) return;
+          sfx.click();
+          document.getElementById('editGuildTeamId').value = t.id;
+          document.getElementById('editGuildTeamName').value = t.label;
+          document.getElementById('editGuildTeamIcon').value = t.emoji;
+          document.getElementById('editGuildTeamMessengerUrl').value = t.messengerUrl || '';
+          document.getElementById('editGuildTeamModal').classList.remove('hidden');
+        }));
+
+        listEl.querySelectorAll('.delete-guild-team-btn').forEach((b) => b.addEventListener('click', async () => {
+          if (!isAdmin) return;
+          const tid = b.dataset.deleteGuildTeam;
+          const teamsNow = getGuildTeams();
+          if (teamsNow.length <= 1) {
+            sfx.error();
+            return toast('❌ Impossible de supprimer la dernière team restante.');
+          }
+          const t = getTeamById(tid);
+          if (!t) return;
+          if (!confirm(`Retirer « ${t.label} » de la Guilde Gasy Unity ?`)) return;
+          if (tid === 'itreign' || tid === 'os') {
+            const check = prompt(`⚠️ PROTECTION TEAM D'ORIGINE\nTape exactement « ${tid} » pour confirmer la suppression de ${t.label} :`);
+            if (check !== tid) {
+              sfx.cancel();
+              return toast('Suppression annulée.');
+            }
+          }
+          const remaining = teamsNow.filter((x) => x.id !== tid);
+          try {
+            await saveGuildTeamsList(remaining);
+            sfx.confirm();
+            updateTeamSwitcherUI();
+            renderWelcomeTeamsGrid();
+            renderAdminGuildTeamsPanel();
+            if (activeTeamId === tid && remaining.length) {
+              await switchActiveTeam(remaining[0].id);
+            }
+            toast(`🗑️ ${t.label} retirée de la liste des teams.`);
+          } catch (err) {
+            console.error(err);
+            sfx.error();
+            toast('❌ Erreur lors de la suppression.');
+          }
+        }));
+      }
+
       function updateTeamSwitcherUI() {
         const team = getActiveTeam();
         const subEl = document.getElementById('topActiveTeamSub');
@@ -3368,21 +3640,29 @@
         if (docBadge) docBadge.textContent = `teams/${team.docId}`;
         const modalTag = document.getElementById('profileModalTeamTag');
         if (modalTag) modalTag.textContent = `ÉTAPE 2 / 2 • ${team.label}`;
-        document.querySelectorAll('.team-switch-btn').forEach((b) => {
-          const isAct = b.dataset.teamSwitch === activeTeamId;
-          b.className = `team-switch-btn px-4 py-2 rounded-lg text-xs font-extrabold uppercase tracking-wider transition flex items-center justify-center gap-1.5 ${isAct ? 'bg-accent text-white shadow-md' : 'bg-hudpanel border border-white/10 text-slate-300 hover:text-white hover:border-white/25'}`;
-        });
+        const btnWrap = document.getElementById('guildTeamSwitchBtns');
+        if (btnWrap) {
+          const teams = getGuildTeams();
+          btnWrap.innerHTML = teams.map((t) => {
+            const isAct = t.id === activeTeamId;
+            return `<button type="button" data-team-switch="${escapeHtml(t.id)}" class="team-switch-btn px-3.5 py-2 rounded-lg text-xs font-extrabold uppercase tracking-wider transition flex items-center justify-center gap-1.5 ${isAct ? 'bg-accent text-white shadow-md' : 'bg-hudpanel border border-white/10 text-slate-300 hover:text-white hover:border-white/25'}"><span>${escapeHtml(t.emoji)}</span><span>${escapeHtml(t.label)}</span></button>`;
+          }).join('');
+          btnWrap.querySelectorAll('.team-switch-btn').forEach((b) => b.addEventListener('click', () => {
+            switchActiveTeam(b.dataset.teamSwitch);
+          }));
+        }
         updateConsultModeBanner();
       }
 
       async function switchActiveTeam(newTeamId, opts = {}) {
         const { fromWelcomeModal = false } = opts;
-        if (!TEAMS_CONFIG[newTeamId]) return;
+        const targetTeam = getTeamById(newTeamId);
+        if (!targetTeam) return;
         if (newTeamId === activeTeamId && !fromWelcomeModal) return;
         sfx.click();
         activeTeamId = newTeamId;
         localStorage.setItem(TEAM_STORAGE_KEY, activeTeamId);
-        teamDocRef = doc(db, "teams", TEAMS_CONFIG[activeTeamId].docId);
+        teamDocRef = doc(db, "teams", targetTeam.docId);
 
         if (typeof unsubscribeTeamSnapshot === 'function') {
           unsubscribeTeamSnapshot();
@@ -3463,6 +3743,7 @@
 
       function openProfileSelectModal(mandatory = false, initialStep = 'team') {
         pendingConfirmPlayerId = null;
+        renderWelcomeTeamsGrid();
         showProfileStep(initialStep);
         if (initialStep === 'list') renderProfileSelectGrid();
         document.getElementById('closeProfileModalBtn').classList.toggle('hidden', mandatory || (!state.activePlayerId && !isSpectator));
@@ -3503,7 +3784,75 @@
       }
 
       function isHardLockedForPlayer(day, slotKey, isTomorrow = false) {
-        return isSlotCancelLocked(day, slotKey, isTomorrow) && !isAdmin;
+        const presenceExpired = !!state.requirePresenceCheckin && getPresenceCheckinPhase(day, slotKey, isTomorrow) === 'closed';
+        return (isSlotCancelLocked(day, slotKey, isTomorrow) || presenceExpired) && !isAdmin;
+      }
+
+      function getSlotLiveStreamData(slotKey) {
+        const slotId = getCurrentLobbySlotId(slotKey);
+        const raw = state?.liveStreamLinks?.[slotId];
+        if (!raw || typeof raw !== 'object') return { slotId, liveUrl: '', updatedBy: '', updatedAt: '' };
+        return {
+          slotId,
+          liveUrl: String(raw.liveUrl || '').trim(),
+          updatedBy: String(raw.updatedBy || ''),
+          updatedAt: String(raw.updatedAt || '')
+        };
+      }
+
+      function normalizeLiveUrlForHref(url) {
+        const u = String(url || '').trim();
+        if (!u) return '';
+        if (/^https?:\/\//i.test(u)) return u;
+        return 'https://' + u;
+      }
+
+      function renderLiveStreamBox() {
+        const box = document.getElementById('liveStreamBox');
+        if (!box) return;
+        const info = getUpcomingSlotInfo();
+        const slot = getSlots()[info.slotKey];
+        const cancelState = getScrimCancelState(info.day, info.slotKey, info.isTomorrow);
+        if (cancelState.isCancelled) {
+          box.classList.add('hidden');
+          return;
+        }
+        const liveData = getSlotLiveStreamData(info.slotKey);
+        const now = new Date();
+        const isToday = !info.isTomorrow && info.day === getTodayDayName();
+        const startDt = new Date(now);
+        startDt.setHours(slot.h, slot.m, 0, 0);
+        const openFromDt = new Date(startDt.getTime() - 15 * 60000);
+        const isNearOrInLive = isToday && now >= openFromDt;
+        const shouldShow = isNearOrInLive || Boolean(liveData.liveUrl);
+
+        box.classList.toggle('hidden', !shouldShow);
+        if (!shouldShow) return;
+
+        const actionsEl = document.getElementById('liveStreamActiveActions');
+        const watchBtn = document.getElementById('watchLiveBtn');
+        const metaEl = document.getElementById('liveStreamMeta');
+        const inputEl = document.getElementById('liveStreamUrlInput');
+        const formEl = document.getElementById('liveStreamForm');
+
+        if (actionsEl) actionsEl.classList.toggle('hidden', !liveData.liveUrl);
+        if (watchBtn && liveData.liveUrl) {
+          watchBtn.href = normalizeLiveUrlForHref(liveData.liveUrl);
+        }
+        if (metaEl) {
+          metaEl.textContent = liveData.liveUrl && liveData.updatedBy
+            ? `Partagé par ${liveData.updatedBy}${liveData.updatedAt ? ` à ${liveData.updatedAt}` : ''}`
+            : 'Modifiable par tous les membres';
+        }
+        if (inputEl && document.activeElement !== inputEl) {
+          if (inputEl.dataset.slotId !== liveData.slotId || inputEl.dataset.syncedUrl !== liveData.liveUrl) {
+            inputEl.value = liveData.liveUrl;
+            inputEl.dataset.slotId = liveData.slotId;
+            inputEl.dataset.syncedUrl = liveData.liveUrl;
+          }
+        }
+        const canEditLive = isAdmin || (!isSpectator && (!!state.activePlayerId || !!homePlayerId));
+        if (formEl) formEl.classList.toggle('hidden', !canEditLive);
       }
 
       function renderCheckinSpecificMaps(disabled) {
@@ -3531,15 +3880,18 @@
         const lockBanner = document.getElementById('checkinLockBanner');
         const cancelState = getScrimCancelState(info.day, info.slotKey, info.isTomorrow);
         const lockedRaw = isSlotCancelLocked(info.day, info.slotKey, info.isTomorrow);
+        const pPhase = getPresenceCheckinPhase(info.day, info.slotKey, info.isTomorrow);
+        const presenceClosed = !!state.requirePresenceCheckin && pPhase === 'closed';
         const consultLocked = isViewingOtherTeamReadOnly();
         const hardLocked = isHardLockedForPlayer(info.day, info.slotKey, info.isTomorrow) || cancelState.isCancelled || consultLocked;
 
-        // Single Clean Lock Indicator (Consultation / Pas de scrim / Reg + 40 min)
+        // Single Clean Lock Indicator (Consultation / Pas de scrim / Presence Reg + 15 min / Reg + 40 min)
         const mapsBox = document.getElementById('checkinMapsPickerBox');
+        const qRow = document.getElementById('quickCheckinRow');
         const qBtn = document.getElementById('quickCheckinBtn');
         const sBtn = document.getElementById('quickSubBtn');
         const annBtn = document.getElementById('copyCheckinAnnounceBtn');
-        if (annBtn) annBtn.classList.toggle('hidden', cancelState.isCancelled || lockedRaw);
+        if (annBtn) annBtn.classList.toggle('hidden', cancelState.isCancelled || lockedRaw || presenceClosed);
 
         if (lockBanner) {
           if (consultLocked && getHomeTeam()) {
@@ -3548,6 +3900,9 @@
           } else if (cancelState.isCancelled) {
             lockBanner.className = 'rounded-lg px-3 py-2 text-xs font-bold leading-snug border border-accent/60 bg-accent/15 text-red-200';
             lockBanner.textContent = `🚫 Pas de scrim sur ${slot.serverName} — Inscriptions verrouillées`;
+          } else if (presenceClosed) {
+            lockBanner.className = 'rounded-lg px-3 py-2 text-xs font-bold leading-snug border border-accent/60 bg-accent/15 text-red-200 flex items-center justify-between gap-2';
+            lockBanner.innerHTML = `<span>🔒 Check-in clôturé (Reg + 15 min dépassé) — Les inscriptions et modifications d'effectif sont fermées.</span>${isAdmin ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] shrink-0">🛡️ Admin</span>' : ''}`;
           } else if (lockedRaw) {
             lockBanner.className = 'rounded-lg px-3 py-2 text-xs font-bold leading-snug border border-accent/60 bg-accent/15 text-red-200 flex items-center justify-between gap-2';
             lockBanner.innerHTML = `<span>🔒 Inscriptions verrouillées à ${slot.checkin} (40 min après la registration)</span>${isAdmin ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px]">🛡️ Admin</span>' : ''}`;
@@ -3565,7 +3920,6 @@
         // Presence Check-in Box (3-Phase Strict Window: Reg -> Reg + 15 min)
         const pBox = document.getElementById('presenceCheckinBox');
         if (pBox) {
-          const pPhase = getPresenceCheckinPhase(info.day, info.slotKey, info.isTomorrow);
           if (!state.requirePresenceCheckin || cancelState.isCancelled) {
             pBox.classList.add('hidden');
           } else {
@@ -3595,18 +3949,19 @@
                 pBox.innerHTML = `🎯 Fenêtre de Check-in ouverte jusqu'à <strong class="font-mono text-white">${slot.regEndShort}</strong>.`;
               }
             } else {
-              pBox.className = 'rounded-xl p-3 border border-accent/50 bg-accent/10 text-xs font-bold text-red-200';
-              pBox.innerHTML = `🔒 Check-in clôturé à <strong class="font-mono text-white">${slot.regEndShort}</strong> — Seuls les joueurs ayant validé leur check-in sont retenus.`;
+              pBox.classList.add('hidden');
             }
           }
         }
 
-        if (hardLocked && !isSpectator) {
+        if (hardLocked || (presenceClosed && !isAdmin)) {
+          if (qRow) qRow.classList.add('hidden');
           if (qBtn) qBtn.classList.add('hidden');
           if (sBtn) sBtn.classList.add('hidden');
           if (cancelBtn) cancelBtn.classList.add('hidden');
           return;
         }
+        if (qRow) qRow.classList.remove('hidden');
 
         if (!cancelBtn) return;
         if (isSpectator || (entry.status !== 'present' && entry.status !== 'sub')) { cancelBtn.classList.add('hidden'); return; }
@@ -3831,6 +4186,7 @@
           }
         }
         updateCancelButtonState();
+        renderLiveStreamBox();
 
         const grid = document.getElementById('startersGrid');
         const pPhase = lineup.presencePhase || 'disabled';
@@ -4180,6 +4536,7 @@
           } else phaseEl.textContent = `Début du scrim (${slot.short}) dans`;
         }
         updateCancelButtonState();
+        renderLiveStreamBox();
         renderDiscordCheckin();
         renderLobbyAccess();
         renderPersonalStatusBanner();
@@ -4525,6 +4882,7 @@
           toast(`Rôles de ${p.name} mis à jour`);
         }));
 
+        renderAdminGuildTeamsPanel();
         renderAdminPlayerPasswordsPanel();
         renderRegSection();
         renderRolesGuide();
@@ -6836,15 +7194,193 @@
         toast(`📊 Résultat enregistré : ${mapName} (${getPlacementLabel(placement)} • ${totalKills} kills)`);
       });
 
-      document.querySelectorAll('.team-switch-btn').forEach((b) => b.addEventListener('click', () => {
-        switchActiveTeam(b.dataset.teamSwitch);
-      }));
+      document.getElementById('liveStreamForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const canEditLive = isAdmin || (!isSpectator && (!!state.activePlayerId || !!homePlayerId));
+        if (!canEditLive) {
+          sfx.error();
+          return toast('🔒 Connecte-toi avec ton profil pour partager le lien du live.');
+        }
+        const info = getUpcomingSlotInfo();
+        const slotId = getCurrentLobbySlotId(info.slotKey);
+        const inp = document.getElementById('liveStreamUrlInput');
+        const rawUrl = (inp ? inp.value : '').trim();
+        const activeP = state.roster.find((p) => p.id === state.activePlayerId);
+        const authorName = activeP ? activeP.name : (isAdmin ? 'Admin' : 'Membre Guilde');
+        const now = new Date();
+        const hhmm = `${String(now.getHours()).padStart(2, '0')}h${String(now.getMinutes()).padStart(2, '0')}`;
+        if (!state.liveStreamLinks || typeof state.liveStreamLinks !== 'object') state.liveStreamLinks = {};
+        state.liveStreamLinks[slotId] = {
+          liveUrl: rawUrl,
+          updatedBy: rawUrl ? authorName : '',
+          updatedAt: rawUrl ? hhmm : ''
+        };
+        await saveData();
+        if (inp) {
+          inp.dataset.slotId = slotId;
+          inp.dataset.syncedUrl = rawUrl;
+        }
+        sfx.confirm();
+        renderLiveStreamBox();
+        toast(rawUrl ? '📺 Lien du live enregistré !' : '📺 Lien du live effacé.');
+      });
+
+      document.getElementById('copyLiveUrlBtn').addEventListener('click', () => {
+        const info = getUpcomingSlotInfo();
+        const liveData = getSlotLiveStreamData(info.slotKey);
+        if (!liveData.liveUrl) return;
+        copyText(normalizeLiveUrlForHref(liveData.liveUrl), '📋 Lien du live copié !');
+      });
+
+      document.getElementById('createGuildTeamForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!isAdmin) return;
+        const nameInp = document.getElementById('newGuildTeamName');
+        const iconInp = document.getElementById('newGuildTeamIcon');
+        const urlInp = document.getElementById('newGuildTeamMessengerUrl');
+        const cleanName = (nameInp.value || '').trim();
+        if (!cleanName) return;
+        const icon = iconInp.value || '🔥';
+        const messengerUrl = (urlInp.value || '').trim();
+        const newId = slugifyTeamId(cleanName);
+        const nextTeams = [...getGuildTeams(), { id: newId, name: cleanName, icon, messengerUrl }];
+        try {
+          await saveGuildTeamsList(nextTeams);
+          const newTeamRef = doc(db, "teams", newId);
+          const existingSnap = await getDoc(newTeamRef);
+          if (!existingSnap.exists()) {
+            const blankData = getDefaultData(newId, cleanName);
+            const initPayload = {
+              roster: [],
+              availability: blankData.availability,
+              backupAvailability: {},
+              weekResetDay: '',
+              maps: blankData.maps,
+              mapList: blankData.mapList,
+              regOfficialPlayers: [],
+              regNoTagPlayers: [],
+              teamRegulation: blankData.teamRegulation,
+              tactics: blankData.tactics,
+              debriefs: [],
+              sanctions: [],
+              chatMessages: blankData.chatMessages,
+              supportTickets: [],
+              matchHistory: [],
+              nextTournament: blankData.nextTournament,
+              weeklyMvp: blankData.weeklyMvp,
+              bgMusicUrl: blankData.bgMusicUrl,
+              requirePresenceCheckin: false,
+              scrimTimes: blankData.scrimTimes,
+              serversList: blankData.serversList,
+              scrimServers: blankData.scrimServers,
+              dualServers: blankData.dualServers,
+              serverStates: {},
+              bannedServerNote: '',
+              scrimCancelled: blankData.scrimCancelled,
+              cancelReason: blankData.cancelReason,
+              cancelDetails: blankData.cancelDetails,
+              teamBan: blankData.teamBan,
+              lobbyAccess: blankData.lobbyAccess,
+              discordCheckin: blankData.discordCheckin,
+              liveSessionMaps: blankData.liveSessionMaps,
+              sessionResults: {},
+              scoringRules: blankData.scoringRules,
+              adminPassword: state.adminPassword || 'itreign2026',
+              resetPassword: state.resetPassword || 'RESET-ITREIGN',
+              updatedAt: new Date().toISOString()
+            };
+            await setDoc(newTeamRef, initPayload);
+          }
+          nameInp.value = '';
+          urlInp.value = '';
+          sfx.confirm();
+          updateTeamSwitcherUI();
+          renderWelcomeTeamsGrid();
+          renderAdminGuildTeamsPanel();
+          toast(`🏆 Team « ${cleanName} » créée (teams/${newId}) !`);
+        } catch (err) {
+          console.error(err);
+          sfx.error();
+          toast('❌ Erreur lors de la création de la team.');
+        }
+      });
+
+      document.getElementById('editGuildTeamForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!isAdmin) return;
+        const tid = document.getElementById('editGuildTeamId').value;
+        const cleanName = (document.getElementById('editGuildTeamName').value || '').trim();
+        const icon = document.getElementById('editGuildTeamIcon').value || '🛡️';
+        const messengerUrl = (document.getElementById('editGuildTeamMessengerUrl').value || '').trim();
+        if (!tid || !cleanName) return;
+        const nextTeams = getGuildTeams().map((t) => (t.id === tid ? { ...t, name: cleanName, icon, messengerUrl } : t));
+        try {
+          await saveGuildTeamsList(nextTeams);
+          document.getElementById('editGuildTeamModal').classList.add('hidden');
+          sfx.confirm();
+          updateTeamSwitcherUI();
+          renderWelcomeTeamsGrid();
+          renderAdminGuildTeamsPanel();
+          toast(`💾 Team « ${cleanName} » mise à jour !`);
+        } catch (err) {
+          console.error(err);
+          sfx.error();
+          toast('❌ Erreur lors de la mise à jour de la team.');
+        }
+      });
 
       // Init & Anti-Overwrite Firestore Bootstrap
       function initRender() {
         updateTeamSwitcherUI();
+        renderWelcomeTeamsGrid();
         applyThemeUI(); applySoundUI(); applyNotifUI();
         renderPlayerBadge(); renderDashboard(); renderCalendar(); applyAdminPermissions(); renderChat(); renderSupport(); switchTab(activeTab);
+      }
+
+      async function bootstrapGuildRegistry() {
+        try {
+          const gSnap = await getDoc(guildDocRef);
+          if (!gSnap.exists()) {
+            await setDoc(guildDocRef, {
+              guildName: 'GUILDE GASY UNITY',
+              teams: DEFAULT_GUILD_TEAMS,
+              updatedAt: new Date().toISOString()
+            });
+          } else {
+            const gData = gSnap.data();
+            if (Array.isArray(gData.teams) && gData.teams.length) {
+              guildTeams = gData.teams;
+            }
+          }
+          if (!getTeamById(activeTeamId)) {
+            activeTeamId = getGuildTeams()[0].id;
+            localStorage.setItem(TEAM_STORAGE_KEY, activeTeamId);
+            teamDocRef = doc(db, "teams", activeTeamId);
+          }
+          updateTeamSwitcherUI();
+          renderWelcomeTeamsGrid();
+          renderAdminGuildTeamsPanel();
+        } catch (err) {
+          console.error('Guild registry init error:', err);
+        }
+
+        if (typeof unsubscribeGuildSnapshot === 'function') unsubscribeGuildSnapshot();
+        unsubscribeGuildSnapshot = onSnapshot(guildDocRef, (snap) => {
+          if (!snap.exists()) return;
+          const gData = snap.data();
+          if (Array.isArray(gData.teams) && gData.teams.length) {
+            guildTeams = gData.teams;
+            if (!getTeamById(activeTeamId)) {
+              switchActiveTeam(getGuildTeams()[0].id);
+            } else {
+              updateTeamSwitcherUI();
+              renderWelcomeTeamsGrid();
+              renderAdminGuildTeamsPanel();
+            }
+          }
+        }, (err) => {
+          console.error('Guild snapshot error:', err);
+        });
       }
 
       // Restore saved home team & player on repeat visits; show 2-step welcome modal ONLY on first open
@@ -6920,7 +7456,7 @@
         });
       }
 
-      bootstrapFirestore();
+      bootstrapGuildRegistry().then(() => bootstrapFirestore());
       setInterval(updateCountdownTick, 1000);
       setInterval(checkScrimScheduleAlerts, 20000);
       checkScrimScheduleAlerts();
