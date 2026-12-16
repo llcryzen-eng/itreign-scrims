@@ -4210,10 +4210,13 @@
 
       function getSlotLiveStreamData(slotKey) {
         const slotId = getCurrentLobbySlotId(slotKey);
-        const raw = state?.liveStreamLinks?.[slotId];
-        if (!raw || typeof raw !== 'object') return { slotId, liveUrl: '', updatedBy: '', updatedAt: '' };
+        const ds = getDualServerState(slotKey);
+        const srvKey = getServerStateKey(ds.activeServer);
+        const fullKey = `${slotId}_${srvKey}`;
+        const raw = state?.liveStreamLinks?.[fullKey] || state?.liveStreamLinks?.[slotId];
+        if (!raw || typeof raw !== 'object') return { slotId: fullKey, liveUrl: '', updatedBy: '', updatedAt: '' };
         return {
-          slotId,
+          slotId: fullKey,
           liveUrl: String(raw.liveUrl || '').trim(),
           updatedBy: String(raw.updatedBy || ''),
           updatedAt: String(raw.updatedAt || '')
@@ -4264,17 +4267,9 @@
         if (headEl) headEl.innerHTML = '📺 LIEN DU LIVE <span class="text-slate-400 text-base font-normal">(YouTube / Facebook / TikTok)</span>';
         if (disNotice) disNotice.classList.add('hidden');
 
+        // Toujours visible dès qu'un scrim est prévu sur le créneau actif (préparation, check-in ou en cours)
+        box.classList.remove('hidden');
         const liveData = getSlotLiveStreamData(info.slotKey);
-        const now = new Date();
-        const isToday = !info.isTomorrow && info.day === getTodayDayName();
-        const startDt = new Date(now);
-        startDt.setHours(slot.h, slot.m, 0, 0);
-        const openFromDt = new Date(startDt.getTime() - 15 * 60000);
-        const isNearOrInLive = isToday && now >= openFromDt;
-        const shouldShow = isNearOrInLive || Boolean(liveData.liveUrl);
-
-        box.classList.toggle('hidden', !shouldShow);
-        if (!shouldShow) return;
 
         if (actionsEl) actionsEl.classList.toggle('hidden', !liveData.liveUrl);
         if (watchBtn && liveData.liveUrl) {
@@ -7717,6 +7712,9 @@
         }
         const info = getUpcomingSlotInfo();
         const slotId = getCurrentLobbySlotId(info.slotKey);
+        const ds = getDualServerState(info.slotKey);
+        const srvKey = getServerStateKey(ds.activeServer);
+        const fullKey = `${slotId}_${srvKey}`;
         const inp = document.getElementById('liveStreamUrlInput');
         const rawUrl = (inp ? inp.value : '').trim();
         const activeP = state.roster.find((p) => p.id === state.activePlayerId);
@@ -7724,19 +7722,19 @@
         const now = new Date();
         const hhmm = `${String(now.getHours()).padStart(2, '0')}h${String(now.getMinutes()).padStart(2, '0')}`;
         if (!state.liveStreamLinks || typeof state.liveStreamLinks !== 'object') state.liveStreamLinks = {};
-        state.liveStreamLinks[slotId] = {
+        state.liveStreamLinks[fullKey] = {
           liveUrl: rawUrl,
           updatedBy: rawUrl ? authorName : '',
           updatedAt: rawUrl ? hhmm : ''
         };
         await saveData();
         if (inp) {
-          inp.dataset.slotId = slotId;
+          inp.dataset.slotId = fullKey;
           inp.dataset.syncedUrl = rawUrl;
         }
         sfx.confirm();
         renderLiveStreamBox();
-        toast(rawUrl ? '📺 Lien du live enregistré !' : '📺 Lien du live effacé.');
+        toast(rawUrl ? '✅ Lien du live mis à jour' : '✅ Lien du live effacé');
       });
 
       document.getElementById('copyLiveUrlBtn').addEventListener('click', () => {
