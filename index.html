@@ -1470,6 +1470,41 @@
     </div>
   </div>
 
+  <!-- IN-APP SOCIAL BROWSER GUARD (MESSENGER / FB / IG / TIKTOK — ABOVE WELCOME MODAL) -->
+  <div id="inAppBrowserOverlay" class="hidden fixed inset-0 z-[90] bg-black/95 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="hud-card max-w-md w-full p-6 space-y-5 relative overflow-hidden border-accent/60">
+      <div class="absolute top-0 inset-x-0 h-[3px] bg-gradient-to-r from-accent via-amberpro to-sky-400"></div>
+      <div class="space-y-2 text-center">
+        <div class="font-mono text-[10px] font-extrabold uppercase tracking-widest text-amberpro">NAVIGATEUR INTÉGRÉ DÉTECTÉ</div>
+        <h2 class="font-esport text-3xl md:text-4xl font-extrabold text-white leading-tight">🌐 Ouvre dans ton navigateur principal (Chrome / Safari)</h2>
+        <p class="text-xs text-slate-300 leading-relaxed">
+          Tu as ouvert ce lien depuis Messenger. Pour que la connexion, le check-in et le téléchargement de l'application fonctionnent correctement, ouvre ce site dans Chrome ou Safari.
+        </p>
+      </div>
+
+      <div class="hud-inner p-3.5 border-l-2 border-amberpro text-xs text-slate-200 leading-relaxed">
+        <div class="font-bold text-amberpro mb-1">👆 Instructions rapides :</div>
+        Appuie sur les <strong>3 points (⋮)</strong> en haut à droite → <strong>« Ouvrir dans Chrome »</strong> (ou <em>« Ouvrir dans le navigateur »</em>).
+      </div>
+
+      <div class="flex flex-col gap-2.5">
+        <a id="openInChromeIntentBtn" href="intent://llcryzen-eng.github.io/itreign-scrims/#Intent;scheme=https;package=com.android.chrome;end" class="btn-sheen cta-glow w-full py-3.5 px-4 rounded-xl bg-accent hover:bg-red-500 text-white font-esport text-2xl font-extrabold tracking-wider transition flex items-center justify-center gap-2">
+          🚀 Ouvrir directement dans Chrome
+        </a>
+        <button type="button" id="copySiteUrlGuardBtn" class="btn-sheen w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase tracking-wider transition flex items-center justify-center gap-2">
+          📋 Copier le lien du site
+        </button>
+        <div id="copySiteUrlGuardFeedback" class="hidden text-center text-xs font-bold text-emerald-400">✅ Lien copié !</div>
+      </div>
+
+      <div class="border-t border-white/10 pt-3 text-center">
+        <button type="button" id="dismissInAppGuardBtn" class="text-xs font-semibold text-slate-400 hover:text-white underline underline-offset-4">
+          Continuer quand même ici
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL: 2-STEP WELCOME & PROFILE SELECTION ("Bienvenue — Guilde Gasy Unity") -->
   <div id="profileSelectModal" class="hidden fixed inset-0 z-[70] bg-black/90 backdrop-blur-md flex items-center justify-center p-4">
     <div class="hud-card max-w-lg w-full p-6 space-y-5 relative overflow-hidden">
@@ -7879,7 +7914,72 @@
         state.activePlayerId = homePlayerId;
       }
 
+      function initInAppBrowserGuard() {
+        const overlay = document.getElementById('inAppBrowserOverlay');
+        if (!overlay) return;
+        const ua = navigator.userAgent || '';
+        const params = new URLSearchParams(window.location.search);
+
+        // Ne JAMAIS déclencher dans l'application Android officielle (.apk)
+        const isOfficialApk = params.get('app') === 'android'
+          || params.get('native') === '1'
+          || /iTReign/i.test(ua)
+          || typeof window.Android !== 'undefined'
+          || typeof window.AndroidBridge !== 'undefined';
+        if (isOfficialApk) return;
+
+        // Détection des navigateurs intégrés sociaux (Messenger, Facebook, Instagram, TikTok, Twitter, Line, WhatsApp)
+        const isSocialInApp = /FBAN|FBAV|Messenger|Instagram|BytedanceWebview|musical_ly|TikTok|Twitter|Line|WhatsApp/i.test(ua);
+        if (!isSocialInApp) return;
+
+        const isAndroid = /android/i.test(ua);
+        const chromeBtn = document.getElementById('openInChromeIntentBtn');
+        if (chromeBtn) chromeBtn.classList.toggle('hidden', !isAndroid);
+
+        overlay.classList.remove('hidden');
+
+        const SITE_URL = 'https://llcryzen-eng.github.io/itreign-scrims/';
+        document.getElementById('copySiteUrlGuardBtn')?.addEventListener('click', () => {
+          const fb = document.getElementById('copySiteUrlGuardFeedback');
+          const showOk = () => {
+            if (fb) {
+              fb.classList.remove('hidden');
+              setTimeout(() => fb.classList.add('hidden'), 3000);
+            }
+            toast('✅ Lien copié !');
+          };
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(SITE_URL).then(showOk).catch(() => {
+              const ta = document.createElement('textarea');
+              ta.value = SITE_URL;
+              ta.style.position = 'fixed';
+              ta.style.opacity = '0';
+              document.body.appendChild(ta);
+              ta.select();
+              try { document.execCommand('copy'); } catch {}
+              document.body.removeChild(ta);
+              showOk();
+            });
+          } else {
+            const ta = document.createElement('textarea');
+            ta.value = SITE_URL;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); } catch {}
+            document.body.removeChild(ta);
+            showOk();
+          }
+        });
+
+        document.getElementById('dismissInAppGuardBtn')?.addEventListener('click', () => {
+          overlay.classList.add('hidden');
+        });
+      }
+
       setSyncStatus('connecting');
+      initInAppBrowserGuard();
       initRender();
       initPwaBanner();
       initBgMusicAutoStart();
