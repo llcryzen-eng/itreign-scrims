@@ -159,7 +159,10 @@
               <path d="M12 7V17M8 10L12 7L16 10"/>
             </svg>
           </div>
-          <div class="font-esport text-2xl font-extrabold text-white tracking-wider leading-none">ITREIGN</div>
+          <div class="leading-none">
+            <div class="font-esport text-xl sm:text-2xl font-extrabold text-white tracking-wider leading-none">GUILDE GASY UNITY</div>
+            <div id="topActiveTeamSub" class="font-mono text-[9px] font-bold uppercase tracking-widest text-accent">🛡️ TEAM IT REIGN</div>
+          </div>
         </div>
         <div id="syncStatusPill" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-hudpanel border border-white/10 font-mono text-[10px] font-bold tracking-wider uppercase">
           <span class="sync-dot w-1.5 h-1.5 rounded-full bg-amberpro animate-pulse"></span>
@@ -208,7 +211,30 @@
   </header>
 
   <!-- MAIN CONTAINER -->
-  <main class="max-w-[1380px] mx-auto px-4 md:px-6 py-6">
+  <main class="max-w-[1380px] mx-auto px-4 md:px-6 py-5">
+
+    <!-- GUILDE GASY UNITY — TEAM SWITCHER BAR (IT REIGN / TEAM OS) -->
+    <div id="guildTeamSwitcherBar" class="mb-4 hud-card p-2.5 flex flex-wrap items-center justify-between gap-2.5 border-white/10">
+      <div class="flex items-center gap-2 px-1">
+        <span class="font-mono text-[10px] font-extrabold uppercase tracking-widest text-slate-400">GUILDE GASY UNITY</span>
+        <span class="text-slate-600">•</span>
+        <span id="activeTeamDocBadge" class="font-mono text-[10px] font-bold text-emerald-400">teams/itreign</span>
+      </div>
+      <div class="grid grid-cols-2 gap-1.5 w-full sm:w-auto">
+        <button type="button" data-team-switch="itreign" class="team-switch-btn px-4 py-2 rounded-lg text-xs font-extrabold uppercase tracking-wider transition flex items-center justify-center gap-1.5">
+          <span>🛡️</span><span>TEAM IT REIGN</span>
+        </button>
+        <button type="button" data-team-switch="os" class="team-switch-btn px-4 py-2 rounded-lg text-xs font-extrabold uppercase tracking-wider transition flex items-center justify-center gap-1.5">
+          <span>⚔️</span><span>TEAM OS</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- READ-ONLY CROSS-TEAM CONSULTATION BANNER (STANDARD PLAYERS ONLY) -->
+    <div id="otherTeamConsultBanner" class="hidden mb-5 rounded-xl bg-sky-500/15 border border-sky-400/50 px-4 py-3 flex flex-wrap items-center justify-between gap-2.5">
+      <div id="otherTeamConsultText" class="text-xs font-bold text-sky-200">👁️ Mode consultation — Tu es inscrit dans TEAM IT REIGN</div>
+      <button type="button" id="returnHomeTeamBtn" class="px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-black font-extrabold text-[11px] uppercase tracking-wider transition">↩️ Revenir sur ma team</button>
+    </div>
 
     <!-- PWA MOBILE INSTALL BANNER -->
     <div id="pwaInstallBanner" class="hidden mb-5 hud-card p-3.5 border-accent/40 flex flex-wrap items-center justify-between gap-3">
@@ -1090,40 +1116,70 @@
     </div>
   </div>
 
-  <!-- MODAL: MANDATORY PROFILE SELECTION ("QUI ÊTES-VOUS ?") + DOUBLE CONFIRMATION -->
+  <!-- MODAL: 2-STEP WELCOME & PROFILE SELECTION ("Bienvenue — Guilde Gasy Unity") -->
   <div id="profileSelectModal" class="hidden fixed inset-0 z-[70] bg-black/90 backdrop-blur-md flex items-center justify-center p-4">
     <div class="hud-card max-w-lg w-full p-6 space-y-5 relative overflow-hidden">
       <div class="absolute top-0 inset-x-0 h-[2px] bg-accent"></div>
 
-      <!-- STEP 1: PLAYER LIST -->
-      <div id="profileStepList" class="space-y-5">
+      <!-- STEP 1: CHOOSE YOUR TEAM -->
+      <div id="profileStepTeam" class="space-y-5">
         <div class="flex items-start justify-between gap-3">
           <div>
-            <div class="font-mono text-[11px] font-bold tracking-widest text-accent uppercase">ITREIGN E-SPORT • IDENTIFICATION</div>
-            <h2 class="font-esport text-3xl md:text-4xl font-extrabold text-white mt-1 leading-none">👤 QUI ÊTES-VOUS ?</h2>
-            <p class="text-xs text-slate-400 mt-1.5">Sélectionnez votre pseudo dans la liste officielle pour confirmer votre présence et accéder au chat.</p>
+            <div class="font-mono text-[11px] font-bold tracking-widest text-accent uppercase">ÉTAPE 1 / 2 • CHOISIS TA TEAM</div>
+            <h2 class="font-esport text-3xl md:text-4xl font-extrabold text-white mt-1 leading-none">Bienvenue — Guilde Gasy Unity</h2>
+            <p class="text-xs text-slate-400 mt-1.5">Sélectionne ton équipe officielle pour retrouver ton pseudo et tes scrims.</p>
           </div>
           <button id="closeProfileModalBtn" class="hidden text-slate-400 hover:text-white text-lg font-bold px-2 py-1">✕</button>
         </div>
-        <div id="profileSelectGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[52vh] overflow-y-auto"></div>
-        <div class="border-t border-white/10 pt-3.5 flex flex-wrap items-center justify-between gap-3">
-          <span class="font-mono text-[10px] text-slate-400 uppercase">Vérification requise à chaque ouverture</span>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button type="button" data-welcome-team="itreign" class="welcome-team-btn group p-5 rounded-xl hud-inner hover:border-accent text-left transition space-y-1.5">
+            <div class="text-2xl">🛡️</div>
+            <div class="font-esport text-3xl font-extrabold text-white group-hover:text-accent transition leading-none">TEAM IT REIGN</div>
+            <div class="font-mono text-[10px] text-slate-400 uppercase tracking-wider">Accéder au roster IT REIGN →</div>
+          </button>
+          <button type="button" data-welcome-team="os" class="welcome-team-btn group p-5 rounded-xl hud-inner hover:border-sky-400 text-left transition space-y-1.5">
+            <div class="text-2xl">⚔️</div>
+            <div class="font-esport text-3xl font-extrabold text-white group-hover:text-sky-400 transition leading-none">TEAM OS</div>
+            <div class="font-mono text-[10px] text-slate-400 uppercase tracking-wider">Accéder au roster TEAM OS →</div>
+          </button>
+        </div>
+        <div class="border-t border-white/10 pt-3 flex items-center justify-between gap-3">
+          <span class="font-mono text-[10px] text-slate-400 uppercase">Mémorisé sur cet appareil</span>
+          <button type="button" id="spectatorModeBtnTeam" class="text-xs font-semibold text-slate-400 hover:text-white underline underline-offset-4">
+            Continuer en spectateur (Lecture seule)
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 2: CHOOSE YOUR PLAYER PSEUDO -->
+      <div id="profileStepList" class="hidden space-y-4">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <div id="profileModalTeamTag" class="font-mono text-[11px] font-bold tracking-widest text-accent uppercase">ÉTAPE 2 / 2 • TEAM IT REIGN</div>
+            <h2 class="font-esport text-3xl md:text-4xl font-extrabold text-white mt-1 leading-none">👤 QUI ÊTES-VOUS ?</h2>
+            <p class="text-xs text-slate-400 mt-1.5">Choisis ton pseudo parmi la liste des joueurs de cette team.</p>
+          </div>
+          <button type="button" id="backToStepTeamBtn" class="px-2.5 py-1.5 rounded-lg bg-hudpanel hover:bg-white/10 border border-white/10 text-[11px] font-bold text-slate-300 shrink-0">↩️ Team</button>
+        </div>
+        <div id="profileSelectGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[46vh] overflow-y-auto"></div>
+        <div class="border-t border-white/10 pt-3 flex flex-wrap items-center justify-between gap-3">
+          <span class="font-mono text-[10px] text-slate-400 uppercase">Profil mémorisé localement</span>
           <button type="button" id="spectatorModeBtn" class="text-xs font-semibold text-slate-400 hover:text-white underline underline-offset-4">
             Continuer en spectateur (Lecture seule)
           </button>
         </div>
       </div>
 
-      <!-- STEP 2: DOUBLE CONFIRMATION -->
+      <!-- STEP 2B: CONFIRM PROFILE -->
       <div id="profileStepConfirm" class="hidden space-y-5 py-2">
         <div class="rounded-xl bg-amberpro/10 border border-amberpro/45 p-4 space-y-2 text-center">
-          <div class="font-mono text-[10px] font-bold uppercase tracking-widest text-amberpro">DOUBLE CONFIRMATION D'IDENTITÉ</div>
+          <div class="font-mono text-[10px] font-bold uppercase tracking-widest text-amberpro">CONFIRMATION DU PROFIL</div>
           <h2 id="confirmProfileHeading" class="font-esport text-3xl md:text-4xl font-extrabold text-white leading-tight">⚠️ Êtes-vous bien [PSEUDO] ?</h2>
-          <p class="text-xs text-slate-300 leading-relaxed">Confirmez qu'il s'agit bien de votre compte pour éviter toute erreur d'inscription sur le profil d'un coéquipier.</p>
+          <p class="text-xs text-slate-300 leading-relaxed">Ton équipe et ton pseudo seront mémorisés sur cet appareil pour éviter toute erreur d'inscription.</p>
         </div>
         <div class="flex flex-col gap-2.5">
           <button type="button" id="confirmProfileYesBtn" class="w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-esport text-2xl font-extrabold tracking-wider transition flex items-center justify-center gap-2">
-            ✅ Oui, c'est bien moi
+            ✅ Confirmer mon profil
           </button>
           <button type="button" id="confirmProfileNoBtn" class="w-full py-2.5 px-4 rounded-xl bg-hudpanel hover:bg-white/10 border border-white/15 text-slate-200 font-bold text-xs uppercase tracking-wider transition flex items-center justify-center gap-2">
             ↩️ Non, changer de joueur
@@ -1590,9 +1646,27 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
-    const teamDocRef = doc(db, "teams", "itreign");
+    const TEAM_STORAGE_KEY = 'ggu_selected_team';
+    const HOME_TEAM_KEY = 'ggu_home_team';
+    const HOME_PLAYER_KEY = 'ggu_home_player';
+    const TEAMS_CONFIG = {
+      itreign: { id: 'itreign', docId: 'itreign', label: 'TEAM IT REIGN', short: 'IT REIGN', emoji: '🛡️', tag: 'IT' },
+      os:      { id: 'os',      docId: 'os',      label: 'TEAM OS',       short: 'OS',       emoji: '⚔️', tag: 'OS' }
+    };
+    let homeTeamId = localStorage.getItem(HOME_TEAM_KEY) || '';
+    let homePlayerId = localStorage.getItem(HOME_PLAYER_KEY) || '';
+    let activeTeamId = (homeTeamId === 'os' || homeTeamId === 'itreign')
+      ? homeTeamId
+      : (localStorage.getItem(TEAM_STORAGE_KEY) === 'os' ? 'os' : 'itreign');
+    let teamDocRef = doc(db, "teams", TEAMS_CONFIG[activeTeamId].docId);
+    let unsubscribeTeamSnapshot = null;
 
     (() => {
+      function getActiveTeam() { return TEAMS_CONFIG[activeTeamId] || TEAMS_CONFIG.itreign; }
+      function getHomeTeam() { return TEAMS_CONFIG[homeTeamId] || null; }
+      function isViewingOtherTeamReadOnly() {
+        return !isAdmin && !isSpectator && !!homeTeamId && activeTeamId !== homeTeamId;
+      }
       const DAYS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
       const DEFAULT_MAP_LIST = ['Bermuda', 'Purgatory', 'Kalahari', 'Alpine', 'NeXTerra', 'Solara'];
       const DEFAULT_REG_NO_TAG = ['fght cyclone', 'Ewa Smith', 'Tessa GU', 'XIII GU', 'MONIAH GU', 'Eᴡᴀ Aᴛsᴜᴍᴜ 七'];
@@ -1969,17 +2043,20 @@
         return normalizeSlotEntry(state.availability?.[day]?.[slotKey]?.[playerId]);
       }
 
-      function getDefaultData() {
+      function getDefaultData(teamId = activeTeamId) {
+        const isOs = teamId === 'os';
         const availability = {};
         DAYS.forEach((day, idx) => {
-          availability[day] = {
-            afternoon: { p1: 'present', p2: 'present', p3: 'present', p4: idx === 2 ? 'absent' : 'present', p5: idx === 2 ? 'present' : 'sub' },
-            evening:   { p1: 'present', p2: 'present', p3: idx === 4 ? 'sub' : 'present', p4: 'present', p5: 'sub' }
-          };
+          availability[day] = isOs
+            ? { afternoon: {}, evening: {}, extra: {} }
+            : {
+                afternoon: { p1: 'present', p2: 'present', p3: 'present', p4: idx === 2 ? 'absent' : 'present', p5: idx === 2 ? 'present' : 'sub' },
+                evening:   { p1: 'present', p2: 'present', p3: idx === 4 ? 'sub' : 'present', p4: 'present', p5: 'sub' }
+              };
         });
         return {
           activePlayerId: null,
-          roster: [
+          roster: isOs ? [] : [
             { id: 'p1', name: 'RYZEN', ffId: '2489104572', role: 'IGL • Rusher', roles: ['IGL', 'Rusher'] },
             { id: 'p2', name: 'Anjara', ffId: '3104882916', role: 'Rusher • Grenadier / Bomber', roles: ['Rusher', 'Grenadier / Bomber'] },
             { id: 'p3', name: 'Niklaus', ffId: '1983447205', role: 'Support • Sniper', roles: ['Support', 'Sniper'] },
@@ -1990,73 +2067,36 @@
           backupAvailability: {},
           weekResetDay: '',
           maps: {
-            Bermuda: { primaryName: 'Clock Tower (Split Est)', primaryDetails: 'RYZEN: Maison principale • Anjara: Hangar bas • Niklaus: Tour centrale • Kael: Maisons L Nord', backupName: 'Pochinok (Repli rapide)', backupDetails: 'Split 2-2 Nord/Sud, priorité murs gloo + 1 véhicule.', rotation: 'Sortie impérative avant fin Zone 1 (01:15). Prendre les hauteurs de Peak ou Bimasakti.' },
-            Purgatory: { primaryName: 'Brasilia (Quartier Nord)', primaryDetails: 'RYZEN: Grande villa • Anjara: Maisons bleues • Niklaus: Tour sniper • Kael: Garage', backupName: 'Central / Marbleworks', backupDetails: 'Loot express 60s puis prise de pont anticipée.', rotation: 'Ne jamais traverser les ponts après Zone 2 sans gloo. Contrôle collines de Crossroads.' },
-            Kalahari: { primaryName: 'Refinery (Plateforme Sud)', primaryDetails: 'RYZEN: Plateforme centrale • Anjara: Containers • Niklaus: Grue haute • Kael: Tunnel Est', backupName: 'Command Post', backupDetails: 'Gilets + snipers, puis prise des crêtes.', rotation: 'Contrôle strict du high-ground. Minimum 6 gloos par joueur en fin de zone.' },
-            Alpine: { primaryName: 'Snowfall (Centre)', primaryDetails: 'RYZEN: Mairie • Anjara: Dépôt Ouest • Niklaus: Toit Sud • Kael: Route Est', backupName: 'Fusion', backupDetails: 'Entrepôts + 2 véhicules garantis.', rotation: 'Rotation précoce vers les composés centraux avant Zone 2.' },
-            NeXTerra: { primaryName: 'Intellect Center', primaryDetails: 'RYZEN: Dôme central • Anjara: Aile Nord • Niklaus: Passerelle haute • Kael: Portails', backupName: 'Museum', backupDetails: 'Loot compact + rotation portails.', rotation: 'Exploiter les portails avant fermeture Zone 2. Éviter les 3rd party dans Grav Labs.' },
+            Bermuda: { primaryName: 'Clock Tower (Split Est)', primaryDetails: 'Répartition des bâtiments à configurer par l\'Admin.', backupName: 'Pochinok (Repli rapide)', backupDetails: 'Split 2-2 Nord/Sud, priorité murs gloo + 1 véhicule.', rotation: 'Sortie impérative avant fin Zone 1 (01:15). Prendre les hauteurs de Peak ou Bimasakti.' },
+            Purgatory: { primaryName: 'Brasilia (Quartier Nord)', primaryDetails: 'Répartition des bâtiments à configurer par l\'Admin.', backupName: 'Central / Marbleworks', backupDetails: 'Loot express 60s puis prise de pont anticipée.', rotation: 'Ne jamais traverser les ponts après Zone 2 sans gloo. Contrôle collines de Crossroads.' },
+            Kalahari: { primaryName: 'Refinery (Plateforme Sud)', primaryDetails: 'Répartition des bâtiments à configurer par l\'Admin.', backupName: 'Command Post', backupDetails: 'Gilets + snipers, puis prise des crêtes.', rotation: 'Contrôle strict du high-ground. Minimum 6 gloos par joueur en fin de zone.' },
+            Alpine: { primaryName: 'Snowfall (Centre)', primaryDetails: 'Répartition des bâtiments à configurer par l\'Admin.', backupName: 'Fusion', backupDetails: 'Entrepôts + 2 véhicules garantis.', rotation: 'Rotation précoce vers les composés centraux avant Zone 2.' },
+            NeXTerra: { primaryName: 'Intellect Center', primaryDetails: 'Répartition des bâtiments à configurer par l\'Admin.', backupName: 'Museum', backupDetails: 'Loot compact + rotation portails.', rotation: 'Exploiter les portails avant fermeture Zone 2. Éviter les 3rd party dans Grav Labs.' },
             Solara: { primaryName: 'Zone principale à définir', primaryDetails: 'Répartition des bâtiments à configurer par l\'Admin.', backupName: 'Drop de secours', backupDetails: 'Plan de repli rapide.', rotation: 'Priorité prise de zone anticipée et couverture high-ground.' }
           },
           mapList: [...DEFAULT_MAP_LIST],
           regOfficialPlayers: null,
-          regNoTagPlayers: [...DEFAULT_REG_NO_TAG],
+          regNoTagPlayers: isOs ? [] : [...DEFAULT_REG_NO_TAG],
           teamRegulation: [
-            { id: 'reg1', title: '⏰ Horaires & Check-in', body: 'Scrims quotidiens à 15h00 et 20h30. Confirmation obligatoire avant H-45 (14h15 et 19h45). Lobby ouvert 15 minutes avant (14h45 et 20h15).' },
-            { id: 'reg2', title: '🎯 Titulaires & Remplaçants', body: 'Maximum 4 titulaires par créneau (premier arrivé, premier servi). En cas d\'absence ou de retard à H-15, le remplaçant prend immédiatement la place.' },
+            { id: 'reg1', title: '⏰ Horaires & Inscriptions', body: 'Scrims quotidiens à 15h00 et 20h30. Inscription obligatoire au plus tard 40 min après la registration. Entrée en salle au moins 5 minutes avant le lancement.' },
+            { id: 'reg2', title: '🎯 Titulaires & Remplaçants', body: 'Maximum 4 titulaires par créneau (premier arrivé, premier servi). En cas d\'absence ou de retard, le remplaçant prioritaire prend immédiatement la place.' },
             { id: 'reg3', title: '⚖️ Discipline & In-Game', body: 'Un seul IGL en partie (zéro contre-call), pas de reproches à chaud pendant les games, et système de sanctions progressives : 1 pt Avertissement, 2 pts Banc au prochain scrim, 3 pts Suspension (24h/48h).' }
           ],
           tactics: [
-            { id: 'tac1', text: 'IGL unique (RYZEN) — Zéro contre-call pendant les fights.' },
+            { id: 'tac1', text: 'IGL unique — Zéro contre-call pendant les fights.' },
             { id: 'tac2', text: 'Priorité absolue au Top 5 avant de chercher les kills (placement et points de survie en priorité).' },
             { id: 'tac3', text: 'Pas de fight forcé avant la Zone 3 (sauf free knock sécurisé à distance).' },
             { id: 'tac4', text: '2 min max de débrief entre les games — Zéro tilt, focus sur la manche suivante.' }
           ],
-          debriefs: [
-            { id: 'd1', date: new Date().toISOString().slice(0, 10), rank: 'Top 2.8', kills: 27, error: 'Rotation trop lente en Zone 3 sur Purgatoire.' }
-          ],
-          sanctions: [
-            { id: 'sc1', playerId: 'p4', playerName: 'Kael', reason: 'Retard au lobby après H-15 (14h45 / 20h15)', points: 1, date: new Date().toISOString().slice(0, 10), active: true }
-          ],
+          debriefs: [],
+          sanctions: [],
           chatMessages: [
-            { id: 'm1', playerId: 'p1', author: 'RYZEN', role: 'IGL', text: 'Bienvenue sur le HUD ITREIGN ! Pensez à check-in avant 14h15 et 19h45.', createdAt: Date.now() }
+            { id: 'm1', playerId: 'system', author: isOs ? 'TEAM OS' : 'TEAM IT REIGN', role: 'Guilde Gasy Unity', text: `Bienvenue sur le HUD ${isOs ? 'TEAM OS' : 'TEAM IT REIGN'} (Guilde Gasy Unity) !`, createdAt: Date.now() }
           ],
           supportTickets: [],
-          matchHistory: [
-            {
-              id: 'mh_demo1',
-              date: new Date().toISOString().slice(0, 10),
-              slotKey: 'afternoon',
-              mapName: 'Bermuda',
-              placement: 1,
-              totalKills: 14,
-              points: 26,
-              playerKills: [
-                { playerId: 'p1', name: 'RYZEN', kills: 5 },
-                { playerId: 'p2', name: 'Anjara', kills: 4 },
-                { playerId: 'p3', name: 'Niklaus', kills: 3 },
-                { playerId: 'p4', name: 'Kael', kills: 2 }
-              ],
-              createdAt: Date.now() - 3600000
-            },
-            {
-              id: 'mh_demo2',
-              date: new Date().toISOString().slice(0, 10),
-              slotKey: 'afternoon',
-              mapName: 'Purgatory',
-              placement: 3,
-              totalKills: 9,
-              points: 17,
-              playerKills: [
-                { playerId: 'p1', name: 'RYZEN', kills: 3 },
-                { playerId: 'p2', name: 'Anjara', kills: 2 },
-                { playerId: 'p3', name: 'Niklaus', kills: 3 },
-                { playerId: 'p5', name: 'Vex', kills: 1 }
-              ],
-              createdAt: Date.now() - 1800000
-            }
-          ],
-          nextTournament: { name: 'ITREIGN Cup Qualifiers', date: 'Samedi • 20h30', updatedAt: 0 },
-          weeklyMvp: { name: 'RYZEN', note: 'Call IGL décisifs & régularité Top 3', updatedAt: 0 },
+          matchHistory: [],
+          nextTournament: { name: 'Tournoi Guilde Gasy Unity', date: 'À définir', updatedAt: 0 },
+          weeklyMvp: { name: '—', note: 'À désigner par l\'Admin', updatedAt: 0 },
           bgMusicUrl: './bgm.mp3',
           scrimTimes: { slot1: '15:00', slot2: '20:30' },
           serversList: [...DEFAULT_SERVERS_LIST],
@@ -3066,19 +3106,98 @@
           ind.className = `font-mono text-[11px] font-bold ${isAdmin ? 'text-emerald-400' : 'text-slate-400'}`;
         }
         renderStrategy(); renderTactics(); renderRoster(); renderRegulation(); renderSupport(); renderResults();
+        updateConsultModeBanner(); renderDashboard(); renderCalendar();
       }
 
-      // Profile Modal ("Qui êtes-vous ?" + Double Confirmation)
+      // Profile Modal ("Bienvenue — Guilde Gasy Unity" 2-Step Onboarding)
       function showProfileStep(step) {
+        const teamEl = document.getElementById('profileStepTeam');
         const listEl = document.getElementById('profileStepList');
         const confEl = document.getElementById('profileStepConfirm');
+        if (teamEl) teamEl.classList.toggle('hidden', step !== 'team');
         if (listEl) listEl.classList.toggle('hidden', step !== 'list');
         if (confEl) confEl.classList.toggle('hidden', step !== 'confirm');
+      }
+
+      function updateConsultModeBanner() {
+        const banner = document.getElementById('otherTeamConsultBanner');
+        const txtEl = document.getElementById('otherTeamConsultText');
+        const retBtn = document.getElementById('returnHomeTeamBtn');
+        if (!banner) return;
+        const readOnlyOther = isViewingOtherTeamReadOnly();
+        banner.classList.toggle('hidden', !readOnlyOther);
+        if (readOnlyOther && getHomeTeam()) {
+          const ht = getHomeTeam();
+          if (txtEl) txtEl.textContent = `👁️ Mode consultation — Tu es inscrit dans ${ht.label}`;
+          if (retBtn) retBtn.textContent = `↩️ Revenir sur ${ht.label}`;
+        }
+      }
+
+      function updateTeamSwitcherUI() {
+        const team = getActiveTeam();
+        const subEl = document.getElementById('topActiveTeamSub');
+        if (subEl) subEl.textContent = `${team.emoji} ${team.label}`;
+        const docBadge = document.getElementById('activeTeamDocBadge');
+        if (docBadge) docBadge.textContent = `teams/${team.docId}`;
+        const modalTag = document.getElementById('profileModalTeamTag');
+        if (modalTag) modalTag.textContent = `ÉTAPE 2 / 2 • ${team.label}`;
+        document.querySelectorAll('.team-switch-btn').forEach((b) => {
+          const isAct = b.dataset.teamSwitch === activeTeamId;
+          b.className = `team-switch-btn px-4 py-2 rounded-lg text-xs font-extrabold uppercase tracking-wider transition flex items-center justify-center gap-1.5 ${isAct ? 'bg-accent text-white shadow-md' : 'bg-hudpanel border border-white/10 text-slate-300 hover:text-white hover:border-white/25'}`;
+        });
+        updateConsultModeBanner();
+      }
+
+      async function switchActiveTeam(newTeamId, opts = {}) {
+        const { fromWelcomeModal = false } = opts;
+        if (!TEAMS_CONFIG[newTeamId]) return;
+        if (newTeamId === activeTeamId && !fromWelcomeModal) return;
+        sfx.click();
+        activeTeamId = newTeamId;
+        localStorage.setItem(TEAM_STORAGE_KEY, activeTeamId);
+        teamDocRef = doc(db, "teams", TEAMS_CONFIG[activeTeamId].docId);
+
+        if (typeof unsubscribeTeamSnapshot === 'function') {
+          unsubscribeTeamSnapshot();
+          unsubscribeTeamSnapshot = null;
+        }
+
+        state = getDefaultData(activeTeamId);
+        state.activePlayerId = (!isSpectator && homeTeamId === activeTeamId && homePlayerId) ? homePlayerId : null;
+        pendingConfirmPlayerId = null;
+        prevSnapshotData = null;
+        firestoreReady = false;
+        chatCatchupStarted = false;
+        forceShowDiscordCheckinEdit = false;
+        editingRolesPlayerId = null;
+        editingRegOfficialIdx = null;
+        dashSlotMode = 'auto';
+
+        updateTeamSwitcherUI();
+        setSyncStatus('connecting', 'SWITCH...');
+        renderPlayerBadge();
+        await bootstrapFirestore();
+
+        if (fromWelcomeModal) {
+          showProfileStep('list');
+          renderProfileSelectGrid();
+        } else if (isViewingOtherTeamReadOnly()) {
+          toast(`👁️ Mode consultation sur ${getActiveTeam().label}`);
+        } else {
+          toast(`${getActiveTeam().emoji} ${getActiveTeam().label}`);
+        }
       }
 
       function renderProfileSelectGrid() {
         const grid = document.getElementById('profileSelectGrid');
         if (!grid) return;
+        if (!state.roster || !state.roster.length) {
+          grid.innerHTML = `<div class="sm:col-span-2 hud-inner p-4 text-center text-xs text-slate-300 space-y-1">
+            <div class="font-bold text-amberpro">Aucun joueur encore configuré dans ${escapeHtml(getActiveTeam().label)}</div>
+            <div class="text-slate-400">Clique sur « Continuer en spectateur » puis connecte-toi en Admin pour ajouter les joueurs dans Équipe & Rôles.</div>
+          </div>`;
+          return;
+        }
         grid.innerHTML = state.roster.map((p, idx) => {
           const isCur = !isSpectator && !!state.activePlayerId && p.id === state.activePlayerId;
           return `
@@ -3097,15 +3216,15 @@
           sfx.click();
           pendingConfirmPlayerId = pid;
           document.getElementById('confirmProfileHeading').textContent = `⚠️ Êtes-vous bien ${picked.name} ?`;
-          document.getElementById('confirmProfileYesBtn').textContent = `✅ Oui, c'est bien moi (${picked.name})`;
+          document.getElementById('confirmProfileYesBtn').textContent = `✅ Confirmer mon profil (${picked.name})`;
           showProfileStep('confirm');
         }));
       }
 
-      function openProfileSelectModal(mandatory = false) {
+      function openProfileSelectModal(mandatory = false, initialStep = 'team') {
         pendingConfirmPlayerId = null;
-        showProfileStep('list');
-        renderProfileSelectGrid();
+        showProfileStep(initialStep);
+        if (initialStep === 'list') renderProfileSelectGrid();
         document.getElementById('closeProfileModalBtn').classList.toggle('hidden', mandatory || (!state.activePlayerId && !isSpectator));
         document.getElementById('profileSelectModal').classList.remove('hidden');
       }
@@ -3164,9 +3283,10 @@
         const lockBanner = document.getElementById('checkinLockBanner');
         const cancelState = getScrimCancelState(info.day, info.slotKey, info.isTomorrow);
         const lockedRaw = isSlotCancelLocked(info.day, info.slotKey, info.isTomorrow);
-        const hardLocked = isHardLockedForPlayer(info.day, info.slotKey, info.isTomorrow) || cancelState.isCancelled;
+        const consultLocked = isViewingOtherTeamReadOnly();
+        const hardLocked = isHardLockedForPlayer(info.day, info.slotKey, info.isTomorrow) || cancelState.isCancelled || consultLocked;
 
-        // Single Clean Lock Indicator (H-45 OR Pas de scrim)
+        // Single Clean Lock Indicator (Consultation / Pas de scrim / Reg + 40 min)
         const mapsBox = document.getElementById('checkinMapsPickerBox');
         const qBtn = document.getElementById('quickCheckinBtn');
         const sBtn = document.getElementById('quickSubBtn');
@@ -3174,7 +3294,10 @@
         if (annBtn) annBtn.classList.toggle('hidden', cancelState.isCancelled || lockedRaw);
 
         if (lockBanner) {
-          if (cancelState.isCancelled) {
+          if (consultLocked && getHomeTeam()) {
+            lockBanner.className = 'rounded-lg px-3 py-2 text-xs font-bold leading-snug border border-sky-400/50 bg-sky-500/15 text-sky-200';
+            lockBanner.textContent = `👁️ Mode consultation — Tu es inscrit dans ${getHomeTeam().label} (inscriptions désactivées ici)`;
+          } else if (cancelState.isCancelled) {
             lockBanner.className = 'rounded-lg px-3 py-2 text-xs font-bold leading-snug border border-accent/60 bg-accent/15 text-red-200';
             lockBanner.textContent = `🚫 Pas de scrim sur ${slot.serverName} — Inscriptions verrouillées`;
           } else if (lockedRaw) {
@@ -3780,7 +3903,7 @@
           const banInfo = srvRole === 'primary' ? getTeamBanDayInfo(day) : null;
           const isBackupBanned = srvRole === 'backup' && calSlotKeys.every((sk) => getServerState(sk, 'backup').status === 'banned');
           const isBannedDay = !!banInfo || isBackupBanned;
-          const isLockedDay = isPastDay || isBannedDay;
+          const isLockedDay = isPastDay || isBannedDay || isViewingOtherTeamReadOnly();
 
           const card = document.createElement('div');
           card.className = `hud-card p-4 ${isPastDay ? 'opacity-55 border-white/5 bg-hudcard/60' : (isBannedDay ? 'border-accent/70 bg-accent/5 opacity-80' : (isToday ? 'ring-1 ring-accent/60' : ''))}`;
@@ -4427,6 +4550,7 @@
       function buildMessengerRecap(slotKey) {
         const day = getTodayDayName(), slot = getSlots()[slotKey], lineup = getSlotLineup(day, slotKey);
         const cancelState = getScrimCancelState(day, slotKey, false);
+        const teamLabel = getActiveTeam().label;
 
         if (cancelState.isCancelled) {
           const periodLabel = cancelState.isBanned && cancelState.banInfo
@@ -4434,7 +4558,7 @@
             : `${day} • Session ${slot.short}`;
           const detailsTxt = cancelState.details || 'Aucune sanction supplémentaire précisée';
           return [
-            `⚠️ INFORMATION À L'ÉQUIPE — ITREIGN E-SPORT`,
+            `⚠️ INFORMATION À L'ÉQUIPE — GUILDE GASY UNITY • ${teamLabel}`,
             `🚫 Pas de scrim (${periodLabel})`,
             `📌 Raison : ${cancelState.reason}`,
             `⚖️ Sanctions / Détails : ${detailsTxt}`
@@ -4448,7 +4572,7 @@
             : `🚨 JOUEUR MANQUANT (${lineup.starters.length}/4)`;
 
         const lines = [];
-        lines.push(`🔥 ITREIGN E-SPORT — RÉCAP SCRIM 🔥`, `🏆 Serveur : ${slot.serverName}`, `📅 ${day} | Session ${slot.label}`, `📋 Reg Discord : ${slot.regShort} | 🎯 Check-in : ${slot.dcShort} | 🔑 Lobby : ${slot.h30} | ⏰ En salle : ${slot.h5}`, `📊 Statut : ${st}`, ``, `🎯 TITULAIRES CONFIRMÉS :`);
+        lines.push(`🔥 GUILDE GASY UNITY • ${teamLabel} — RÉCAP SCRIM 🔥`, `🏆 Serveur : ${slot.serverName}`, `📅 ${day} | Session ${slot.label}`, `📋 Reg Discord : ${slot.regShort} | 🎯 Check-in : ${slot.dcShort} | 🔑 Lobby : ${slot.h30} | ⏰ En salle : ${slot.h5}`, `📊 Statut : ${st}`, ``, `🎯 TITULAIRES CONFIRMÉS :`);
         for (let i = 0; i < 4; i++) {
           const p = lineup.starters[i];
           if (p) {
@@ -4542,11 +4666,29 @@
         pendingConfirmPlayerId = null;
         showProfileStep('list');
       });
+      document.querySelectorAll('.welcome-team-btn').forEach((b) => b.addEventListener('click', () => {
+        switchActiveTeam(b.dataset.welcomeTeam, { fromWelcomeModal: true });
+      }));
+      document.getElementById('backToStepTeamBtn').addEventListener('click', () => {
+        sfx.click(); showProfileStep('team');
+      });
+      document.getElementById('spectatorModeBtnTeam').addEventListener('click', () => {
+        document.getElementById('spectatorModeBtn').click();
+      });
+      document.getElementById('returnHomeTeamBtn').addEventListener('click', () => {
+        if (homeTeamId) switchActiveTeam(homeTeamId);
+      });
+
       document.getElementById('confirmProfileYesBtn').addEventListener('click', () => {
         if (!pendingConfirmPlayerId) return;
         const pid = pendingConfirmPlayerId;
         pendingConfirmPlayerId = null;
         isSpectator = false;
+        homeTeamId = activeTeamId;
+        homePlayerId = pid;
+        localStorage.setItem(HOME_TEAM_KEY, homeTeamId);
+        localStorage.setItem(HOME_PLAYER_KEY, homePlayerId);
+        localStorage.setItem(TEAM_STORAGE_KEY, activeTeamId);
         state.activePlayerId = pid;
         document.getElementById('profileSelectModal').classList.add('hidden');
         sfx.confirm();
@@ -4554,10 +4696,11 @@
           bgMusicUnlocked = true;
           syncBgMusicSource(state.bgMusicUrl, true);
         }
+        updateTeamSwitcherUI();
         renderPlayerBadge(); renderDashboard(); renderCalendar(); renderRoster(); renderChat(); renderSupport();
         startChatCatchupIfReady();
         const c = state.roster.find((x) => x.id === pid);
-        toast(`✅ Connecté en tant que : ${c ? c.name : pid}`);
+        toast(`✅ Profil confirmé : ${c ? c.name : pid} (${getActiveTeam().label})`);
       });
       document.getElementById('spectatorModeBtn').addEventListener('click', () => {
         pendingConfirmPlayerId = null;
@@ -5161,8 +5304,9 @@
 
       function buildCheckinAnnouncementText(day, slot) {
         const mapsCount = (Array.isArray(slot.serverMaps) && slot.serverMaps.length) ? slot.serverMaps.length : getMapList().length;
+        const teamLabel = getActiveTeam().label;
         return [
-          `📢 ANNONCE INSCRIPTION — ITREIGN E-SPORT`,
+          `📢 ANNONCE INSCRIPTION — GUILDE GASY UNITY • ${teamLabel}`,
           ``,
           `🔥 SCRIM ${String(day || '').toUpperCase()} • ${slot.short} (${mapsCount} MAPS)`,
           `🏆 Serveur : ${slot.serverName}`,
@@ -6129,50 +6273,57 @@
         toast(`📊 Résultat enregistré : ${mapName} (${getPlacementLabel(placement)} • ${totalKills} kills)`);
       });
 
+      document.querySelectorAll('.team-switch-btn').forEach((b) => b.addEventListener('click', () => {
+        switchActiveTeam(b.dataset.teamSwitch);
+      }));
+
       // Init & Anti-Overwrite Firestore Bootstrap
       function initRender() {
+        updateTeamSwitcherUI();
         applyThemeUI(); applySoundUI(); applyNotifUI();
         renderPlayerBadge(); renderDashboard(); renderCalendar(); applyAdminPermissions(); renderChat(); renderSupport(); switchTab(activeTab);
+      }
+
+      // Restore saved home team & player on repeat visits; show 2-step welcome modal ONLY on first open
+      if (homeTeamId && homePlayerId) {
+        state.activePlayerId = homePlayerId;
       }
 
       setSyncStatus('connecting');
       initRender();
       initPwaBanner();
       initBgMusicAutoStart();
-      openProfileSelectModal(true);
-
-      window.addEventListener('pageshow', (ev) => {
-        if (ev.persisted) {
-          state.activePlayerId = null;
-          isSpectator = false;
-          pendingConfirmPlayerId = null;
-          renderPlayerBadge(); renderDashboard();
-          openProfileSelectModal(true);
-        }
-      });
+      if (!homeTeamId || !homePlayerId) {
+        openProfileSelectModal(true, 'team');
+      }
 
       async function bootstrapFirestore() {
+        const refAtStart = teamDocRef;
         try {
-          const initialSnap = await getDoc(teamDocRef);
+          const initialSnap = await getDoc(refAtStart);
+          if (refAtStart !== teamDocRef) return;
           if (!initialSnap.exists()) {
             setSyncStatus('saving', 'INIT...');
-            await setDoc(teamDocRef, getTeamPayload());
+            state = getDefaultData(activeTeamId);
+            await setDoc(refAtStart, getTeamPayload());
             prevSnapshotData = getTeamPayload();
+            renderPlayerBadge(); renderDashboard(); renderCalendar(); applyAdminPermissions(); renderChat(); renderSupport(); renderResults();
+            if (!document.getElementById('profileSelectModal').classList.contains('hidden')) renderProfileSelectGrid();
           } else {
             const cp = state.activePlayerId;
             const rawInit = initialSnap.data();
-            state = Object.assign(getDefaultData(), rawInit);
+            state = Object.assign(getDefaultData(activeTeamId), rawInit);
             state.activePlayerId = cp;
             const beforeCount = (state.chatMessages || []).length;
             const cleaned = pruneOldChatMessages(state.chatMessages);
             if (cleaned.length !== beforeCount) {
               state.chatMessages = cleaned;
-              updateDoc(teamDocRef, { chatMessages: cleaned }).catch(() => {});
+              updateDoc(refAtStart, { chatMessages: cleaned }).catch(() => {});
             }
             prevSnapshotData = JSON.parse(JSON.stringify(state));
             firestoreReady = true;
             syncBgMusicSource(state.bgMusicUrl, false);
-            renderPlayerBadge(); renderDashboard(); renderCalendar(); applyAdminPermissions(); renderChat(); renderSupport();
+            renderPlayerBadge(); renderDashboard(); renderCalendar(); applyAdminPermissions(); renderChat(); renderSupport(); renderResults();
             updateChatUnreadBadge();
             if (!document.getElementById('profileSelectModal').classList.contains('hidden')) renderProfileSelectGrid();
             else startChatCatchupIfReady();
@@ -6184,10 +6335,11 @@
           setSyncStatus('error');
         }
 
-        onSnapshot(teamDocRef, (snap) => {
-          if (!snap.exists()) return;
+        if (typeof unsubscribeTeamSnapshot === 'function') unsubscribeTeamSnapshot();
+        unsubscribeTeamSnapshot = onSnapshot(refAtStart, (snap) => {
+          if (refAtStart !== teamDocRef || !snap.exists()) return;
           const cp = state.activePlayerId;
-          const nextData = Object.assign(getDefaultData(), snap.data());
+          const nextData = Object.assign(getDefaultData(activeTeamId), snap.data());
           processLiveFirestoreAlerts(prevSnapshotData, nextData);
           prevSnapshotData = JSON.parse(JSON.stringify(nextData));
           state = nextData;
