@@ -35,15 +35,61 @@
   </script>
   <style>
     * { -webkit-tap-highlight-color: transparent; }
+    :root {
+      --team-glow-1: rgba(255, 42, 75, 0.16);
+      --team-glow-2: rgba(255, 184, 0, 0.10);
+      --team-border: rgba(255, 42, 75, 0.28);
+    }
+    html[data-team-theme="os"] {
+      --team-glow-1: rgba(0, 212, 255, 0.16);
+      --team-glow-2: rgba(59, 130, 246, 0.12);
+      --team-border: rgba(56, 189, 248, 0.32);
+    }
     body {
-      background-color: #090A0F;
-      background-image: radial-gradient(ellipse 80% 45% at 50% -10%, rgba(255, 42, 75, 0.12), transparent 70%);
-      background-attachment: fixed;
+      background-color: #08090E;
       color: #F8FAFC;
       font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
       overscroll-behavior-y: none;
       -webkit-font-smoothing: antialiased;
+      position: relative;
     }
+    /* GPU-Accelerated Subtle Cyber Grid + Team-Themed Ambient Halo */
+    .esport-bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .esport-bg-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 36px 36px;
+      mask-image: radial-gradient(ellipse 85% 65% at 50% 15%, black 30%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 85% 65% at 50% 15%, black 30%, transparent 100%);
+    }
+    .esport-bg-halo {
+      position: absolute;
+      top: -18%;
+      left: 50%;
+      width: 110vw;
+      max-width: 1100px;
+      height: 440px;
+      transform: translate3d(-50%, 0, 0);
+      background:
+        radial-gradient(ellipse 65% 55% at 38% 35%, var(--team-glow-1), transparent 72%),
+        radial-gradient(ellipse 55% 50% at 68% 45%, var(--team-glow-2), transparent 75%);
+      animation: haloBreath 7s ease-in-out infinite alternate;
+      will-change: transform, opacity;
+    }
+    @keyframes haloBreath {
+      0% { opacity: 0.72; transform: translate3d(-50%, 0, 0) scale(1); }
+      100% { opacity: 1; transform: translate3d(-50%, 8px, 0) scale(1.04); }
+    }
+    html.light-mode .esport-bg-layer { opacity: 0.35; }
     .font-esport {
       font-family: 'Barlow Condensed', system-ui, sans-serif;
       letter-spacing: 0.03em;
@@ -55,15 +101,18 @@
       font-variant-numeric: tabular-nums;
     }
     .hud-card {
-      background: #11131A;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 10px;
-      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.28);
+      background: linear-gradient(165deg, rgba(21, 24, 34, 0.94) 0%, rgba(14, 16, 24, 0.96) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-top-color: rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      box-shadow: 0 10px 32px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      transition: border-color 0.25s cubic-bezier(0.22, 1, 0.36, 1), transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .hud-inner {
-      background: #161923;
-      border: 1px solid rgba(255, 255, 255, 0.07);
-      border-radius: 8px;
+      background: rgba(22, 26, 37, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.075);
+      border-radius: 9px;
+      transition: border-color 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
     }
     .topbar-glass {
       background: rgba(9, 10, 15, 0.84);
@@ -77,14 +126,55 @@
       -webkit-backdrop-filter: blur(12px);
       border-top: 1px solid rgba(255, 255, 255, 0.08);
     }
-    .cta-glow { box-shadow: 0 0 24px rgba(255, 42, 75, 0.32); }
-    .tab-panel { display: none; animation: fadeIn 0.18s ease-out; }
-    .tab-panel.active { display: block; }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
+    .cta-glow {
+      box-shadow: 0 0 24px rgba(255, 42, 75, 0.34);
+      position: relative;
+      overflow: hidden;
     }
-    button:not(:disabled):active { transform: scale(0.98); }
+    .cta-glow::after,
+    .btn-sheen::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.16) 50%, transparent 75%);
+      transform: translate3d(-120%, 0, 0);
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+    .cta-glow:hover::after,
+    .cta-glow:active::after,
+    .btn-sheen:hover::after,
+    .btn-sheen:active::after {
+      transform: translate3d(120%, 0, 0);
+    }
+    .btn-sheen { position: relative; overflow: hidden; }
+    .cta-active-pulse {
+      animation: activeBtnPulse 2.2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+      will-change: transform, opacity;
+    }
+    @keyframes activeBtnPulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.015); opacity: 0.92; }
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active {
+      display: block;
+      animation: slideFadeIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    details.compact-acc[open] > *:not(summary) {
+      animation: slideFadeIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes slideFadeIn {
+      from { opacity: 0; transform: translate3d(0, 8px, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    .squad-fill-bar {
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-origin: left center;
+      will-change: transform;
+    }
+    button:not(:disabled) { transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease; }
+    button:not(:disabled):active { transform: scale(0.97); }
 
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #090A0F; }
@@ -170,6 +260,11 @@
   </style>
 </head>
 <body class="min-h-screen pb-24 md:pb-10">
+  <!-- SUBTLE GPU-ACCELERATED ESPORTS BACKGROUND -->
+  <div class="esport-bg-layer" aria-hidden="true">
+    <div class="esport-bg-grid"></div>
+    <div class="esport-bg-halo"></div>
+  </div>
 
   <!-- STICKY 2-ROW OPAQUE HEADER (MOBILE-FIRST, ZERO OVERFLOW) -->
   <header id="appHeader" class="topbar-solid sticky top-0 inset-x-0 z-50">
@@ -289,17 +384,20 @@
       <button type="button" id="returnHomeTeamBtn" class="px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-black font-extrabold text-[11px] uppercase tracking-wider transition">↩️ Revenir sur ma team</button>
     </div>
 
-    <!-- PWA MOBILE INSTALL BANNER -->
+    <!-- PWA MOBILE INSTALL & ANDROID APK BANNER -->
     <div id="pwaInstallBanner" class="hidden mb-5 hud-card p-3.5 border-accent/40 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-lg bg-accent text-white font-esport text-xl font-extrabold flex items-center justify-center shrink-0">IT</div>
+        <div class="w-9 h-9 rounded-lg bg-accent text-white font-esport text-xl font-extrabold flex items-center justify-center shrink-0">GU</div>
         <div>
-          <div class="text-xs font-extrabold text-white">📲 Installer l'app ITREIGN sur ton écran d'accueil</div>
-          <div id="pwaInstallHint" class="text-[11px] text-slate-400">Accès plein écran rapide, sans barre navigateur.</div>
+          <div class="text-xs font-extrabold text-white">📲 Installer l'App Gasy Unity / Télécharger l'APK</div>
+          <div id="pwaInstallHint" class="text-[11px] text-slate-400">Accès plein écran rapide via PWA ou application Android officielle (.apk).</div>
         </div>
       </div>
-      <div class="flex items-center gap-2 ml-auto">
-        <button type="button" id="pwaInstallBtn" class="px-3.5 py-1.5 rounded-lg bg-accent hover:bg-red-500 text-white font-bold text-xs uppercase tracking-wider transition">Installer</button>
+      <div class="flex flex-wrap items-center gap-2 ml-auto">
+        <button type="button" id="pwaInstallBtn" class="btn-sheen px-3.5 py-1.5 rounded-lg bg-accent hover:bg-red-500 text-white font-bold text-xs uppercase tracking-wider transition">📲 Installer l'App</button>
+        <a id="apkDownloadBannerBtn" href="https://COLLE_TON_LIEN_DIRECT_APK_ICI" download target="_blank" rel="noopener noreferrer" class="apk-download-link btn-sheen px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase tracking-wider transition flex items-center gap-1.5">
+          📥 Télécharger l'APK Android
+        </a>
         <button type="button" id="pwaDismissBtn" class="text-slate-400 hover:text-white text-sm font-bold px-2 py-1" title="Fermer">✕</button>
       </div>
     </div>
@@ -420,6 +518,9 @@
           <div class="lg:col-span-5 hud-inner p-5 text-center lg:text-left space-y-2">
             <div class="font-mono text-[11px] font-semibold uppercase tracking-widest text-slate-400" id="countdownPhaseLabel">Début du scrim dans</div>
             <div class="font-mono text-5xl xl:text-6xl font-bold text-white tabular-nums tracking-tight leading-none" id="countdownDigits">00:00:00</div>
+            <div id="countdownNoScrimNote" class="hidden mt-2 rounded-lg bg-white/5 border border-white/10 px-3 py-1.5 text-xs font-bold text-slate-300">
+              🚫 Pas de scrim — Revenez demain
+            </div>
             <div id="h5RoomAlertBanner" class="hidden mt-2 rounded-lg bg-accent/15 border border-accent/60 px-3 py-1.5 text-[11px] font-bold text-red-200 animate-pulse">
               ⚠️ PLUS QUE 5 MINUTES — Toute l'équipe doit être en salle maintenant !
             </div>
@@ -472,14 +573,19 @@
         <div id="liveStreamBox" class="hidden mt-4 pt-4 border-t border-white/10 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-accent animate-pulse"></span>
-              <span class="font-esport text-xl md:text-2xl font-extrabold text-white leading-none tracking-wide">📺 LIEN DU LIVE <span class="text-slate-400 text-base font-normal">(YouTube / Facebook / TikTok)</span></span>
+              <span id="liveStreamDot" class="w-2 h-2 rounded-full bg-accent animate-pulse"></span>
+              <span id="liveStreamHeading" class="font-esport text-xl md:text-2xl font-extrabold text-white leading-none tracking-wide">📺 LIEN DU LIVE <span class="text-slate-400 text-base font-normal">(YouTube / Facebook / TikTok)</span></span>
             </div>
             <span id="liveStreamMeta" class="font-mono text-[10px] text-slate-400">Modifiable par tous les membres</span>
           </div>
 
+          <div id="liveStreamDisabledNotice" class="hidden rounded-lg bg-white/5 border border-white/10 px-3.5 py-2.5 flex items-center gap-2 text-xs font-bold text-slate-400">
+            <span class="text-base">🚫 ✖️</span>
+            <span>Aucun live prévu (Pas de scrim)</span>
+          </div>
+
           <div id="liveStreamActiveActions" class="hidden flex flex-wrap items-center gap-2">
-            <a id="watchLiveBtn" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 min-w-[180px] py-2.5 px-4 rounded-xl bg-accent hover:bg-red-500 text-white font-esport text-xl font-extrabold tracking-wider cta-glow transition flex items-center justify-center gap-2">
+            <a id="watchLiveBtn" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 min-w-[180px] py-2.5 px-4 rounded-xl bg-accent hover:bg-red-500 text-white font-esport text-xl font-extrabold tracking-wider cta-glow cta-active-pulse transition flex items-center justify-center gap-2">
               🔴 REGARDER LE LIVE
             </a>
             <button type="button" id="copyLiveUrlBtn" class="px-4 py-2.5 rounded-xl bg-hudpanel hover:bg-white/10 border border-white/15 text-slate-200 font-bold text-xs uppercase tracking-wider transition flex items-center justify-center gap-1.5">
@@ -489,7 +595,7 @@
 
           <form id="liveStreamForm" class="flex flex-col sm:flex-row gap-2">
             <input type="text" id="liveStreamUrlInput" placeholder="Coller le lien du live ici (laisser vide s'il n'y a pas de live)..." class="flex-1 bg-hudpanel border border-white/15 rounded-lg px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-accent" />
-            <button type="submit" id="saveLiveUrlBtn" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase tracking-wider transition shrink-0">
+            <button type="submit" id="saveLiveUrlBtn" class="btn-sheen px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase tracking-wider transition shrink-0">
               💾 Enregistrer
             </button>
           </form>
@@ -498,12 +604,17 @@
 
       <!-- Line-up of the Day -->
       <div class="hud-card p-5 md:p-6">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
             <h2 class="font-esport text-3xl font-extrabold text-white leading-none">JOUEURS DU JOUR <span class="text-slate-400 text-xl" id="lineupSlotLabel">(15h00)</span></h2>
             <p class="text-xs text-slate-400 mt-1">4 titulaires maximum + remplaçants en réserve</p>
           </div>
           <span id="lineupStatusBadge" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wider"></span>
+        </div>
+
+        <!-- Animated 4/4 Squad Progress Bar -->
+        <div class="h-1.5 w-full rounded-full bg-white/10 overflow-hidden mb-4">
+          <div id="squadFillBar" class="squad-fill-bar h-full w-full bg-accent rounded-full" style="transform: scaleX(0);"></div>
         </div>
 
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4" id="startersGrid"></div>
@@ -674,6 +785,33 @@
         </div>
 
         <div id="appGuideCards" class="space-y-2">
+          <!-- Rubrique Application Mobile (PWA + APK Android) -->
+          <details class="hud-inner p-3.5 border-l-2 border-emerald-400 compact-acc">
+            <summary class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="acc-chevron text-emerald-400 text-xs font-bold">▸</span>
+                <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono text-[10px] font-extrabold shrink-0">MOBILE</span>
+                <h3 class="font-esport text-lg md:text-xl font-extrabold text-white leading-none truncate">📱 Application Mobile (PWA ou APK Android)</h3>
+              </div>
+            </summary>
+            <div class="mt-3 space-y-2.5 text-xs text-slate-300 leading-relaxed">
+              <p>Tu peux choisir l'une des deux méthodes pour utiliser l'application en plein écran sur ton téléphone :</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div class="rounded-lg bg-hudpanel/70 border border-white/10 p-3 space-y-1">
+                  <div class="font-bold text-white">📲 Option 1 : Installation rapide (PWA Chrome / Safari)</div>
+                  <div>Aucune installation de fichier requise. Ouvre le lien dans <strong>Chrome</strong> (Android) ou <strong>Safari</strong> (iPhone), puis clique sur <strong>📲 Installer l'App</strong> ou <em>Ajouter à l'écran d'accueil</em>.</div>
+                </div>
+                <div class="rounded-lg bg-hudpanel/70 border border-emerald-500/30 p-3 space-y-2">
+                  <div class="font-bold text-emerald-300">📥 Option 2 : APK Android Officiel (.apk)</div>
+                  <div>Télécharge et installe directement l'application Android officielle sur ton téléphone :</div>
+                  <a href="https://COLLE_TON_LIEN_DIRECT_APK_ICI" download target="_blank" rel="noopener noreferrer" class="apk-download-link inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px] uppercase tracking-wider transition">
+                    📥 Télécharger l'APK Android
+                  </a>
+                </div>
+              </div>
+            </div>
+          </details>
+
           <!-- Étape 1 -->
           <details class="hud-inner p-3.5 border-l-2 border-sky-400 compact-acc">
             <summary class="flex items-center justify-between gap-2">
@@ -2006,6 +2144,8 @@
     const TEAM_STORAGE_KEY = 'ggu_selected_team';
     const HOME_TEAM_KEY = 'ggu_home_team';
     const HOME_PLAYER_KEY = 'ggu_home_player';
+    // 👇 Remplace cette URL par le lien direct de ton fichier .apk officiel :
+    const OFFICIAL_APK_URL = 'https://COLLE_TON_LIEN_DIRECT_APK_ICI';
     const DEFAULT_GUILD_TEAMS = [
       { id: 'itreign', name: 'TEAM IT REIGN', icon: '🛡️', messengerUrl: '' },
       { id: 'os',      name: 'TEAM OS',       icon: '⚔️', messengerUrl: '' }
@@ -3097,13 +3237,44 @@
       }
 
       // PWA Install Banner Logic (Android beforeinstallprompt + iOS Safari guide)
+      function isRunningInsideInstalledApp() {
+        const isPwaStandalone = window.matchMedia('(display-mode: standalone)').matches
+          || window.matchMedia('(display-mode: fullscreen)').matches
+          || window.matchMedia('(display-mode: minimal-ui)').matches
+          || window.navigator.standalone === true;
+        const ua = navigator.userAgent || '';
+        const isAndroidWebView = /\bwv\b|; wv\)/i.test(ua) || (document.referrer || '').startsWith('android-app://');
+        return isPwaStandalone || isAndroidWebView;
+      }
+
       function initPwaBanner() {
-        const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-        if (isStandalone || localStorage.getItem(PWA_DISMISS_KEY) === 'true') return;
+        document.querySelectorAll('.apk-download-link').forEach((link) => {
+          link.href = OFFICIAL_APK_URL;
+          link.addEventListener('click', (e) => {
+            if (!OFFICIAL_APK_URL || OFFICIAL_APK_URL.includes('COLLE_TON_LIEN_DIRECT_APK_ICI')) {
+              e.preventDefault();
+              sfx.error();
+              toast('⚙️ Remplace OFFICIAL_APK_URL dans index.html par ton lien direct .apk');
+            } else {
+              sfx.click();
+            }
+          });
+        });
 
         const banner = document.getElementById('pwaInstallBanner');
         const hint = document.getElementById('pwaInstallHint');
         const btn = document.getElementById('pwaInstallBtn');
+        const apkBtn = document.getElementById('apkDownloadBannerBtn');
+
+        // Masquage automatique si déjà dans la PWA installée ou dans le WebView de l'APK Android officiel
+        if (isRunningInsideInstalledApp()) {
+          if (banner) banner.classList.add('hidden');
+          if (btn) btn.classList.add('hidden');
+          if (apkBtn) apkBtn.classList.add('hidden');
+          return;
+        }
+        if (localStorage.getItem(PWA_DISMISS_KEY) === 'true') return;
+
         const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
         const isMobile = /android|iphone|ipad|ipod/i.test(navigator.userAgent);
 
@@ -3116,6 +3287,7 @@
         if (isIos) {
           hint.textContent = 'Sur iPhone : appuie sur Partager (⎋) puis « Sur l\'écran d\'accueil ».';
           btn.textContent = 'Comment ?';
+          if (apkBtn) apkBtn.classList.add('hidden');
           banner.classList.remove('hidden');
         } else if (isMobile) {
           banner.classList.remove('hidden');
@@ -3812,6 +3984,7 @@
 
       function updateTeamSwitcherUI() {
         const team = getActiveTeam();
+        document.documentElement.dataset.teamTheme = team.id === 'os' ? 'os' : 'itreign';
         const subEl = document.getElementById('topActiveTeamSub');
         if (subEl) subEl.textContent = `${team.emoji} ${team.label}`;
         const docBadge = document.getElementById('activeTeamDocBadge');
@@ -3994,16 +4167,43 @@
         return 'https://' + u;
       }
 
+      function formatNoScrimText(reason) {
+        const r = String(reason || '').trim();
+        if (!r || r.toLowerCase() === 'pas de scrim') return '❌ Pas de scrim';
+        return `❌ Pas de scrim — Raison : ${r}`;
+      }
+
       function renderLiveStreamBox() {
         const box = document.getElementById('liveStreamBox');
         if (!box) return;
         const info = getUpcomingSlotInfo();
         const slot = getSlots()[info.slotKey];
         const cancelState = getScrimCancelState(info.day, info.slotKey, info.isTomorrow);
+
+        const dotEl = document.getElementById('liveStreamDot');
+        const headEl = document.getElementById('liveStreamHeading');
+        const disNotice = document.getElementById('liveStreamDisabledNotice');
+        const actionsEl = document.getElementById('liveStreamActiveActions');
+        const watchBtn = document.getElementById('watchLiveBtn');
+        const metaEl = document.getElementById('liveStreamMeta');
+        const inputEl = document.getElementById('liveStreamUrlInput');
+        const formEl = document.getElementById('liveStreamForm');
+
         if (cancelState.isCancelled) {
-          box.classList.add('hidden');
+          box.classList.remove('hidden');
+          if (dotEl) dotEl.classList.add('hidden');
+          if (headEl) headEl.innerHTML = '✖️ <span class="text-slate-400">LIEN DU STREAM</span>';
+          if (metaEl) metaEl.textContent = 'Désactivé';
+          if (disNotice) disNotice.classList.remove('hidden');
+          if (actionsEl) actionsEl.classList.add('hidden');
+          if (formEl) formEl.classList.add('hidden');
           return;
         }
+
+        if (dotEl) dotEl.classList.remove('hidden');
+        if (headEl) headEl.innerHTML = '📺 LIEN DU LIVE <span class="text-slate-400 text-base font-normal">(YouTube / Facebook / TikTok)</span>';
+        if (disNotice) disNotice.classList.add('hidden');
+
         const liveData = getSlotLiveStreamData(info.slotKey);
         const now = new Date();
         const isToday = !info.isTomorrow && info.day === getTodayDayName();
@@ -4015,12 +4215,6 @@
 
         box.classList.toggle('hidden', !shouldShow);
         if (!shouldShow) return;
-
-        const actionsEl = document.getElementById('liveStreamActiveActions');
-        const watchBtn = document.getElementById('watchLiveBtn');
-        const metaEl = document.getElementById('liveStreamMeta');
-        const inputEl = document.getElementById('liveStreamUrlInput');
-        const formEl = document.getElementById('liveStreamForm');
 
         if (actionsEl) actionsEl.classList.toggle('hidden', !liveData.liveUrl);
         if (watchBtn && liveData.liveUrl) {
@@ -4088,7 +4282,7 @@
               : `👁️ Mode consultation — Tu es inscrit dans ${getHomeTeam().label} (inscriptions désactivées ici)`;
           } else if (cancelState.isCancelled) {
             lockBanner.className = 'rounded-lg px-3 py-2 text-xs font-bold leading-snug border border-accent/60 bg-accent/15 text-red-200';
-            lockBanner.textContent = `🚫 Pas de scrim sur ${slot.serverName} — Inscriptions verrouillées`;
+            lockBanner.textContent = formatNoScrimText(cancelState.reason);
           } else if (presenceClosed) {
             lockBanner.className = 'rounded-lg px-3 py-2 text-xs font-bold leading-snug border border-accent/60 bg-accent/15 text-red-200 flex items-center justify-between gap-2';
             lockBanner.innerHTML = `<span>🔒 Check-in clôturé (Reg + 15 min dépassé) — Les inscriptions et modifications d'effectif sont fermées.</span>${isAdmin ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] shrink-0">🛡️ Admin</span>' : ''}`;
@@ -4127,7 +4321,7 @@
                 pBox.className = 'rounded-xl p-3 border-2 border-emerald-400 bg-emerald-500/15 space-y-2';
                 pBox.innerHTML = `
                   <div class="text-xs font-bold text-emerald-200">🎯 Fenêtre de Check-in OUVERTE (${slot.regShort} → ${slot.regEndShort})</div>
-                  <button type="button" id="doPresenceCheckinBtn" class="w-full py-2.5 px-4 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black font-esport text-xl font-extrabold tracking-wider transition flex items-center justify-center gap-2">
+                  <button type="button" id="doPresenceCheckinBtn" class="btn-sheen cta-active-pulse w-full py-2.5 px-4 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black font-esport text-xl font-extrabold tracking-wider transition flex items-center justify-center gap-2">
                     ✅ FAIRE MON CHECK-IN PRÉSENCE
                   </button>`;
                 document.getElementById('doPresenceCheckinBtn')?.addEventListener('click', () => {
@@ -4195,11 +4389,11 @@
           tagEl.className = 'font-mono text-[10px] font-bold uppercase tracking-widest text-accent';
           tagEl.textContent = `PAS DE SCRIM • ${info.day.toUpperCase()} ${slot.short}`;
           titleEl.className = 'font-esport text-2xl md:text-3xl font-extrabold text-white leading-tight tracking-wide';
-          titleEl.textContent = `🚫 Pas de scrim sur ${slot.serverName} (${cancelState.reason})`;
+          titleEl.textContent = formatNoScrimText(cancelState.reason);
           subEl.className = 'text-xs font-semibold text-red-200 mt-1';
           subEl.textContent = cancelState.details
             ? `⚖️ ${cancelState.details}`
-            : 'Aucun match prévu sur cette session.';
+            : '🚫 Pas de scrim — Revenez demain';
           return;
         }
 
@@ -4315,6 +4509,13 @@
           banNoteEl.classList.toggle('hidden', !bn);
         }
         document.getElementById('lineupSlotLabel').textContent = `(${info.day} • ${slot.short})`;
+
+        const fillBar = document.getElementById('squadFillBar');
+        if (fillBar) {
+          const ratio = cancelState.isCancelled ? 0 : Math.min(1, lineup.starters.length / 4);
+          fillBar.style.transform = `scaleX(${ratio})`;
+          fillBar.className = `squad-fill-bar h-full w-full rounded-full ${ratio >= 1 ? 'bg-emerald-500' : (ratio >= 0.5 ? 'bg-amberpro' : 'bg-accent')}`;
+        }
 
         const badge = document.getElementById('lineupStatusBadge');
         if (cancelState.isCancelled) {
@@ -4705,24 +4906,35 @@
 
         const digitsEl = document.getElementById('countdownDigits'), phaseEl = document.getElementById('countdownPhaseLabel');
         const h5Banner = document.getElementById('h5RoomAlertBanner');
+        const noScrimNote = document.getElementById('countdownNoScrimNote');
+        const cancelState = getScrimCancelState(info.day, info.slotKey, info.isTomorrow);
         if (h5Banner) h5Banner.classList.add('hidden');
 
-        if (diffMs <= 0 && diffMs > -90 * 60 * 1000) {
-          digitsEl.textContent = 'LIVE'; digitsEl.classList.add('text-accent');
-          phaseEl.textContent = '🔥 Scrim en cours !';
+        if (cancelState.isCancelled) {
+          digitsEl.textContent = '🚫 PAS DE SCRIM';
+          digitsEl.className = 'font-esport text-3xl xl:text-4xl font-extrabold text-slate-300 tracking-wider leading-none';
+          phaseEl.textContent = formatNoScrimText(cancelState.reason);
+          if (noScrimNote) noScrimNote.classList.remove('hidden');
         } else {
-          digitsEl.classList.remove('text-accent');
-          const safe = diffMs < 0 ? diffMs + 86400000 : diffMs;
-          const h = Math.floor(safe / 3600000), m = Math.floor((safe % 3600000) / 60000), s = Math.floor((safe % 60000) / 1000);
-          digitsEl.textContent = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-          if (now >= roomT && now < target) {
-            phaseEl.textContent = '⚠️ PLUS QUE 5 MIN — EN SALLE !';
-            if (h5Banner) h5Banner.classList.remove('hidden');
-          } else if (now >= lobbyT && now < roomT) {
-            phaseEl.textContent = '🔑 CODES DU LOBBY DISPONIBLES !';
-          } else if (now >= checkinT && now < lobbyT) {
-            phaseEl.textContent = '🔒 INSCRIPTIONS VERROUILLÉES';
-          } else phaseEl.textContent = `Début du scrim (${slot.short}) dans`;
+          if (noScrimNote) noScrimNote.classList.add('hidden');
+          digitsEl.className = 'font-mono text-5xl xl:text-6xl font-bold text-white tabular-nums tracking-tight leading-none';
+          if (diffMs <= 0 && diffMs > -90 * 60 * 1000) {
+            digitsEl.textContent = 'LIVE'; digitsEl.classList.add('text-accent');
+            phaseEl.textContent = '🔥 Scrim en cours !';
+          } else {
+            digitsEl.classList.remove('text-accent');
+            const safe = diffMs < 0 ? diffMs + 86400000 : diffMs;
+            const h = Math.floor(safe / 3600000), m = Math.floor((safe % 3600000) / 60000), s = Math.floor((safe % 60000) / 1000);
+            digitsEl.textContent = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+            if (now >= roomT && now < target) {
+              phaseEl.textContent = '⚠️ PLUS QUE 5 MIN — EN SALLE !';
+              if (h5Banner) h5Banner.classList.remove('hidden');
+            } else if (now >= lobbyT && now < roomT) {
+              phaseEl.textContent = '🔑 CODES DU LOBBY DISPONIBLES !';
+            } else if (now >= checkinT && now < lobbyT) {
+              phaseEl.textContent = '🔒 INSCRIPTIONS VERROUILLÉES';
+            } else phaseEl.textContent = `Début du scrim (${slot.short}) dans`;
+          }
         }
         updateCancelButtonState();
         renderLiveStreamBox();
