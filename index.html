@@ -4302,10 +4302,29 @@
         return 'https://' + u;
       }
 
+      function getTodayScrimSummary() {
+        const todayName = getTodayDayName();
+        const activeKeys = getActiveSlotKeys();
+        let hadActiveScrim = false;
+        let lastCancelReason = '';
+        activeKeys.forEach((k) => {
+          const cs = getScrimCancelState(todayName, k, false);
+          if (!cs.isCancelled) hadActiveScrim = true;
+          else if (cs.reason) lastCancelReason = cs.reason;
+        });
+        return { hadActiveScrim, lastCancelReason };
+      }
+
+      function formatNoScrimTodayText(reason) {
+        const r = String(reason || '').trim();
+        if (!r || r.toLowerCase() === 'pas de scrim') return '🚫 Pas de scrim aujourd\'hui';
+        return `🚫 Pas de scrim aujourd'hui — Raison : ${r}`;
+      }
+
       function formatNoScrimText(reason) {
         const r = String(reason || '').trim();
-        if (!r || r.toLowerCase() === 'pas de scrim') return '❌ Pas de scrim';
-        return `❌ Pas de scrim — Raison : ${r}`;
+        if (!r || r.toLowerCase() === 'pas de scrim') return '🚫 Pas de scrim';
+        return `🚫 Pas de scrim — Raison : ${r}`;
       }
 
       function renderLiveStreamBox() {
@@ -4416,9 +4435,19 @@
           } else if (lockedRaw) {
             lockBanner.className = 'rounded-lg px-3 py-2 text-xs font-bold leading-snug border border-accent/60 bg-accent/15 text-red-200 flex items-center justify-between gap-2';
             lockBanner.innerHTML = `<span>🔒 Inscriptions verrouillées à ${slot.checkin} (40 min après la registration)</span>${isAdmin ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px]">🛡️ Admin</span>' : ''}`;
+          } else if (info.isTomorrow) {
+            const todaySum = getTodayScrimSummary();
+            if (todaySum.hadActiveScrim) {
+              lockBanner.className = 'rounded-lg px-3 py-2 text-xs font-bold leading-snug border border-emerald-500/45 bg-emerald-500/15 text-emerald-200 flex flex-wrap items-center justify-between gap-2';
+              lockBanner.innerHTML = `<span>✅ Scrim terminé — Vous pouvez regarder les résultats dans l'onglet Résultats</span><button type="button" class="goto-results-quick-btn px-2.5 py-1 rounded-md bg-emerald-500 hover:bg-emerald-400 text-black font-extrabold text-[10px] uppercase tracking-wider transition shrink-0">📊 Voir les Résultats</button>`;
+              lockBanner.querySelector('.goto-results-quick-btn')?.addEventListener('click', () => { sfx.click(); switchTab('results'); });
+            } else {
+              lockBanner.className = 'rounded-lg px-3 py-2 text-xs font-bold leading-snug border border-accent/45 bg-accent/10 text-red-200';
+              lockBanner.textContent = formatNoScrimTodayText(todaySum.lastCancelReason);
+            }
           } else {
-            lockBanner.className = 'rounded-lg px-3 py-2 text-[11px] font-semibold leading-snug border border-amberpro/35 bg-amberpro/10 text-amberpro';
-            lockBanner.textContent = `⏳ Fin des inscriptions à ${slot.checkin} (40 min après la registration)`;
+            lockBanner.className = 'rounded-lg px-3 py-2 text-xs font-bold leading-snug border border-emerald-500/40 bg-emerald-500/10 text-emerald-300';
+            lockBanner.textContent = '📝 Inscriptions ouvertes';
           }
         }
 
@@ -5045,11 +5074,30 @@
           digitsEl.textContent = '🚫 PAS DE SCRIM';
           digitsEl.className = 'font-esport text-3xl xl:text-4xl font-extrabold text-slate-300 tracking-wider leading-none';
           phaseEl.textContent = formatNoScrimText(cancelState.reason);
-          if (noScrimNote) noScrimNote.classList.remove('hidden');
+          if (noScrimNote) {
+            noScrimNote.className = 'mt-2 rounded-lg bg-accent/15 border border-accent/45 px-3 py-1.5 text-xs font-bold text-red-200';
+            noScrimNote.textContent = formatNoScrimText(cancelState.reason);
+            noScrimNote.classList.remove('hidden');
+          }
         } else {
-          if (noScrimNote) noScrimNote.classList.add('hidden');
+          if (noScrimNote) {
+            if (info.isTomorrow) {
+              const todaySum = getTodayScrimSummary();
+              if (todaySum.hadActiveScrim) {
+                noScrimNote.className = 'mt-2 rounded-lg bg-emerald-500/15 border border-emerald-500/45 px-3 py-2 text-xs font-bold text-emerald-200 flex flex-wrap items-center justify-between gap-2';
+                noScrimNote.innerHTML = `<span>✅ Scrim terminé — Vous pouvez regarder les résultats dans l'onglet Résultats</span><button type="button" class="goto-results-quick-btn px-2.5 py-1 rounded-md bg-emerald-500 hover:bg-emerald-400 text-black font-extrabold text-[10px] uppercase tracking-wider transition shrink-0">📊 Voir les Résultats</button>`;
+                noScrimNote.querySelector('.goto-results-quick-btn')?.addEventListener('click', () => { sfx.click(); switchTab('results'); });
+              } else {
+                noScrimNote.className = 'mt-2 rounded-lg bg-accent/15 border border-accent/45 px-3 py-1.5 text-xs font-bold text-red-200';
+                noScrimNote.textContent = formatNoScrimTodayText(todaySum.lastCancelReason);
+              }
+              noScrimNote.classList.remove('hidden');
+            } else {
+              noScrimNote.classList.add('hidden');
+            }
+          }
           digitsEl.className = 'font-mono text-5xl xl:text-6xl font-bold text-white tabular-nums tracking-tight leading-none';
-          if (diffMs <= 0 && diffMs > -liveDurationMs) {
+          if (!info.isTomorrow && diffMs <= 0 && diffMs > -liveDurationMs) {
             digitsEl.textContent = 'LIVE'; digitsEl.classList.add('text-accent');
             phaseEl.textContent = '🔥 Scrim en cours !';
           } else {
@@ -5057,14 +5105,18 @@
             const safe = diffMs < 0 ? diffMs + 86400000 : diffMs;
             const h = Math.floor(safe / 3600000), m = Math.floor((safe % 3600000) / 60000), s = Math.floor((safe % 60000) / 1000);
             digitsEl.textContent = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-            if (now >= roomT && now < target) {
+            if (!info.isTomorrow && now >= roomT && now < target) {
               phaseEl.textContent = '⚠️ PLUS QUE 5 MIN — EN SALLE !';
               if (h5Banner) h5Banner.classList.remove('hidden');
-            } else if (now >= lobbyT && now < roomT) {
+            } else if (!info.isTomorrow && now >= lobbyT && now < roomT) {
               phaseEl.textContent = '🔑 CODES DU LOBBY DISPONIBLES !';
-            } else if (now >= checkinT && now < lobbyT) {
-              phaseEl.textContent = '🔒 INSCRIPTIONS VERROUILLÉES';
-            } else phaseEl.textContent = `Début du scrim (${slot.short}) dans`;
+            } else if (!info.isTomorrow && (now >= checkinT || (state.requirePresenceCheckin && getPresenceCheckinPhase(info.day, info.slotKey, info.isTomorrow) === 'closed')) && now < lobbyT) {
+              phaseEl.textContent = '🔒 INSCRIPTIONS FERMÉES';
+            } else if (info.isTomorrow) {
+              phaseEl.textContent = `Prochain scrim (${info.day} ${slot.short}) dans`;
+            } else {
+              phaseEl.textContent = '📝 Inscriptions ouvertes';
+            }
           }
         }
         autoRolloverCompletedSlots();
