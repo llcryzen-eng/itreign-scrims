@@ -309,6 +309,10 @@
 
         <!-- Right: Always-Visible Player Badge + Mon MDP + Sound + Desktop Utility Icons -->
         <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+          <a id="headerApkBtnDesktop" href="https://github.com/llcryzen-eng/itreign-scrims/releases/download/v1.0/iTReign.Scrims.apk" download target="_blank" rel="noopener noreferrer" class="apk-download-link apk-hide-in-app hidden md:flex items-center gap-1.5 px-2.5 h-8 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/50 text-emerald-300 text-xs font-bold transition" title="Télécharger l'App Android (.apk)">
+            <span>📥</span><span class="hidden lg:inline">App Android (.apk)</span>
+          </a>
+
           <button type="button" id="openGuideBtn" class="hidden md:flex items-center gap-1.5 px-2.5 h-8 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-sky-300 text-xs font-bold transition" title="Guide d'utilisation de l'application">
             <span>📘</span><span class="hidden lg:inline">Guide</span>
           </button>
@@ -349,6 +353,7 @@
           <span>💬 Chat</span>
         </button>
         <span class="w-px h-4 bg-white/15"></span>
+        <a id="headerApkBtnMobile" href="https://github.com/llcryzen-eng/itreign-scrims/releases/download/v1.0/iTReign.Scrims.apk" download target="_blank" rel="noopener noreferrer" class="apk-download-link apk-hide-in-app px-2.5 py-1.5 rounded-lg bg-emerald-600/20 border border-emerald-500/50 text-emerald-300 text-[11px] font-bold">📥 Télécharger l'App Android (.apk)</a>
         <button type="button" id="openGuideBtnMobile" class="px-2.5 py-1.5 rounded-lg bg-sky-500/15 border border-sky-400/40 text-sky-300 text-[11px] font-bold">📘 Guide</button>
         <button type="button" id="openRegulationBtnMobile" class="px-2.5 py-1.5 rounded-lg bg-amberpro/15 border border-amberpro/40 text-amberpro text-[11px] font-bold">📜 Règlement</button>
         <div id="mobileAdminBox" class="flex items-center gap-1"></div>
@@ -395,8 +400,8 @@
       </div>
       <div class="flex flex-wrap items-center gap-2 ml-auto">
         <button type="button" id="pwaInstallBtn" class="btn-sheen px-3.5 py-1.5 rounded-lg bg-accent hover:bg-red-500 text-white font-bold text-xs uppercase tracking-wider transition">📲 Installer l'App</button>
-        <a id="apkDownloadBannerBtn" href="https://COLLE_TON_LIEN_DIRECT_APK_ICI" download target="_blank" rel="noopener noreferrer" class="apk-download-link btn-sheen px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase tracking-wider transition flex items-center gap-1.5">
-          📥 Télécharger l'APK Android
+        <a id="apkDownloadBannerBtn" href="https://github.com/llcryzen-eng/itreign-scrims/releases/download/v1.0/iTReign.Scrims.apk" download target="_blank" rel="noopener noreferrer" class="apk-download-link apk-hide-in-app btn-sheen px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase tracking-wider transition flex items-center gap-1.5">
+          📥 Télécharger l'App Android (.apk)
         </a>
         <button type="button" id="pwaDismissBtn" class="text-slate-400 hover:text-white text-sm font-bold px-2 py-1" title="Fermer">✕</button>
       </div>
@@ -804,8 +809,8 @@
                 <div class="rounded-lg bg-hudpanel/70 border border-emerald-500/30 p-3 space-y-2">
                   <div class="font-bold text-emerald-300">📥 Option 2 : APK Android Officiel (.apk)</div>
                   <div>Télécharge et installe directement l'application Android officielle sur ton téléphone :</div>
-                  <a href="https://COLLE_TON_LIEN_DIRECT_APK_ICI" download target="_blank" rel="noopener noreferrer" class="apk-download-link inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px] uppercase tracking-wider transition">
-                    📥 Télécharger l'APK Android
+                  <a href="https://github.com/llcryzen-eng/itreign-scrims/releases/download/v1.0/iTReign.Scrims.apk" download target="_blank" rel="noopener noreferrer" class="apk-download-link apk-hide-in-app inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px] uppercase tracking-wider transition">
+                    📥 Télécharger l'App Android (.apk)
                   </a>
                 </div>
               </div>
@@ -2145,7 +2150,7 @@
     const HOME_TEAM_KEY = 'ggu_home_team';
     const HOME_PLAYER_KEY = 'ggu_home_player';
     // 👇 Remplace cette URL par le lien direct de ton fichier .apk officiel :
-    const OFFICIAL_APK_URL = 'https://COLLE_TON_LIEN_DIRECT_APK_ICI';
+    const OFFICIAL_APK_URL = 'https://github.com/llcryzen-eng/itreign-scrims/releases/download/v1.0/iTReign.Scrims.apk';
     const DEFAULT_GUILD_TEAMS = [
       { id: 'itreign', name: 'TEAM IT REIGN', icon: '🛡️', messengerUrl: '' },
       { id: 'os',      name: 'TEAM OS',       icon: '⚔️', messengerUrl: '' }
@@ -3268,9 +3273,12 @@
 
         // Masquage automatique si déjà dans la PWA installée ou dans le WebView de l'APK Android officiel
         if (isRunningInsideInstalledApp()) {
-          if (banner) banner.classList.add('hidden');
-          if (btn) btn.classList.add('hidden');
-          if (apkBtn) apkBtn.classList.add('hidden');
+          if (banner) { banner.classList.add('hidden'); banner.style.display = 'none'; }
+          if (btn) { btn.classList.add('hidden'); btn.style.display = 'none'; }
+          document.querySelectorAll('.apk-hide-in-app').forEach((el) => {
+            el.classList.add('hidden');
+            el.style.display = 'none';
+          });
           return;
         }
         if (localStorage.getItem(PWA_DISMISS_KEY) === 'true') return;
