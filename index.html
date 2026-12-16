@@ -2194,8 +2194,10 @@
       return `${base}_${i}`;
     }
 
-    let homeTeamId = localStorage.getItem(HOME_TEAM_KEY) || '';
-    let homePlayerId = localStorage.getItem(HOME_PLAYER_KEY) || '';
+    localStorage.removeItem(HOME_TEAM_KEY);
+    localStorage.removeItem(HOME_PLAYER_KEY);
+    let homeTeamId = sessionStorage.getItem(HOME_TEAM_KEY) || '';
+    let homePlayerId = sessionStorage.getItem(HOME_PLAYER_KEY) || '';
     let activeTeamId = homeTeamId || localStorage.getItem(TEAM_STORAGE_KEY) || 'itreign';
     let teamDocRef = doc(db, "teams", activeTeamId);
     let unsubscribeTeamSnapshot = null;
@@ -3242,14 +3244,22 @@
       }
 
       // PWA Install Banner Logic (Android beforeinstallprompt + iOS Safari guide)
-      function isRunningInsideInstalledApp() {
-        const isPwaStandalone = window.matchMedia('(display-mode: standalone)').matches
+      function isRunningInsideNativeAndroidApk() {
+        const ua = navigator.userAgent || '';
+        const params = new URLSearchParams(window.location.search);
+        return /;\s*wv\)|\bwv\b/i.test(ua)
+          || (document.referrer || '').startsWith('android-app://')
+          || params.get('app') === 'android'
+          || params.get('native') === '1'
+          || typeof window.Android !== 'undefined'
+          || typeof window.AndroidBridge !== 'undefined';
+      }
+
+      function isRunningInsidePwa() {
+        return window.matchMedia('(display-mode: standalone)').matches
           || window.matchMedia('(display-mode: fullscreen)').matches
           || window.matchMedia('(display-mode: minimal-ui)').matches
           || window.navigator.standalone === true;
-        const ua = navigator.userAgent || '';
-        const isAndroidWebView = /\bwv\b|; wv\)/i.test(ua) || (document.referrer || '').startsWith('android-app://');
-        return isPwaStandalone || isAndroidWebView;
       }
 
       function initPwaBanner() {
@@ -3271,14 +3281,21 @@
         const btn = document.getElementById('pwaInstallBtn');
         const apkBtn = document.getElementById('apkDownloadBannerBtn');
 
-        // Masquage automatique si déjà dans la PWA installée ou dans le WebView de l'APK Android officiel
-        if (isRunningInsideInstalledApp()) {
+        // Masquage des boutons APK UNIQUEMENT dans l'application Android native (.apk / WebView Android)
+        if (isRunningInsideNativeAndroidApk()) {
           if (banner) { banner.classList.add('hidden'); banner.style.display = 'none'; }
           if (btn) { btn.classList.add('hidden'); btn.style.display = 'none'; }
           document.querySelectorAll('.apk-hide-in-app').forEach((el) => {
             el.classList.add('hidden');
             el.style.display = 'none';
           });
+          return;
+        }
+
+        // Dans la PWA installée : masque uniquement le bouton d'installation PWA, laisse le bouton APK visible !
+        if (isRunningInsidePwa()) {
+          if (banner) banner.classList.add('hidden');
+          if (btn) btn.classList.add('hidden');
           return;
         }
         if (localStorage.getItem(PWA_DISMISS_KEY) === 'true') return;
@@ -5943,8 +5960,8 @@
         isSpectator = false;
         homeTeamId = activeTeamId;
         homePlayerId = pid;
-        localStorage.setItem(HOME_TEAM_KEY, homeTeamId);
-        localStorage.setItem(HOME_PLAYER_KEY, homePlayerId);
+        sessionStorage.setItem(HOME_TEAM_KEY, homeTeamId);
+        sessionStorage.setItem(HOME_PLAYER_KEY, homePlayerId);
         localStorage.setItem(TEAM_STORAGE_KEY, activeTeamId);
         state.activePlayerId = pid;
         document.getElementById('profileSelectModal').classList.add('hidden');
