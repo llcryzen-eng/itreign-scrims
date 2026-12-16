@@ -3797,7 +3797,7 @@
 
         const isBanned = !!banInfo || srvSt.status === 'banned';
         const dc = (!isTomorrow && day === getTodayDayName()) ? srvSt.discordCheckin : { status: 'pending' };
-        const discordFailed = dc.status === 'failed' || srvSt.status === 'missed_checkin';
+        const discordFailed = (!isTomorrow && day === getTodayDayName()) && (dc.status === 'failed' || srvSt.status === 'missed_checkin');
         const manual = !isTomorrow && (srvSt.status === 'cancelled' || (onPrimary && !!(state.scrimCancelled && state.scrimCancelled[slotKey])));
         const pastH45 = isSlotCancelLocked(day, slotKey, isTomorrow);
         const autoIncomplete = pastH45 && lineup.starters.length < 4;
@@ -4321,6 +4321,49 @@
         return `🚫 Pas de scrim aujourd'hui — Raison : ${r}`;
       }
 
+      function findNextNonCancelledScrim() {
+        const now = new Date();
+        const todayName = getTodayDayName();
+        const todayIdx = DAYS.indexOf(todayName);
+        const slots = getSlots();
+        const activeKeys = getActiveSlotKeys();
+        const durMs = getScrimDurationMinutes() * 60000;
+
+        for (let dayOffset = 0; dayOffset <= 7; dayOffset++) {
+          const dName = DAYS[(todayIdx + dayOffset) % 7];
+          for (const k of activeKeys) {
+            const slot = slots[k];
+            if (!slot) continue;
+            const target = new Date(now);
+            target.setDate(target.getDate() + dayOffset);
+            target.setHours(slot.startH, slot.startM, 0, 0);
+            const endDt = new Date(target.getTime() + durMs);
+            if (dayOffset === 0 && now >= endDt) continue;
+            const cs = getScrimCancelState(dName, k, dayOffset > 0);
+            if (!cs.isCancelled && target > now) {
+              return { day: dName, slotKey: k, slot, target, dayOffset };
+            }
+          }
+        }
+        const fallbackKey = activeKeys[0] || 'evening';
+        const fallbackSlot = slots[fallbackKey];
+        const fallbackTarget = new Date(now);
+        fallbackTarget.setDate(fallbackTarget.getDate() + 1);
+        fallbackTarget.setHours(fallbackSlot.startH, fallbackSlot.startM, 0, 0);
+        return { day: DAYS[(todayIdx + 1) % 7], slotKey: fallbackKey, slot: fallbackSlot, target: fallbackTarget, dayOffset: 1 };
+      }
+
+      function formatCountdownDisplay(ms) {
+        const safe = Math.max(0, ms);
+        const totalSec = Math.floor(safe / 1000);
+        const days = Math.floor(totalSec / 86400);
+        const h = Math.floor((totalSec % 86400) / 3600);
+        const m = Math.floor((totalSec % 3600) / 60);
+        const s = totalSec % 60;
+        const hms = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        return days > 0 ? `${days}j ${hms}` : hms;
+      }
+
       function formatNoScrimText(reason) {
         const r = String(reason || '').trim();
         if (!r || r.toLowerCase() === 'pas de scrim') return '🚫 Pas de scrim';
@@ -4428,7 +4471,7 @@
               : `👁️ Mode consultation — Tu es inscrit dans ${getHomeTeam().label} (inscriptions désactivées ici)`;
           } else if (cancelState.isCancelled) {
             lockBanner.className = 'rounded-lg px-3 py-2 text-xs font-bold leading-snug border border-accent/60 bg-accent/15 text-red-200';
-            lockBanner.textContent = formatNoScrimText(cancelState.reason);
+            lockBanner.textContent = !info.isTomorrow ? formatNoScrimTodayText(cancelState.reason) : formatNoScrimText(cancelState.reason);
           } else if (presenceClosed) {
             lockBanner.className = 'rounded-lg px-3 py-2 text-xs font-bold leading-snug border border-accent/60 bg-accent/15 text-red-200 flex items-center justify-between gap-2';
             lockBanner.innerHTML = `<span>🔒 Check-in clôturé (Reg + 15 min dépassé) — Les inscriptions et modifications d'effectif sont fermées.</span>${isAdmin ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] shrink-0">🛡️ Admin</span>' : ''}`;
@@ -5071,12 +5114,15 @@
 
         const liveDurationMs = getScrimDurationMinutes() * 60 * 1000;
         if (cancelState.isCancelled) {
-          digitsEl.textContent = '🚫 PAS DE SCRIM';
-          digitsEl.className = 'font-esport text-3xl xl:text-4xl font-extrabold text-slate-300 tracking-wider leading-none';
-          phaseEl.textContent = formatNoScrimText(cancelState.reason);
+          // Même en cas de "Pas de scrim", garde le grand compte à rebours actif vers le prochain scrim non annulé
+          const nextScrim = findNextNonCancelledScrim();
+          const nextDiffMs = nextScrim.target - now;
+          digitsEl.className = 'font-mono text-4xl sm:text-5xl xl:text-6xl font-bold text-white tabular-nums tracking-tight leading-none';
+          digitsEl.textContent = formatCountdownDisplay(nextDiffMs);
+          phaseEl.textContent = `PROCHAIN SCRIM (${nextScrim.day.toUpperCase()} ${nextScrim.slot.short}) DANS`;
           if (noScrimNote) {
             noScrimNote.className = 'mt-2 rounded-lg bg-accent/15 border border-accent/45 px-3 py-1.5 text-xs font-bold text-red-200';
-            noScrimNote.textContent = formatNoScrimText(cancelState.reason);
+            noScrimNote.textContent = !info.isTomorrow ? formatNoScrimTodayText(cancelState.reason) : formatNoScrimText(cancelState.reason);
             noScrimNote.classList.remove('hidden');
           }
         } else {
@@ -5103,8 +5149,7 @@
           } else {
             digitsEl.classList.remove('text-accent');
             const safe = diffMs < 0 ? diffMs + 86400000 : diffMs;
-            const h = Math.floor(safe / 3600000), m = Math.floor((safe % 3600000) / 60000), s = Math.floor((safe % 60000) / 1000);
-            digitsEl.textContent = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+            digitsEl.textContent = formatCountdownDisplay(safe);
             if (!info.isTomorrow && now >= roomT && now < target) {
               phaseEl.textContent = '⚠️ PLUS QUE 5 MIN — EN SALLE !';
               if (h5Banner) h5Banner.classList.remove('hidden');
@@ -5113,9 +5158,9 @@
             } else if (!info.isTomorrow && (now >= checkinT || (state.requirePresenceCheckin && getPresenceCheckinPhase(info.day, info.slotKey, info.isTomorrow) === 'closed')) && now < lobbyT) {
               phaseEl.textContent = '🔒 INSCRIPTIONS FERMÉES';
             } else if (info.isTomorrow) {
-              phaseEl.textContent = `Prochain scrim (${info.day} ${slot.short}) dans`;
+              phaseEl.textContent = `PROCHAIN SCRIM (${info.day.toUpperCase()} ${slot.short}) DANS`;
             } else {
-              phaseEl.textContent = '📝 Inscriptions ouvertes';
+              phaseEl.textContent = `PROCHAIN SCRIM (${info.day.toUpperCase()} ${slot.short}) DANS`;
             }
           }
         }
