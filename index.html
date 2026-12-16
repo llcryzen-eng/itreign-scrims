@@ -200,6 +200,10 @@
           <span class="px-1.5 py-0.5 rounded bg-white/10 text-[9px] font-bold uppercase tracking-wider text-slate-200">Changer</span>
         </button>
 
+        <button type="button" id="openMyPwdModalBtn" class="hidden flex items-center gap-1 px-2.5 h-8 rounded-lg bg-hudpanel hover:bg-white/10 border border-amberpro/40 text-amberpro text-xs font-bold transition shrink-0" title="Gérer mon mot de passe / PIN">
+          <span>🔑</span><span class="hidden md:inline">Mon MDP</span>
+        </button>
+
         <div id="topAdminBox" class="flex items-center gap-1"></div>
 
         <button type="button" class="theme-toggle-btn w-8 h-8 rounded-lg bg-hudpanel hover:bg-white/10 border border-white/10 flex items-center justify-center text-xs transition" title="Mode Clair / Sombre">☀️</button>
@@ -373,8 +377,11 @@
           </div>
 
           <div class="lg:col-span-7 flex flex-col gap-2.5">
-            <!-- Single Clean H-45 Lock Indicator -->
+            <!-- Single Clean Lock Indicator -->
             <div id="checkinLockBanner" class="rounded-lg px-3 py-2 text-[11px] font-semibold leading-snug border"></div>
+
+            <!-- Presence Check-in Box (Only when requirePresenceCheckin is enabled by Admin for this team) -->
+            <div id="presenceCheckinBox" class="hidden rounded-xl p-3 border space-y-2"></div>
 
             <!-- Map Count & Specific Maps Selector (hidden when locked for player) -->
             <div id="checkinMapsPickerBox" class="hud-inner px-3 py-2 space-y-2">
@@ -425,6 +432,7 @@
 
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4" id="startersGrid"></div>
         <div class="hud-inner p-3.5 flex flex-wrap items-center justify-between gap-2" id="activeSubBox"></div>
+        <div id="noCheckinBox" class="hidden mt-3 rounded-xl bg-accent/10 border border-accent/40 p-3.5 space-y-2"></div>
       </div>
 
       <!-- Tactiques & Consignes Avant Match (Dashboard) -->
@@ -676,6 +684,33 @@
 
       <!-- 4-Column Clean Player Cards -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="rosterGrid"></div>
+
+      <!-- ADMIN ONLY: PLAYER PASSWORDS LIST & RESET PANEL -->
+      <div id="adminPlayerPwdPanel" class="hidden hud-card border-amberpro/45 p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="font-mono text-[10px] font-bold uppercase tracking-widest text-amberpro">ADMINISTRATION • ACCÈS PROFILS</div>
+            <h2 class="font-esport text-3xl font-extrabold text-white leading-none mt-0.5">🔐 GESTION DES MOTS DE PASSE JOUEURS</h2>
+            <p class="text-xs text-slate-400 mt-1">Liste complète des MDP de la team active (masqués par défaut) • Copie rapide & réinitialisation exclusive Admin.</p>
+          </div>
+          <button type="button" id="toggleRevealAllPwdsBtn" class="px-3.5 py-2 rounded-lg bg-amberpro/15 hover:bg-amberpro/25 border border-amberpro/50 text-amberpro font-bold text-xs uppercase tracking-wider transition">
+            👁️ Afficher tous les MDP
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-white/10 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                <th class="py-2 pr-3">Joueur</th>
+                <th class="py-2 px-3">Statut</th>
+                <th class="py-2 px-3">Mot de passe actuel</th>
+                <th class="py-2 pl-3 text-right">Actions Admin</th>
+              </tr>
+            </thead>
+            <tbody id="adminPlayerPwdTableBody" class="divide-y divide-white/5"></tbody>
+          </table>
+        </div>
+      </div>
 
       <!-- REG SECTION: REGISTRATION & JOUEURS SANS TAG IT -->
       <div id="regSection" class="hud-card p-5 space-y-4">
@@ -1177,6 +1212,12 @@
           <h2 id="confirmProfileHeading" class="font-esport text-3xl md:text-4xl font-extrabold text-white leading-tight">⚠️ Êtes-vous bien [PSEUDO] ?</h2>
           <p class="text-xs text-slate-300 leading-relaxed">Ton équipe et ton pseudo seront mémorisés sur cet appareil pour éviter toute erreur d'inscription.</p>
         </div>
+        <div id="confirmProfilePwdWrap" class="hidden hud-inner p-4 space-y-2.5 border border-accent/40">
+          <label for="confirmProfilePwdInput" class="block font-mono text-[11px] font-bold uppercase tracking-wider text-amberpro">🔑 Mot de passe / Code PIN requis</label>
+          <input type="password" id="confirmProfilePwdInput" autocomplete="current-password" placeholder="Saisis ton mot de passe / Code PIN..." class="w-full bg-hudpanel border border-white/15 rounded-lg px-3.5 py-2.5 text-sm font-mono text-white focus:outline-none focus:border-accent" />
+          <div id="confirmProfilePwdError" class="hidden text-xs font-bold text-red-400">❌ Mot de passe incorrect</div>
+          <div class="text-[11px] text-slate-400">ℹ️ Mot de passe oublié ? Contacte un Admin pour le réinitialiser.</div>
+        </div>
         <div class="flex flex-col gap-2.5">
           <button type="button" id="confirmProfileYesBtn" class="w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-esport text-2xl font-extrabold tracking-wider transition flex items-center justify-center gap-2">
             ✅ Confirmer mon profil
@@ -1202,6 +1243,100 @@
       </div>
       <textarea id="sharePreviewText" rows="10" readonly class="w-full hud-inner p-3 text-xs font-mono text-slate-200 focus:outline-none"></textarea>
       <button id="copyShareBtn" class="w-full py-3 rounded-lg bg-accent hover:bg-red-500 text-white font-bold text-xs uppercase tracking-wider transition">📋 Copier le message</button>
+    </div>
+  </div>
+
+  <!-- MODAL: PERSONAL PLAYER PASSWORD ("🔑 Mon MDP") -->
+  <div id="myPlayerPwdModal" class="hidden fixed inset-0 z-[65] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="hud-card max-w-md w-full p-5 space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <div class="font-mono text-[10px] font-bold uppercase tracking-widest text-amberpro">SÉCURITÉ PROFIL JOUEUR</div>
+          <h3 class="font-esport text-2xl font-extrabold text-white leading-none mt-0.5">🔑 MON MOT DE PASSE / PIN</h3>
+        </div>
+        <button type="button" class="close-modal text-slate-400 hover:text-white text-xl font-bold">✕</button>
+      </div>
+
+      <div class="hud-inner p-3 flex items-center justify-between gap-2 text-xs">
+        <span class="font-bold text-white" id="myPwdPlayerLabel">Profil</span>
+        <span id="myPwdStatusBadge" class="px-2 py-0.5 rounded font-mono text-[10px] font-bold">🔓 Sans MDP</span>
+      </div>
+
+      <div id="myPwdError" class="hidden rounded-lg bg-red-950/60 border border-red-500/40 px-3 py-2 text-xs font-bold text-red-300"></div>
+
+      <!-- CASE A: NO PASSWORD SET YET -->
+      <form id="myPwdSetForm" class="hidden space-y-3">
+        <div>
+          <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Nouveau mot de passe / Code PIN</label>
+          <input type="password" id="myPwdNewInput" required minlength="2" placeholder="Ex : 1234 ou ton mot de passe" class="w-full hud-inner px-3 py-2 text-sm font-mono text-white focus:outline-none focus:border-amberpro" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Confirmer le mot de passe</label>
+          <input type="password" id="myPwdConfirmInput" required minlength="2" placeholder="Répéter le mot de passe" class="w-full hud-inner px-3 py-2 text-sm font-mono text-white focus:outline-none focus:border-amberpro" />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase tracking-wider transition">
+          🔒 Activer mon mot de passe
+        </button>
+      </form>
+
+      <!-- CASE B: PASSWORD ALREADY ACTIVE -->
+      <form id="myPwdChangeForm" class="hidden space-y-3">
+        <div>
+          <label class="block text-[11px] font-bold uppercase text-amberpro mb-1">Ancien mot de passe (Obligatoire)</label>
+          <input type="password" id="myPwdOldInput" required placeholder="Saisis ton mot de passe actuel..." class="w-full hud-inner px-3 py-2 text-sm font-mono text-white focus:outline-none focus:border-amberpro" />
+        </div>
+        <div class="border-t border-white/10 pt-2.5 space-y-2.5">
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Nouveau mot de passe / Code PIN</label>
+            <input type="password" id="myPwdChangeNewInput" placeholder="Nouveau mot de passe (pour modifier)" class="w-full hud-inner px-3 py-2 text-sm font-mono text-white focus:outline-none focus:border-accent" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Confirmer le nouveau mot de passe</label>
+            <input type="password" id="myPwdChangeConfirmInput" placeholder="Répéter le nouveau mot de passe" class="w-full hud-inner px-3 py-2 text-sm font-mono text-white focus:outline-none focus:border-accent" />
+          </div>
+        </div>
+        <div class="flex flex-col gap-2 pt-1">
+          <button type="submit" class="w-full py-2.5 rounded-lg bg-accent hover:bg-red-500 text-white font-bold text-xs uppercase tracking-wider transition">
+            💾 Modifier mon mot de passe
+          </button>
+          <button type="button" id="myPwdRemoveBtn" class="w-full py-2 rounded-lg bg-hudpanel hover:bg-white/10 border border-white/15 text-slate-300 font-bold text-xs uppercase tracking-wider transition">
+            🔓 Supprimer mon mot de passe
+          </button>
+        </div>
+        <div class="text-[11px] text-slate-400 text-center">ℹ️ Mot de passe oublié ? Contacte un Admin pour le réinitialiser.</div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADMIN RESET / EDIT PLAYER PASSWORD -->
+  <div id="adminResetPlayerPwdModal" class="hidden fixed inset-0 z-[65] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="hud-card max-w-md w-full p-5 space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <div class="font-mono text-[10px] font-bold uppercase tracking-widest text-amberpro">CONTRÔLE EXCLUSIF ADMIN</div>
+          <h3 class="font-esport text-2xl font-extrabold text-white leading-none mt-0.5">🔑 GÉRER LE MDP JOUEUR</h3>
+        </div>
+        <button type="button" class="close-modal text-slate-400 hover:text-white text-xl font-bold">✕</button>
+      </div>
+      <div class="hud-inner p-3 flex items-center justify-between gap-2 text-xs">
+        <span class="font-bold text-white" id="adminResetPwdTargetName">Joueur</span>
+        <span id="adminResetPwdCurrentStatus" class="px-2 py-0.5 rounded font-mono text-[10px] font-bold">🔓 Sans MDP</span>
+      </div>
+      <form id="adminResetPlayerPwdForm" class="space-y-3">
+        <input type="hidden" id="adminResetPwdPlayerId" />
+        <div>
+          <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Définir un nouveau mot de passe / PIN temporaire</label>
+          <input type="text" id="adminNewPlayerPwdInput" placeholder="Ex : 2026 ou code temporaire..." class="w-full hud-inner px-3 py-2 text-sm font-mono text-white focus:outline-none focus:border-amberpro" />
+        </div>
+        <div class="flex flex-col gap-2 pt-1">
+          <button type="submit" class="w-full py-2.5 rounded-lg bg-amberpro hover:bg-amber-400 text-black font-extrabold text-xs uppercase tracking-wider transition">
+            💾 Enregistrer ce nouveau MDP
+          </button>
+          <button type="button" id="adminClearPlayerPwdBtn" class="w-full py-2.5 rounded-lg bg-red-950/60 hover:bg-accent/30 border border-accent/40 text-red-300 font-bold text-xs uppercase tracking-wider transition">
+            🗑️ Réinitialiser à zéro (Sans MDP)
+          </button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -1456,6 +1591,15 @@
             </div>
           </div>
         </div>
+
+        <!-- Presence Check-in Toggle (Independent per Team in Firestore) -->
+        <label class="flex items-center justify-between gap-3 hud-inner p-3 border border-emerald-500/35 cursor-pointer">
+          <div>
+            <div class="text-xs font-extrabold text-emerald-300">🎯 Exiger le Check-in de présence (Reg → Reg + 15 min)</div>
+            <div class="text-[11px] text-slate-400">Indépendant pour cette team • Les joueurs inscrits doivent confirmer leur présence entre Reg et Reg + 15 min.</div>
+          </div>
+          <input type="checkbox" id="requirePresenceCheckinInput" class="accent-emerald-500 w-5 h-5 shrink-0" />
+        </label>
 
         <!-- Optional Banned Server Info Badge -->
         <div>
@@ -1739,6 +1883,38 @@
         }
       ];
 
+      let adminRevealAllPasswords = false;
+
+      function getPlayerPassword(p) {
+        if (!p || typeof p !== 'object') return '';
+        return typeof p.password === 'string' ? p.password : '';
+      }
+
+      function hasPlayerPassword(p) {
+        return getPlayerPassword(p).length > 0;
+      }
+
+      function normalizeRosterList(list) {
+        if (!Array.isArray(list)) return [];
+        return list.map((item, idx) => {
+          if (typeof item === 'string') {
+            const cleanName = item.trim() || `Joueur ${idx + 1}`;
+            return { id: 'p_' + cleanName.toLowerCase().replace(/[^a-z0-9]+/g, '_') + '_' + idx, name: cleanName, ffId: '', role: 'Rusher', roles: ['Rusher'], password: '' };
+          }
+          if (!item || typeof item !== 'object') return null;
+          const roles = getPlayerRoles(item);
+          return {
+            ...item,
+            id: item.id || ('p' + idx),
+            name: String(item.name || `Joueur ${idx + 1}`),
+            ffId: String(item.ffId || ''),
+            roles,
+            role: roles.join(' • '),
+            password: typeof item.password === 'string' ? item.password : ''
+          };
+        }).filter(Boolean);
+      }
+
       function getPlayerRoles(p) {
         if (!p) return ['Rusher'];
         if (Array.isArray(p.roles) && p.roles.length > 0) return p.roles;
@@ -1978,6 +2154,7 @@
         };
         const h60Min = ((totalStart - 60) % 1440 + 1440) % 1440;
         const regMin = parseHM(cfg.regTime, ((totalStart - 120) % 1440 + 1440) % 1440);
+        const regEndMin = ((regMin + 15) % 1440 + 1440) % 1440;
         const dcMin = parseHM(cfg.discordCheckinTime, h60Min);
         const checkinMin = ((regMin + 40) % 1440 + 1440) % 1440;
         const h30Min = ((totalStart - 30) % 1440 + 1440) % 1440;
@@ -1994,6 +2171,8 @@
           regRaw: fmtColon(regMin),
           regShort: fmt(regMin),
           regH: Math.floor(regMin / 60), regM: regMin % 60,
+          regEndShort: fmt(regEndMin),
+          regEndH: Math.floor(regEndMin / 60), regEndM: regEndMin % 60,
           dcRaw: fmtColon(dcMin),
           dcShort: fmt(dcMin),
           dcH: Math.floor(dcMin / 60), dcM: dcMin % 60,
@@ -2026,16 +2205,18 @@
       }
 
       function normalizeSlotEntry(val) {
-        if (!val) return { status: 'absent', mapCount: '', confirmedAt: 0 };
+        if (!val) return { status: 'absent', mapCount: '', confirmedAt: 0, checkedIn: false, checkedInAt: 0 };
         if (typeof val === 'string') {
           const st = (val === 'present' || val === 'titulaire') ? 'present' : (val === 'sub' ? 'sub' : 'absent');
-          return { status: st, mapCount: st === 'absent' ? '' : 'Toutes les maps', confirmedAt: 0 };
+          return { status: st, mapCount: st === 'absent' ? '' : 'Toutes les maps', confirmedAt: 0, checkedIn: false, checkedInAt: 0 };
         }
         const st = (val.status === 'present' || val.status === 'titulaire') ? 'present' : (val.status === 'sub' ? 'sub' : 'absent');
         return {
           status: st,
           mapCount: val.mapCount || (st === 'absent' ? '' : 'Toutes les maps'),
-          confirmedAt: Number(val.confirmedAt) || 0
+          confirmedAt: Number(val.confirmedAt) || 0,
+          checkedIn: !!val.checkedIn,
+          checkedInAt: Number(val.checkedInAt) || 0
         };
       }
 
@@ -2098,6 +2279,7 @@
           nextTournament: { name: 'Tournoi Guilde Gasy Unity', date: 'À définir', updatedAt: 0 },
           weeklyMvp: { name: '—', note: 'À désigner par l\'Admin', updatedAt: 0 },
           bgMusicUrl: './bgm.mp3',
+          requirePresenceCheckin: false,
           scrimTimes: { slot1: '15:00', slot2: '20:30' },
           serversList: [...DEFAULT_SERVERS_LIST],
           scrimServers: JSON.parse(JSON.stringify(DEFAULT_SCRIM_SERVERS)),
@@ -2814,7 +2996,7 @@
         return {
           roster: state.roster.map((p) => {
             const roles = getPlayerRoles(p);
-            return { id: p.id, name: p.name, ffId: p.ffId, role: roles.join(' • '), roles };
+            return { id: p.id, name: p.name, ffId: p.ffId, role: roles.join(' • '), roles, password: getPlayerPassword(p) };
           }),
           availability: state.availability,
           backupAvailability: state.backupAvailability || {},
@@ -2833,6 +3015,7 @@
           nextTournament: state.nextTournament || getDefaultData().nextTournament,
           weeklyMvp: state.weeklyMvp || getDefaultData().weeklyMvp,
           bgMusicUrl: (state.bgMusicUrl || '').trim() || './bgm.mp3',
+          requirePresenceCheckin: !!state.requirePresenceCheckin,
           scrimTimes: state.scrimTimes || { slot1: '15:00', slot2: '20:30' },
           serversList: getServersList(),
           scrimServers: { afternoon: getSlotServerConfig('afternoon'), evening: getSlotServerConfig('evening'), extra: getSlotServerConfig('extra') },
@@ -2895,13 +3078,43 @@
         return { day: DAYS[(DAYS.indexOf(getTodayDayName()) + 1) % 7], slotKey: activeKeys[0], isTomorrow: true };
       }
 
-      function getSlotLineup(day, slotKey) {
-        const present = [], subs = [];
+      function getPresenceCheckinPhase(day, slotKey, isTomorrow = false) {
+        if (!state.requirePresenceCheckin) return 'disabled';
+        if (isTomorrow || day !== getTodayDayName()) return 'before';
+        const slot = getSlots()[slotKey];
+        const now = new Date();
+        const regStart = new Date(now); regStart.setHours(slot.regH, slot.regM, 0, 0);
+        const regEnd = new Date(regStart.getTime() + 15 * 60000);
+        if (now < regStart) return 'before';
+        if (now <= regEnd) return 'open';
+        return 'closed';
+      }
+
+      function getSlotLineup(day, slotKey, isTomorrow = false) {
+        const present = [], subs = [], noCheckin = [];
+        const phase = getPresenceCheckinPhase(day, slotKey, isTomorrow);
+        const enforceCheckedIn = state.requirePresenceCheckin && phase === 'closed';
+
         state.roster.forEach((p, idx) => {
           const entry = getPlayerSlotEntry(day, slotKey, p.id);
           const sortTs = entry.confirmedAt || (idx + 1);
-          if (entry.status === 'present') present.push({ ...p, mapCount: entry.mapCount, confirmedAt: sortTs });
-          else if (entry.status === 'sub') subs.push({ ...p, mapCount: entry.mapCount, confirmedAt: sortTs });
+          const item = {
+            ...p,
+            mapCount: entry.mapCount,
+            confirmedAt: sortTs,
+            checkedIn: !!entry.checkedIn,
+            checkedInAt: entry.checkedInAt || 0,
+            origStatus: entry.status
+          };
+          if (entry.status === 'present' || entry.status === 'sub') {
+            if (enforceCheckedIn && !entry.checkedIn) {
+              noCheckin.push(item);
+            } else if (entry.status === 'present') {
+              present.push(item);
+            } else {
+              subs.push(item);
+            }
+          }
         });
         present.sort((a, b) => a.confirmedAt - b.confirmedAt);
         subs.sort((a, b) => a.confirmedAt - b.confirmedAt);
@@ -2917,7 +3130,21 @@
         let status = 'missing';
         if (present.length >= 4) status = 'complete';
         else if (starters.length === 4 && usedSub) status = 'sub_active';
-        return { starters, activeSub, allSubs: pool, presentCount: present.length, totalConfirmed: present.length + subs.length, status };
+        return { starters, activeSub, allSubs: pool, noCheckin, presentCount: present.length, totalConfirmed: present.length + subs.length, status, presencePhase: phase };
+      }
+
+      async function validatePlayerPresenceCheckin(day, slotKey, playerId) {
+        if (!state.availability?.[day]?.[slotKey]?.[playerId]) return;
+        const cur = normalizeSlotEntry(state.availability[day][slotKey][playerId]);
+        state.availability[day][slotKey][playerId] = {
+          ...cur,
+          checkedIn: true,
+          checkedInAt: Date.now()
+        };
+        await saveData();
+        sfx.confirm();
+        renderDashboard();
+        toast('✅ Check-in de présence validé !');
       }
 
       function promoteFirstSubIfNeeded(day, slotKey) {
@@ -3086,13 +3313,13 @@
           document.getElementById('changeResetPwdModal').classList.remove('hidden');
         }));
         box.querySelectorAll('.admin-logout-btn').forEach((b) => b.addEventListener('click', () => {
-          sfx.cancel(); isAdmin = false; sessionStorage.removeItem(ADMIN_SESSION_KEY); applyAdminPermissions(); toast('🔒 Déconnecté du mode Admin');
+          sfx.cancel(); isAdmin = false; adminRevealAllPasswords = false; sessionStorage.removeItem(ADMIN_SESSION_KEY); applyAdminPermissions(); toast('🔒 Déconnecté du mode Admin');
         }));
       }
 
       function applyAdminPermissions() {
         renderAdminControls();
-        ['resetWeekBtn', 'addPlayerBtn', 'openSanctionModalBtn', 'resetAllSanctionsBtn', 'debriefForm', 'importJsonBtn', 'factoryResetBtn', 'addRegulationForm', 'addTacticForm', 'addRegOfficialForm', 'addRegNoTagForm', 'supportAdminViewBadge', 'editTournamentBtn', 'editMvpBtn', 'openScrimTimesBtn', 'openManageMapsDashBtn', 'openManageMapsStratBtn', 'openScrimCancelBtn', 'bannerManageScrimBtn', 'openScoringRulesBtn', 'openAddMatchBtn', 'addExtraLiveMapBtn', 'archiveLiveSessionBtn'].forEach((id) => {
+        ['resetWeekBtn', 'addPlayerBtn', 'adminPlayerPwdPanel', 'openSanctionModalBtn', 'resetAllSanctionsBtn', 'debriefForm', 'importJsonBtn', 'factoryResetBtn', 'addRegulationForm', 'addTacticForm', 'addRegOfficialForm', 'addRegNoTagForm', 'supportAdminViewBadge', 'editTournamentBtn', 'editMvpBtn', 'openScrimTimesBtn', 'openManageMapsDashBtn', 'openManageMapsStratBtn', 'openScrimCancelBtn', 'bannerManageScrimBtn', 'openScoringRulesBtn', 'openAddMatchBtn', 'addExtraLiveMapBtn', 'archiveLiveSessionBtn'].forEach((id) => {
           const el = document.getElementById(id);
           if (el) el.classList.toggle('hidden', !isAdmin);
         });
@@ -3171,6 +3398,7 @@
         forceShowDiscordCheckinEdit = false;
         editingRolesPlayerId = null;
         editingRegOfficialIdx = null;
+        adminRevealAllPasswords = false;
         dashSlotMode = 'auto';
 
         updateTeamSwitcherUI();
@@ -3200,13 +3428,17 @@
         }
         grid.innerHTML = state.roster.map((p, idx) => {
           const isCur = !isSpectator && !!state.activePlayerId && p.id === state.activePlayerId;
+          const locked = hasPlayerPassword(p);
           return `
             <button type="button" data-pick-profile="${p.id}" class="pick-profile-btn group text-left p-3.5 rounded-lg hud-inner hover:border-accent ${isCur ? 'border-accent' : ''} transition flex items-center justify-between gap-2">
-              <div>
+              <div class="min-w-0">
                 <div class="font-mono text-[10px] text-slate-400 uppercase tracking-widest">0${idx + 1} // ${escapeHtml(p.role || 'Joueur')}</div>
-                <div class="font-esport text-2xl font-extrabold text-white group-hover:text-accent transition leading-tight mt-0.5">${escapeHtml(p.name)}</div>
+                <div class="font-esport text-2xl font-extrabold text-white group-hover:text-accent transition leading-tight mt-0.5 flex items-center gap-1.5">
+                  <span class="truncate">${escapeHtml(p.name)}</span>
+                  ${locked ? '<span class="text-sm text-amberpro shrink-0" title="Profil protégé par mot de passe">🔒</span>' : ''}
+                </div>
               </div>
-              <span class="font-mono text-xs ${isCur ? 'text-accent font-bold' : 'text-slate-400'}">${isCur ? 'ACTIF' : '→'}</span>
+              <span class="font-mono text-xs shrink-0 ${isCur ? 'text-accent font-bold' : 'text-slate-400'}">${isCur ? 'ACTIF' : '→'}</span>
             </button>`;
         }).join('');
         grid.querySelectorAll('.pick-profile-btn').forEach((btn) => btn.addEventListener('click', () => {
@@ -3217,7 +3449,15 @@
           pendingConfirmPlayerId = pid;
           document.getElementById('confirmProfileHeading').textContent = `⚠️ Êtes-vous bien ${picked.name} ?`;
           document.getElementById('confirmProfileYesBtn').textContent = `✅ Confirmer mon profil (${picked.name})`;
+          const pwdWrap = document.getElementById('confirmProfilePwdWrap');
+          const pwdInput = document.getElementById('confirmProfilePwdInput');
+          const pwdErr = document.getElementById('confirmProfilePwdError');
+          const needsPwd = hasPlayerPassword(picked);
+          if (pwdWrap) pwdWrap.classList.toggle('hidden', !needsPwd);
+          if (pwdInput) pwdInput.value = '';
+          if (pwdErr) pwdErr.classList.add('hidden');
           showProfileStep('confirm');
+          if (needsPwd && pwdInput) setTimeout(() => pwdInput.focus(), 40);
         }));
       }
 
@@ -3234,6 +3474,14 @@
         document.getElementById('topPlayerName').textContent = isSpectator ? 'Spectateur' : (activeP ? activeP.name : 'Non connecté');
         document.getElementById('topPlayerDot').className = `w-2 h-2 rounded-full shrink-0 ${activeP ? 'bg-emerald-400' : 'bg-slate-400'}`;
         document.getElementById('calActivePlayerName').textContent = isSpectator ? 'Spectateur (Lecture seule)' : (activeP ? activeP.name : 'Aucun profil');
+        const myPwdBtn = document.getElementById('openMyPwdModalBtn');
+        if (myPwdBtn) {
+          const canManageOwnPwd = !!activeP && !isSpectator && !isViewingOtherTeamReadOnly();
+          myPwdBtn.classList.toggle('hidden', !canManageOwnPwd);
+          if (canManageOwnPwd) {
+            myPwdBtn.title = hasPlayerPassword(activeP) ? 'Mon mot de passe (🔒 Actif)' : 'Définir un mot de passe / PIN';
+          }
+        }
       }
 
       function switchTab(tab) {
@@ -3313,6 +3561,45 @@
         if (mapSel) mapSel.disabled = isSpectator || hardLocked;
         if (mapsBox) mapsBox.classList.toggle('hidden', hardLocked && !isAdmin);
         renderCheckinSpecificMaps(isSpectator || hardLocked);
+
+        // Presence Check-in Box (3-Phase Strict Window: Reg -> Reg + 15 min)
+        const pBox = document.getElementById('presenceCheckinBox');
+        if (pBox) {
+          const pPhase = getPresenceCheckinPhase(info.day, info.slotKey, info.isTomorrow);
+          if (!state.requirePresenceCheckin || cancelState.isCancelled) {
+            pBox.classList.add('hidden');
+          } else {
+            pBox.classList.remove('hidden');
+            const isRegistered = !isSpectator && !consultLocked && activeP && (entry.status === 'present' || entry.status === 'sub');
+            if (pPhase === 'before') {
+              pBox.className = 'rounded-xl p-3 border border-sky-400/40 bg-sky-500/10 text-xs font-semibold text-sky-200';
+              pBox.innerHTML = `🎯 Check-in de présence obligatoire entre <strong class="font-mono text-white">${slot.regShort}</strong> et <strong class="font-mono text-white">${slot.regEndShort}</strong>.`;
+            } else if (pPhase === 'open') {
+              if (isRegistered && entry.checkedIn) {
+                const tObj = entry.checkedInAt ? new Date(entry.checkedInAt) : null;
+                const tStr = tObj ? `${String(tObj.getHours()).padStart(2, '0')}h${String(tObj.getMinutes()).padStart(2, '0')}` : '';
+                pBox.className = 'rounded-xl p-3 border border-emerald-500/60 bg-emerald-500/15 text-xs font-bold text-emerald-300';
+                pBox.innerHTML = `✅ Check-in de présence validé${tStr ? ` à ${tStr}` : ''} — Ta place est confirmée !`;
+              } else if (isRegistered && !entry.checkedIn) {
+                pBox.className = 'rounded-xl p-3 border-2 border-emerald-400 bg-emerald-500/15 space-y-2';
+                pBox.innerHTML = `
+                  <div class="text-xs font-bold text-emerald-200">🎯 Fenêtre de Check-in OUVERTE (${slot.regShort} → ${slot.regEndShort})</div>
+                  <button type="button" id="doPresenceCheckinBtn" class="w-full py-2.5 px-4 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black font-esport text-xl font-extrabold tracking-wider transition flex items-center justify-center gap-2">
+                    ✅ FAIRE MON CHECK-IN PRÉSENCE
+                  </button>`;
+                document.getElementById('doPresenceCheckinBtn')?.addEventListener('click', () => {
+                  validatePlayerPresenceCheckin(info.day, info.slotKey, activeP.id);
+                });
+              } else {
+                pBox.className = 'rounded-xl p-3 border border-emerald-400/40 bg-emerald-500/10 text-xs font-semibold text-emerald-200';
+                pBox.innerHTML = `🎯 Fenêtre de Check-in ouverte jusqu'à <strong class="font-mono text-white">${slot.regEndShort}</strong>.`;
+              }
+            } else {
+              pBox.className = 'rounded-xl p-3 border border-accent/50 bg-accent/10 text-xs font-bold text-red-200';
+              pBox.innerHTML = `🔒 Check-in clôturé à <strong class="font-mono text-white">${slot.regEndShort}</strong> — Seuls les joueurs ayant validé leur check-in sont retenus.`;
+            }
+          }
+        }
 
         if (hardLocked && !isSpectator) {
           if (qBtn) qBtn.classList.add('hidden');
@@ -3546,6 +3833,19 @@
         updateCancelButtonState();
 
         const grid = document.getElementById('startersGrid');
+        const pPhase = lineup.presencePhase || 'disabled';
+        const presenceBadgeHtml = (p) => {
+          if (!state.requirePresenceCheckin) return '';
+          if (p.checkedIn) return `<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/45 text-emerald-300 font-mono text-[9px] font-extrabold">✅ Validé</span>`;
+          if (pPhase === 'open') {
+            const canClick = (!isSpectator && !isViewingOtherTeamReadOnly() && p.id === state.activePlayerId) || isAdmin;
+            return canClick
+              ? `<button type="button" data-quick-pcheckin="${p.id}" class="quick-pcheckin-btn px-1.5 py-0.5 rounded bg-emerald-500 hover:bg-emerald-400 text-black font-mono text-[9px] font-extrabold">✅ Check-in</button>`
+              : `<span class="px-1.5 py-0.5 rounded bg-amberpro/20 text-amberpro font-mono text-[9px] font-bold">⏳ Check-in ouvert</span>`;
+          }
+          return `<span class="px-1.5 py-0.5 rounded bg-white/10 text-slate-300 font-mono text-[9px] font-bold">⏳ En attente</span>`;
+        };
+
         grid.innerHTML = '';
         for (let i = 0; i < 4; i++) {
           const p = lineup.starters[i];
@@ -3559,8 +3859,9 @@
                 </div>
                 <div class="font-esport text-2xl font-extrabold text-white mt-1 truncate">${p.name}</div>
                 <div class="flex flex-wrap gap-1 mt-1">${renderRoleBadgesHtml(roles)}</div>
-                <div class="mt-1.5">
+                <div class="mt-1.5 flex flex-wrap items-center gap-1">
                   <span class="px-1.5 py-0.5 rounded bg-hudpanel border border-white/10 font-mono text-[9px] font-bold text-amberpro">${p.mapCount || 'Toutes les maps'}</span>
+                  ${presenceBadgeHtml(p)}
                 </div>
               </div>`;
           } else {
@@ -3571,6 +3872,9 @@
               </div>`;
           }
         }
+        grid.querySelectorAll('.quick-pcheckin-btn').forEach((b) => b.addEventListener('click', () => {
+          validatePlayerPresenceCheckin(info.day, info.slotKey, b.dataset.quickPcheckin);
+        }));
 
         const subBox = document.getElementById('activeSubBox');
         const hardLockedNow = isHardLockedForPlayer(info.day, info.slotKey, info.isTomorrow);
@@ -3584,7 +3888,7 @@
             </div>
             <div class="space-y-2">
               ${allSubs.map((subP, idx) => {
-                const canCancelThisSub = ((!isSpectator && subP.id === state.activePlayerId && !hardLockedNow) || isAdmin);
+                const canCancelThisSub = ((!isSpectator && !isViewingOtherTeamReadOnly() && subP.id === state.activePlayerId && !hardLockedNow) || isAdmin);
                 return `
                   <div class="rounded-lg bg-hudpanel/80 border ${idx === 0 ? 'border-amberpro/50' : 'border-white/10'} px-3 py-2 flex flex-wrap items-center justify-between gap-2">
                     <div class="flex flex-wrap items-center gap-2">
@@ -3592,15 +3896,19 @@
                       <span class="font-esport text-xl font-extrabold text-white leading-none">${subP.name}</span>
                       <div class="flex flex-wrap gap-1">${renderRoleBadgesHtml(getPlayerRoles(subP))}</div>
                       <span class="px-1.5 py-0.5 rounded bg-hudcard border border-white/10 font-mono text-[10px] font-bold text-amberpro">${subP.mapCount || 'Toutes les maps'}</span>
+                      ${presenceBadgeHtml(subP)}
                     </div>
                     ${canCancelThisSub ? `<button type="button" data-cancel-sub-id="${subP.id}" class="cancel-sub-item-btn px-2 py-1 rounded bg-red-950/60 hover:bg-accent/30 border border-accent/40 text-red-300 text-[10px] font-bold uppercase">✖️ Annuler</button>` : ''}
                   </div>`;
               }).join('')}
             </div>`;
+          subBox.querySelectorAll('.quick-pcheckin-btn').forEach((b) => b.addEventListener('click', () => {
+            validatePlayerPresenceCheckin(info.day, info.slotKey, b.dataset.quickPcheckin);
+          }));
           subBox.querySelectorAll('.cancel-sub-item-btn').forEach((b) => b.addEventListener('click', () => {
             const targetId = b.dataset.cancelSubId;
             if (!isAdmin && (isSpectator || targetId !== state.activePlayerId || isHardLockedForPlayer(info.day, info.slotKey, info.isTomorrow))) {
-              sfx.error(); return toast('🔒 Action bloquée (H-45 atteint)');
+              sfx.error(); return toast('🔒 Action bloquée');
             }
             if (state.availability?.[info.day]?.[info.slotKey]) {
               delete state.availability[info.day][info.slotKey][targetId];
@@ -3610,6 +3918,32 @@
           }));
         } else {
           subBox.innerHTML = `<div class="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-400">🔄 REMPLAÇANTS EN RÉSERVE (0)</div><div class="text-xs text-slate-400">Aucun remplaçant inscrit en réserve sur ce créneau.</div>`;
+        }
+
+        // Absent (No Check-in) list after Reg + 15 min
+        const noCkBox = document.getElementById('noCheckinBox');
+        if (noCkBox) {
+          const missed = lineup.noCheckin || [];
+          if (state.requirePresenceCheckin && pPhase === 'closed' && missed.length > 0) {
+            noCkBox.classList.remove('hidden');
+            noCkBox.innerHTML = `
+              <div class="font-mono text-[10px] font-bold uppercase tracking-wider text-accent">❌ ABSENTS (NO CHECK-IN AVANT ${slot.regEndShort}) — ${missed.length}</div>
+              <div class="flex flex-wrap gap-2">
+                ${missed.map((mp) => `
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-hudpanel border border-accent/40 text-xs font-bold text-red-300">
+                    <span class="line-through">${escapeHtml(mp.name)}</span>
+                    <span class="text-[9px] font-mono text-slate-400">No Check-in</span>
+                    ${isAdmin ? `<button type="button" data-admin-force-checkin="${mp.id}" class="admin-force-checkin-btn px-1.5 py-0.5 rounded bg-emerald-600/30 hover:bg-emerald-600/60 text-emerald-300 text-[9px] font-bold" title="Valider manuellement (Admin)">✓ Valider</button>` : ''}
+                  </span>`).join('')}
+              </div>`;
+            if (isAdmin) {
+              noCkBox.querySelectorAll('.admin-force-checkin-btn').forEach((b) => b.addEventListener('click', () => {
+                validatePlayerPresenceCheckin(info.day, info.slotKey, b.dataset.adminForceCheckin);
+              }));
+            }
+          } else {
+            noCkBox.classList.add('hidden');
+          }
         }
 
         renderTactics();
@@ -4125,6 +4459,7 @@
                     <h3 class="font-esport text-3xl font-extrabold text-white leading-none tracking-wide truncate">${p.name}</h3>
                     <div class="flex items-center gap-1 shrink-0">
                       ${isMe ? '<span class="px-1.5 py-0.5 rounded bg-accent text-white font-mono text-[9px] font-bold">VOUS</span>' : ''}
+                      ${isAdmin ? `<button data-admin-pwd-player="${p.id}" class="admin-pwd-player-btn w-6 h-6 rounded bg-hudpanel/80 hover:bg-amberpro/20 border border-amberpro/40 text-amberpro text-[11px] flex items-center justify-center" title="${hasPlayerPassword(p) ? 'MDP Protégé — Modifier / Réinitialiser' : 'Sans MDP — Définir un MDP'}">🔑</button>` : ''}
                       ${isAdmin ? `<button data-edit-player="${p.id}" class="edit-player-btn w-6 h-6 rounded bg-hudpanel/80 hover:bg-white/15 border border-white/10 text-[11px] flex items-center justify-center" title="Éditer">✏️</button>` : ''}
                     </div>
                   </div>
@@ -4166,6 +4501,7 @@
 
         grid.querySelectorAll('.copy-id-btn').forEach((b) => b.addEventListener('click', () => copyText(b.dataset.copyId, `ID ${b.dataset.copyId} copié !`)));
         grid.querySelectorAll('.edit-player-btn').forEach((b) => b.addEventListener('click', () => { sfx.click(); openPlayerModal(b.dataset.editPlayer); }));
+        grid.querySelectorAll('.admin-pwd-player-btn').forEach((b) => b.addEventListener('click', () => { sfx.click(); openAdminResetPlayerPwdModal(b.dataset.adminPwdPlayer); }));
         grid.querySelectorAll('.toggle-roles-edit-btn').forEach((b) => b.addEventListener('click', () => {
           sfx.click();
           const pid = b.dataset.toggleRolesEdit;
@@ -4189,10 +4525,104 @@
           toast(`Rôles de ${p.name} mis à jour`);
         }));
 
+        renderAdminPlayerPasswordsPanel();
         renderRegSection();
         renderRolesGuide();
         renderDisciplineTable();
         renderSanctionsHistory();
+      }
+
+      function renderAdminPlayerPasswordsPanel() {
+        const panel = document.getElementById('adminPlayerPwdPanel');
+        const tbody = document.getElementById('adminPlayerPwdTableBody');
+        const toggleBtn = document.getElementById('toggleRevealAllPwdsBtn');
+        if (!panel || !tbody) return;
+        panel.classList.toggle('hidden', !isAdmin);
+        if (!isAdmin) return;
+        if (toggleBtn) {
+          toggleBtn.textContent = adminRevealAllPasswords ? '🙈 Masquer tous les MDP' : '👁️ Afficher tous les MDP';
+        }
+        if (!state.roster || !state.roster.length) {
+          tbody.innerHTML = '<tr><td colspan="4" class="py-4 text-center text-slate-400">Aucun joueur dans cette team.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = state.roster.map((p) => {
+          const pwd = getPlayerPassword(p);
+          const protectedFlag = pwd.length > 0;
+          const badgeHtml = protectedFlag
+            ? '<span class="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 font-mono text-[10px] font-bold">🔒 Protégé</span>'
+            : '<span class="px-2 py-0.5 rounded bg-white/5 border border-white/10 text-slate-400 font-mono text-[10px] font-bold">🔓 Sans MDP</span>';
+          const pwdDisplay = !protectedFlag
+            ? '<span class="text-slate-500 italic">— Aucun —</span>'
+            : (adminRevealAllPasswords
+              ? `<span class="font-mono font-bold text-amberpro select-all">${escapeHtml(pwd)}</span>`
+              : '<span class="font-mono tracking-widest text-slate-300">••••</span>');
+          return `
+            <tr class="hover:bg-white/[0.02]">
+              <td class="py-2.5 pr-3">
+                <div class="font-bold text-white">${escapeHtml(p.name)}</div>
+                <div class="text-[10px] text-slate-400">${escapeHtml(getPlayerRoles(p).join(' • '))}</div>
+              </td>
+              <td class="py-2.5 px-3 whitespace-nowrap">${badgeHtml}</td>
+              <td class="py-2.5 px-3 whitespace-nowrap">
+                <div class="flex items-center gap-2">
+                  ${pwdDisplay}
+                  ${protectedFlag ? `<button type="button" data-copy-player-pwd="${p.id}" class="copy-player-pwd-btn px-2 py-0.5 rounded bg-hudpanel hover:bg-amberpro/20 border border-white/15 text-[10px] font-bold text-slate-200 transition" title="Copier le MDP pour Messenger">📋 Copier</button>` : ''}
+                </div>
+              </td>
+              <td class="py-2.5 pl-3 text-right whitespace-nowrap">
+                <button type="button" data-admin-reset-pwd="${p.id}" class="admin-reset-pwd-btn px-2.5 py-1 rounded-lg bg-amberpro/15 hover:bg-amberpro/25 border border-amberpro/40 text-amberpro font-bold text-[10px] uppercase tracking-wider transition">
+                  🔑 Modifier / Réinitialiser
+                </button>
+              </td>
+            </tr>`;
+        }).join('');
+        tbody.querySelectorAll('.copy-player-pwd-btn').forEach((b) => b.addEventListener('click', () => {
+          const p = state.roster.find((x) => x.id === b.dataset.copyPlayerPwd);
+          if (!p || !hasPlayerPassword(p)) return;
+          copyText(getPlayerPassword(p), `📋 Mot de passe de ${p.name} copié !`);
+        }));
+        tbody.querySelectorAll('.admin-reset-pwd-btn').forEach((b) => b.addEventListener('click', () => {
+          sfx.click();
+          openAdminResetPlayerPwdModal(b.dataset.adminResetPwd);
+        }));
+      }
+
+      function openMyPlayerPwdModal() {
+        const activeP = (!isSpectator && state.activePlayerId) ? state.roster.find((p) => p.id === state.activePlayerId) : null;
+        if (!activeP || isViewingOtherTeamReadOnly()) return;
+        const hasPwd = hasPlayerPassword(activeP);
+        document.getElementById('myPwdPlayerLabel').textContent = `${activeP.name} (${getActiveTeam().label})`;
+        const badge = document.getElementById('myPwdStatusBadge');
+        badge.textContent = hasPwd ? '🔒 Protégé' : '🔓 Sans MDP';
+        badge.className = `px-2 py-0.5 rounded font-mono text-[10px] font-bold ${hasPwd ? 'bg-emerald-500/15 border border-emerald-500/40 text-emerald-400' : 'bg-white/5 border border-white/10 text-slate-400'}`;
+        document.getElementById('myPwdError').classList.add('hidden');
+        document.getElementById('myPwdSetForm').classList.toggle('hidden', hasPwd);
+        document.getElementById('myPwdChangeForm').classList.toggle('hidden', !hasPwd);
+        ['myPwdNewInput', 'myPwdConfirmInput', 'myPwdOldInput', 'myPwdChangeNewInput', 'myPwdChangeConfirmInput'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.value = '';
+        });
+        document.getElementById('myPlayerPwdModal').classList.remove('hidden');
+        setTimeout(() => {
+          const focusEl = document.getElementById(hasPwd ? 'myPwdOldInput' : 'myPwdNewInput');
+          if (focusEl) focusEl.focus();
+        }, 40);
+      }
+
+      function openAdminResetPlayerPwdModal(pid) {
+        if (!isAdmin) return;
+        const p = state.roster.find((x) => x.id === pid);
+        if (!p) return;
+        const hasPwd = hasPlayerPassword(p);
+        document.getElementById('adminResetPwdPlayerId').value = p.id;
+        document.getElementById('adminResetPwdTargetName').textContent = `${p.name} (${getActiveTeam().label})`;
+        const st = document.getElementById('adminResetPwdCurrentStatus');
+        st.textContent = hasPwd ? '🔒 Protégé' : '🔓 Sans MDP';
+        st.className = `px-2 py-0.5 rounded font-mono text-[10px] font-bold ${hasPwd ? 'bg-emerald-500/15 border border-emerald-500/40 text-emerald-400' : 'bg-white/5 border border-white/10 text-slate-400'}`;
+        document.getElementById('adminNewPlayerPwdInput').value = '';
+        document.getElementById('adminResetPlayerPwdModal').classList.remove('hidden');
+        setTimeout(() => document.getElementById('adminNewPlayerPwdInput').focus(), 40);
       }
 
       // REG Section (ITREIGN E-SPORT Registration: Official Tag IT & Not tag list)
@@ -4679,9 +5109,32 @@
         if (homeTeamId) switchActiveTeam(homeTeamId);
       });
 
+      document.getElementById('confirmProfilePwdInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          document.getElementById('confirmProfileYesBtn').click();
+        }
+      });
+
       document.getElementById('confirmProfileYesBtn').addEventListener('click', () => {
         if (!pendingConfirmPlayerId) return;
         const pid = pendingConfirmPlayerId;
+        const picked = state.roster.find((x) => x.id === pid);
+        if (picked && hasPlayerPassword(picked)) {
+          const entered = document.getElementById('confirmProfilePwdInput').value;
+          const errEl = document.getElementById('confirmProfilePwdError');
+          if (entered !== getPlayerPassword(picked)) {
+            sfx.error();
+            if (errEl) {
+              errEl.textContent = '❌ Mot de passe incorrect';
+              errEl.classList.remove('hidden');
+            }
+            document.getElementById('confirmProfilePwdInput').focus();
+            document.getElementById('confirmProfilePwdInput').select();
+            return;
+          }
+          if (errEl) errEl.classList.add('hidden');
+        }
         pendingConfirmPlayerId = null;
         isSpectator = false;
         homeTeamId = activeTeamId;
@@ -4701,6 +5154,111 @@
         startChatCatchupIfReady();
         const c = state.roster.find((x) => x.id === pid);
         toast(`✅ Profil confirmé : ${c ? c.name : pid} (${getActiveTeam().label})`);
+      });
+
+      document.getElementById('openMyPwdModalBtn').addEventListener('click', () => {
+        sfx.click();
+        openMyPlayerPwdModal();
+      });
+
+      document.getElementById('myPwdSetForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const activeP = (!isSpectator && state.activePlayerId) ? state.roster.find((p) => p.id === state.activePlayerId) : null;
+        if (!activeP || isViewingOtherTeamReadOnly()) return;
+        const errEl = document.getElementById('myPwdError');
+        const np = document.getElementById('myPwdNewInput').value;
+        const cp = document.getElementById('myPwdConfirmInput').value;
+        if (!np || np.length < 2) {
+          sfx.error(); errEl.textContent = '❌ Choisis un mot de passe / PIN d\'au moins 2 caractères.'; errEl.classList.remove('hidden'); return;
+        }
+        if (np !== cp) {
+          sfx.error(); errEl.textContent = '❌ Les deux mots de passe ne correspondent pas.'; errEl.classList.remove('hidden'); return;
+        }
+        activeP.password = np;
+        await saveData();
+        sfx.confirm();
+        document.getElementById('myPlayerPwdModal').classList.add('hidden');
+        renderPlayerBadge(); renderRoster();
+        toast('🔒 Mot de passe activé sur ton profil !');
+      });
+
+      document.getElementById('myPwdChangeForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const activeP = (!isSpectator && state.activePlayerId) ? state.roster.find((p) => p.id === state.activePlayerId) : null;
+        if (!activeP || isViewingOtherTeamReadOnly()) return;
+        const errEl = document.getElementById('myPwdError');
+        const oldP = document.getElementById('myPwdOldInput').value;
+        const newP = document.getElementById('myPwdChangeNewInput').value;
+        const confP = document.getElementById('myPwdChangeConfirmInput').value;
+        if (oldP !== getPlayerPassword(activeP)) {
+          sfx.error(); errEl.textContent = '❌ Ancien mot de passe incorrect'; errEl.classList.remove('hidden'); return;
+        }
+        if (!newP || newP.length < 2) {
+          sfx.error(); errEl.textContent = '❌ Saisis un nouveau mot de passe / PIN (min. 2 caractères).'; errEl.classList.remove('hidden'); return;
+        }
+        if (newP !== confP) {
+          sfx.error(); errEl.textContent = '❌ La confirmation ne correspond pas au nouveau mot de passe.'; errEl.classList.remove('hidden'); return;
+        }
+        activeP.password = newP;
+        await saveData();
+        sfx.confirm();
+        document.getElementById('myPlayerPwdModal').classList.add('hidden');
+        renderPlayerBadge(); renderRoster();
+        toast('💾 Mot de passe modifié avec succès !');
+      });
+
+      document.getElementById('myPwdRemoveBtn').addEventListener('click', async () => {
+        const activeP = (!isSpectator && state.activePlayerId) ? state.roster.find((p) => p.id === state.activePlayerId) : null;
+        if (!activeP || isViewingOtherTeamReadOnly()) return;
+        const errEl = document.getElementById('myPwdError');
+        const oldP = document.getElementById('myPwdOldInput').value;
+        if (oldP !== getPlayerPassword(activeP)) {
+          sfx.error(); errEl.textContent = '❌ Ancien mot de passe incorrect'; errEl.classList.remove('hidden'); return;
+        }
+        activeP.password = '';
+        await saveData();
+        sfx.confirm();
+        document.getElementById('myPlayerPwdModal').classList.add('hidden');
+        renderPlayerBadge(); renderRoster();
+        toast('🔓 Mot de passe supprimé de ton profil');
+      });
+
+      document.getElementById('toggleRevealAllPwdsBtn').addEventListener('click', () => {
+        if (!isAdmin) return;
+        sfx.click();
+        adminRevealAllPasswords = !adminRevealAllPasswords;
+        renderAdminPlayerPasswordsPanel();
+      });
+
+      document.getElementById('adminResetPlayerPwdForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!isAdmin) return;
+        const pid = document.getElementById('adminResetPwdPlayerId').value;
+        const newPwd = document.getElementById('adminNewPlayerPwdInput').value;
+        const p = state.roster.find((x) => x.id === pid);
+        if (!p) return;
+        if (!newPwd || !newPwd.trim()) {
+          sfx.error(); return toast('❌ Saisis un mot de passe ou utilise « Réinitialiser à zéro »');
+        }
+        p.password = newPwd.trim();
+        await saveData();
+        sfx.confirm();
+        document.getElementById('adminResetPlayerPwdModal').classList.add('hidden');
+        renderPlayerBadge(); renderRoster();
+        toast(`🔑 Nouveau MDP défini pour ${p.name}`);
+      });
+
+      document.getElementById('adminClearPlayerPwdBtn').addEventListener('click', async () => {
+        if (!isAdmin) return;
+        const pid = document.getElementById('adminResetPwdPlayerId').value;
+        const p = state.roster.find((x) => x.id === pid);
+        if (!p) return;
+        p.password = '';
+        await saveData();
+        sfx.confirm();
+        document.getElementById('adminResetPlayerPwdModal').classList.add('hidden');
+        renderPlayerBadge(); renderRoster();
+        toast(`🔓 Mot de passe réinitialisé à zéro pour ${p.name}`);
       });
       document.getElementById('spectatorModeBtn').addEventListener('click', () => {
         pendingConfirmPlayerId = null;
@@ -5075,6 +5633,8 @@
         document.getElementById('slot3MapsInput').value = s3.maps.join(', ');
         document.getElementById('slot3ConfigBox').classList.toggle('hidden', !s3.enabled);
 
+        const reqCk = document.getElementById('requirePresenceCheckinInput');
+        if (reqCk) reqCk.checked = !!state.requirePresenceCheckin;
         document.getElementById('bannedServerNoteInput').value = state.bannedServerNote || '';
         document.getElementById('scrimTimesModal').classList.remove('hidden');
       });
@@ -5134,6 +5694,8 @@
             maps: parseMaps(document.getElementById('slot3MapsInput').value, DEFAULT_SCRIM_SERVERS.extra.maps)
           }
         };
+        const reqCk = document.getElementById('requirePresenceCheckinInput');
+        state.requirePresenceCheckin = !!(reqCk && reqCk.checked);
         state.bannedServerNote = document.getElementById('bannedServerNoteInput').value.trim();
         if (dashSlotMode !== 'auto' && !getActiveSlotKeys().includes(dashSlotMode)) dashSlotMode = 'auto';
         await saveData();
@@ -5446,7 +6008,8 @@
         const id = document.getElementById('editPlayerId').value;
         const checkedRoles = Array.from(document.querySelectorAll('.modal-role-cb:checked')).map((cb) => cb.value);
         if (!checkedRoles.length) { sfx.error(); return toast('Sélectionne au moins 1 rôle'); }
-        const payload = { id: id || 'p' + Date.now(), name: document.getElementById('pName').value.trim(), ffId: document.getElementById('pFfId').value.trim(), roles: checkedRoles, role: checkedRoles.join(' • ') };
+        const existingPlayer = id ? state.roster.find((p) => p.id === id) : null;
+        const payload = { id: id || 'p' + Date.now(), name: document.getElementById('pName').value.trim(), ffId: document.getElementById('pFfId').value.trim(), roles: checkedRoles, role: checkedRoles.join(' • '), password: existingPlayer ? getPlayerPassword(existingPlayer) : '' };
         if (id) { const idx = state.roster.findIndex((p) => p.id === id); if (idx !== -1) state.roster[idx] = payload; }
         else state.roster.push(payload);
         sfx.confirm(); saveData(); document.getElementById('playerModal').classList.add('hidden');
@@ -6313,6 +6876,7 @@
             const cp = state.activePlayerId;
             const rawInit = initialSnap.data();
             state = Object.assign(getDefaultData(activeTeamId), rawInit);
+            state.roster = normalizeRosterList(state.roster);
             state.activePlayerId = cp;
             const beforeCount = (state.chatMessages || []).length;
             const cleaned = pruneOldChatMessages(state.chatMessages);
@@ -6340,6 +6904,7 @@
           if (refAtStart !== teamDocRef || !snap.exists()) return;
           const cp = state.activePlayerId;
           const nextData = Object.assign(getDefaultData(activeTeamId), snap.data());
+          nextData.roster = normalizeRosterList(nextData.roster);
           processLiveFirestoreAlerts(prevSnapshotData, nextData);
           prevSnapshotData = JSON.parse(JSON.stringify(nextData));
           state = nextData;
