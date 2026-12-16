@@ -1983,6 +1983,22 @@
           </div>
         </div>
 
+        <!-- Scrim Duration (Default 150 min = 2h30, Editable by Admin) -->
+        <div class="hud-inner p-3.5 space-y-2.5 border border-sky-400/35">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-extrabold text-sky-300">⏱️ Durée d'un scrim (en minutes)</div>
+              <div class="text-[11px] text-slate-400">Par défaut 150 min (2h30) pour 5 maps. Après <code>Début + Durée</code>, le créneau bascule et se réinitialise automatiquement.</div>
+            </div>
+            <input type="number" id="scrimDurationMinutesInput" min="30" max="480" step="5" value="150" class="w-20 bg-hudpanel border border-white/15 rounded-lg px-2.5 py-1.5 text-center font-mono text-sm font-extrabold text-white focus:outline-none focus:border-sky-400 shrink-0" />
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-scrim-dur="120" class="scrim-dur-preset px-2.5 py-1 rounded bg-hudpanel hover:bg-sky-500/20 border border-white/15 text-[10px] font-bold text-slate-200 transition">120 min (2h00)</button>
+            <button type="button" data-scrim-dur="150" class="scrim-dur-preset px-2.5 py-1 rounded bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/50 text-[10px] font-bold text-sky-200 transition">150 min (2h30)</button>
+            <button type="button" data-scrim-dur="180" class="scrim-dur-preset px-2.5 py-1 rounded bg-hudpanel hover:bg-sky-500/20 border border-white/15 text-[10px] font-bold text-slate-200 transition">180 min (3h00)</button>
+          </div>
+        </div>
+
         <!-- Presence Check-in Toggle (Independent per Team in Firestore) -->
         <label class="flex items-center justify-between gap-3 hud-inner p-3 border border-emerald-500/35 cursor-pointer">
           <div>
@@ -2621,8 +2637,15 @@
           h30H: Math.floor(h30Min / 60), h30M: h30Min % 60,
           lobbyH: Math.floor(lobbyMin / 60), lobbyM: lobbyMin % 60,
           h5H: Math.floor(h5Min / 60), h5M: h5Min % 60,
-          endMins: totalStart + 90
+          durationMins: getScrimDurationMinutes(),
+          endMins: totalStart + getScrimDurationMinutes()
         };
+      }
+
+      function getScrimDurationMinutes() {
+        const raw = Number(state?.scrimDurationMinutes);
+        if (!Number.isFinite(raw) || raw < 30) return 150;
+        return Math.min(480, Math.round(raw));
       }
 
       function getSlots() {
@@ -2714,6 +2737,8 @@
           weeklyMvp: { name: '—', note: 'À désigner par l\'Admin', updatedAt: 0 },
           bgMusicUrl: './bgm.mp3',
           requirePresenceCheckin: false,
+          scrimDurationMinutes: 150,
+          completedSlotRollovers: {},
           scrimTimes: { slot1: '15:00', slot2: '20:30' },
           serversList: [...DEFAULT_SERVERS_LIST],
           scrimServers: JSON.parse(JSON.stringify(DEFAULT_SCRIM_SERVERS)),
@@ -3526,6 +3551,8 @@
           weeklyMvp: state.weeklyMvp || getDefaultData().weeklyMvp,
           bgMusicUrl: (state.bgMusicUrl || '').trim() || './bgm.mp3',
           requirePresenceCheckin: !!state.requirePresenceCheckin,
+          scrimDurationMinutes: getScrimDurationMinutes(),
+          completedSlotRollovers: state.completedSlotRollovers || {},
           scrimTimes: state.scrimTimes || { slot1: '15:00', slot2: '20:30' },
           serversList: getServersList(),
           scrimServers: { afternoon: getSlotServerConfig('afternoon'), evening: getSlotServerConfig('evening'), extra: getSlotServerConfig('extra') },
@@ -3577,6 +3604,51 @@
 
       // Helpers
       function getTodayDayName() { const d = new Date().getDay(); return DAYS[d === 0 ? 6 : d - 1]; }
+      let lastRolloverCheckMin = -1;
+      function autoRolloverCompletedSlots() {
+        if (!firestoreReady || !state) return;
+        const now = new Date();
+        const curMin = now.getHours() * 60 + now.getMinutes();
+        if (curMin === lastRolloverCheckMin) return;
+        lastRolloverCheckMin = curMin;
+
+        const todayName = getTodayDayName();
+        const todayIso = now.toISOString().slice(0, 10);
+        const slots = getSlots();
+        const activeKeys = getActiveSlotKeys();
+        if (!state.completedSlotRollovers || typeof state.completedSlotRollovers !== 'object') {
+          state.completedSlotRollovers = {};
+        }
+
+        let changed = false;
+        activeKeys.forEach((k) => {
+          const slot = slots[k];
+          if (!slot || curMin < slot.endMins) return;
+          const rollKey = `${todayIso}_${k}`;
+          if (state.completedSlotRollovers[rollKey]) return;
+
+          // Clear finished slot's starters, subs, check-ins & liveUrl for a clean next cycle
+          if (state.availability?.[todayName]?.[k]) state.availability[todayName][k] = {};
+          if (state.backupAvailability?.[todayName]?.[k]) state.backupAvailability[todayName][k] = {};
+          if (state.liveStreamLinks && typeof state.liveStreamLinks === 'object') {
+            Object.keys(state.liveStreamLinks).forEach((lk) => {
+              if (lk === `${todayIso}_${k}` || lk.startsWith(`${todayIso}_${k}_`)) {
+                state.liveStreamLinks[lk] = { liveUrl: '', updatedBy: '', updatedAt: '' };
+              }
+            });
+          }
+          state.completedSlotRollovers[rollKey] = Date.now();
+          if (dashSlotMode === k) dashSlotMode = 'auto';
+          changed = true;
+        });
+
+        if (changed) {
+          saveData().catch(() => {});
+          renderDashboard();
+          renderCalendar();
+        }
+      }
+
       function getUpcomingSlotInfo() {
         const now = new Date(), m = now.getHours() * 60 + now.getMinutes();
         const slots = getSlots();
@@ -4208,8 +4280,8 @@
         return (isSlotCancelLocked(day, slotKey, isTomorrow) || presenceExpired) && !isAdmin;
       }
 
-      function getSlotLiveStreamData(slotKey) {
-        const slotId = getCurrentLobbySlotId(slotKey);
+      function getSlotLiveStreamData(slotKey, isTomorrow = false) {
+        const slotId = getCurrentLobbySlotId(slotKey, isTomorrow);
         const ds = getDualServerState(slotKey);
         const srvKey = getServerStateKey(ds.activeServer);
         const fullKey = `${slotId}_${srvKey}`;
@@ -4269,7 +4341,7 @@
 
         // Toujours visible dès qu'un scrim est prévu sur le créneau actif (préparation, check-in ou en cours)
         box.classList.remove('hidden');
-        const liveData = getSlotLiveStreamData(info.slotKey);
+        const liveData = getSlotLiveStreamData(info.slotKey, info.isTomorrow);
 
         if (actionsEl) actionsEl.classList.toggle('hidden', !liveData.liveUrl);
         if (watchBtn && liveData.liveUrl) {
@@ -4630,6 +4702,7 @@
             subBtn.className = 'w-full py-2.5 px-4 rounded-lg bg-amberpro/15 hover:bg-amberpro/25 border border-amberpro/45 text-amberpro font-bold text-xs uppercase tracking-wider transition flex items-center justify-center gap-2';
           }
         }
+        autoRolloverCompletedSlots();
         updateCancelButtonState();
         renderLiveStreamBox();
 
@@ -4759,8 +4832,10 @@
         updateCountdownTick();
       }
 
-      function getCurrentLobbySlotId(slotKey) {
-        return `${new Date().toISOString().slice(0, 10)}_${slotKey}`;
+      function getCurrentLobbySlotId(slotKey, isTomorrow = false) {
+        const d = new Date();
+        if (isTomorrow) d.setDate(d.getDate() + 1);
+        return `${d.toISOString().slice(0, 10)}_${slotKey}`;
       }
 
       function isDiscordCheckinWindowOpen(day, slotKey, isTomorrow = false) {
@@ -4769,7 +4844,7 @@
         const now = new Date();
         const startT = new Date(now); startT.setHours(slot.startH, slot.startM, 0, 0);
         const dcT = new Date(now); dcT.setHours(slot.dcH, slot.dcM, 0, 0);
-        const closeT = new Date(startT.getTime() + 90 * 60000);
+        const closeT = new Date(startT.getTime() + getScrimDurationMinutes() * 60000);
         return now >= dcT && now <= closeT;
       }
 
@@ -4885,7 +4960,7 @@
         const now = new Date();
         const startT = new Date(now); startT.setHours(slot.startH, slot.startM, 0, 0);
         const openT = new Date(startT.getTime() - 30 * 60000);
-        const closeT = new Date(startT.getTime() + 90 * 60000);
+        const closeT = new Date(startT.getTime() + getScrimDurationMinutes() * 60000);
         return now >= openT && now <= closeT;
       }
 
@@ -4965,6 +5040,7 @@
         const cancelState = getScrimCancelState(info.day, info.slotKey, info.isTomorrow);
         if (h5Banner) h5Banner.classList.add('hidden');
 
+        const liveDurationMs = getScrimDurationMinutes() * 60 * 1000;
         if (cancelState.isCancelled) {
           digitsEl.textContent = '🚫 PAS DE SCRIM';
           digitsEl.className = 'font-esport text-3xl xl:text-4xl font-extrabold text-slate-300 tracking-wider leading-none';
@@ -4973,7 +5049,7 @@
         } else {
           if (noScrimNote) noScrimNote.classList.add('hidden');
           digitsEl.className = 'font-mono text-5xl xl:text-6xl font-bold text-white tabular-nums tracking-tight leading-none';
-          if (diffMs <= 0 && diffMs > -90 * 60 * 1000) {
+          if (diffMs <= 0 && diffMs > -liveDurationMs) {
             digitsEl.textContent = 'LIVE'; digitsEl.classList.add('text-accent');
             phaseEl.textContent = '🔥 Scrim en cours !';
           } else {
@@ -4991,6 +5067,7 @@
             } else phaseEl.textContent = `Début du scrim (${slot.short}) dans`;
           }
         }
+        autoRolloverCompletedSlots();
         updateCancelButtonState();
         renderLiveStreamBox();
         renderDiscordCheckin();
@@ -6502,9 +6579,17 @@
 
         const reqCk = document.getElementById('requirePresenceCheckinInput');
         if (reqCk) reqCk.checked = !!state.requirePresenceCheckin;
+        const durInp = document.getElementById('scrimDurationMinutesInput');
+        if (durInp) durInp.value = getScrimDurationMinutes();
         document.getElementById('bannedServerNoteInput').value = state.bannedServerNote || '';
         document.getElementById('scrimTimesModal').classList.remove('hidden');
       });
+
+      document.querySelectorAll('.scrim-dur-preset').forEach((b) => b.addEventListener('click', () => {
+        sfx.click();
+        const durInp = document.getElementById('scrimDurationMinutesInput');
+        if (durInp) durInp.value = b.dataset.scrimDur;
+      }));
 
       document.getElementById('scrimTimesForm').addEventListener('submit', async (e) => {
         e.preventDefault(); if (!isAdmin) return;
@@ -6563,6 +6648,10 @@
         };
         const reqCk = document.getElementById('requirePresenceCheckinInput');
         state.requirePresenceCheckin = !!(reqCk && reqCk.checked);
+        const durInp = document.getElementById('scrimDurationMinutesInput');
+        const parsedDur = parseInt(durInp ? durInp.value : '150', 10);
+        state.scrimDurationMinutes = (Number.isFinite(parsedDur) && parsedDur >= 30 && parsedDur <= 480) ? parsedDur : 150;
+        lastRolloverCheckMin = -1;
         state.bannedServerNote = document.getElementById('bannedServerNoteInput').value.trim();
         if (dashSlotMode !== 'auto' && !getActiveSlotKeys().includes(dashSlotMode)) dashSlotMode = 'auto';
         await saveData();
@@ -7711,7 +7800,7 @@
           return toast('🔒 Connecte-toi avec ton profil pour partager le lien du live.');
         }
         const info = getUpcomingSlotInfo();
-        const slotId = getCurrentLobbySlotId(info.slotKey);
+        const slotId = getCurrentLobbySlotId(info.slotKey, info.isTomorrow);
         const ds = getDualServerState(info.slotKey);
         const srvKey = getServerStateKey(ds.activeServer);
         const fullKey = `${slotId}_${srvKey}`;
@@ -7739,7 +7828,7 @@
 
       document.getElementById('copyLiveUrlBtn').addEventListener('click', () => {
         const info = getUpcomingSlotInfo();
-        const liveData = getSlotLiveStreamData(info.slotKey);
+        const liveData = getSlotLiveStreamData(info.slotKey, info.isTomorrow);
         if (!liveData.liveUrl) return;
         copyText(normalizeLiveUrlForHref(liveData.liveUrl), '📋 Lien du live copié !');
       });
