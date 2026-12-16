@@ -1905,11 +1905,11 @@
         const h60Min = ((totalStart - 60) % 1440 + 1440) % 1440;
         const regMin = parseHM(cfg.regTime, ((totalStart - 120) % 1440 + 1440) % 1440);
         const dcMin = parseHM(cfg.discordCheckinTime, h60Min);
-        const checkinMin = ((regMin - 45) % 1440 + 1440) % 1440;
+        const checkinMin = ((regMin + 40) % 1440 + 1440) % 1440;
         const h30Min = ((totalStart - 30) % 1440 + 1440) % 1440;
         const lobbyMin = ((totalStart - 15) % 1440 + 1440) % 1440;
         const h5Min = ((totalStart - 5) % 1440 + 1440) % 1440;
-        const h50Min = ((regMin - 50) % 1440 + 1440) % 1440;
+        const h50Min = ((checkinMin - 5) % 1440 + 1440) % 1440;
         return {
           id,
           serverName: cfg.name,
@@ -3179,10 +3179,10 @@
             lockBanner.textContent = `🚫 Pas de scrim sur ${slot.serverName} — Inscriptions verrouillées`;
           } else if (lockedRaw) {
             lockBanner.className = 'rounded-lg px-3 py-2 text-xs font-bold leading-snug border border-accent/60 bg-accent/15 text-red-200 flex items-center justify-between gap-2';
-            lockBanner.innerHTML = `<span>🔒 Inscriptions verrouillées à ${slot.checkin} (45 min avant la registration)</span>${isAdmin ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px]">🛡️ Admin</span>' : ''}`;
+            lockBanner.innerHTML = `<span>🔒 Inscriptions verrouillées à ${slot.checkin} (40 min après la registration)</span>${isAdmin ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px]">🛡️ Admin</span>' : ''}`;
           } else {
             lockBanner.className = 'rounded-lg px-3 py-2 text-[11px] font-semibold leading-snug border border-amberpro/35 bg-amberpro/10 text-amberpro';
-            lockBanner.textContent = `⏳ Fin des inscriptions à ${slot.checkin} (45 min avant la registration)`;
+            lockBanner.textContent = `⏳ Fin des inscriptions à ${slot.checkin} (40 min après la registration)`;
           }
         }
 
@@ -5168,7 +5168,7 @@
           `🏆 Serveur : ${slot.serverName}`,
           `📋 Registration : ${slot.regShort} • Check-in : ${slot.dcShort}`,
           ``,
-          `Inscrivez-vous dès maintenant et au plus tard 45 min avant la registration (avant ${slot.checkin}) sur l'application (Titulaire ou Sub) :`,
+          `Inscrivez-vous dès maintenant et au plus tard 40 min après la registration (avant ${slot.checkin}) sur l'application (Titulaire ou Sub) :`,
           ``,
           `✅ Team complète (4/4) = Scrim confirmé`,
           `❌ Team incomplète = Pas de scrim`,
