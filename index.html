@@ -876,10 +876,13 @@
 
       <!-- Guide d'Utilisation de l'Application ITREIGN -->
       <div id="appGuideSection" class="hud-card p-5 space-y-4">
-        <div>
-          <div class="font-mono text-[10px] font-bold uppercase tracking-widest text-sky-400">MODE D'EMPLOI JOUEURS • MOBILE & PC</div>
-          <h2 class="font-esport text-3xl font-extrabold text-white leading-none mt-0.5">📘 GUIDE D'UTILISATION ITREIGN</h2>
-          <p class="text-xs text-slate-400 mt-1">Tout ce qu'il faut savoir pour installer l'app, s'inscrire aux scrims et jouer sans erreur.</p>
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <div class="font-mono text-[10px] font-bold uppercase tracking-widest text-sky-400">MODE D'EMPLOI JOUEURS • MOBILE & PC</div>
+            <h2 class="font-esport text-3xl font-extrabold text-white leading-none mt-0.5">📘 GUIDE D'UTILISATION ITREIGN</h2>
+            <p class="text-xs text-slate-400 mt-1">Tout ce qu'il faut savoir pour installer l'app, s'inscrire aux scrims et jouer sans erreur.</p>
+          </div>
+          <button type="button" class="replay-tutorial-btn px-3 py-1.5 rounded-lg bg-hudpanel hover:bg-white/10 border border-white/15 text-slate-200 font-bold text-xs transition shrink-0">❓ Revoir le tutoriel</button>
         </div>
 
         <div id="appGuideCards" class="space-y-2">
@@ -1509,7 +1512,10 @@
           <div class="font-mono text-[10px] font-bold uppercase tracking-widest text-sky-400">MODE D'EMPLOI JOUEURS • ITREIGN E-SPORT</div>
           <h3 class="font-esport text-3xl font-extrabold text-white leading-none mt-0.5">📘 GUIDE D'UTILISATION DE L'APPLICATION</h3>
         </div>
-        <button type="button" class="close-modal text-slate-400 hover:text-white text-xl font-bold px-1" aria-label="Fermer">✕</button>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" class="replay-tutorial-btn px-2.5 py-1 rounded-lg bg-hudpanel hover:bg-white/10 border border-white/15 text-slate-200 font-bold text-[11px] transition">❓ Revoir le tutoriel</button>
+          <button type="button" class="close-modal text-slate-400 hover:text-white text-xl font-bold px-1" aria-label="Fermer">✕</button>
+        </div>
       </div>
       <div id="guideModalBody" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
     </div>
@@ -1679,7 +1685,42 @@
     </div>
   </div>
 
-  <!-- MODAL: 2-STEP WELCOME & PROFILE SELECTION ("Bienvenue — Guilde Gasy Unity") -->
+  <!-- MODAL: 4-STEP INTERACTIVE ONBOARDING TUTORIAL (FIRST VISIT ONLY) -->
+  <div id="onboardingTutorialModal" class="hidden fixed inset-0 z-[80] bg-black/90 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="hud-card max-w-md w-full p-5 sm:p-6 space-y-4 relative overflow-hidden border-accent/50">
+      <div class="absolute top-0 inset-x-0 h-[2px] bg-accent"></div>
+
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded bg-accent/20 border border-accent/45 font-mono text-[10px] font-extrabold text-accent" id="tutorialStepCounter">1/4</span>
+          <span class="font-mono text-[10px] font-bold uppercase tracking-widest text-slate-400">BIENVENUE • GASY UNITY</span>
+        </div>
+        <button type="button" id="tutorialSkipBtn" class="text-xs font-bold text-slate-400 hover:text-white px-2 py-1 rounded hover:bg-white/5 transition">Passer</button>
+      </div>
+
+      <!-- Progress bar -->
+      <div class="h-1 w-full rounded-full bg-white/10 overflow-hidden">
+        <div id="tutorialProgressBar" class="h-full bg-accent transition-all duration-300" style="width: 25%;"></div>
+      </div>
+
+      <div class="hud-inner p-4 space-y-2.5 min-h-[145px] flex flex-col justify-center">
+        <div id="tutorialStepIcon" class="text-3xl leading-none">🛡️</div>
+        <h3 id="tutorialStepTitle" class="font-esport text-2xl sm:text-3xl font-extrabold text-white leading-tight">Connexion & Multi-teams</h3>
+        <p id="tutorialStepBody" class="text-xs sm:text-sm text-slate-300 leading-relaxed">Choisis ton pseudo dans la guilde Gasy Unity et crée ton PIN. Si tu es dans plusieurs teams, tu pourras basculer entre elles en haut de l'écran.</p>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 pt-1">
+        <button type="button" id="tutorialPrevBtn" class="px-3.5 py-2 rounded-lg bg-hudpanel hover:bg-white/10 border border-white/15 text-slate-300 font-bold text-xs uppercase tracking-wider transition disabled:opacity-35" disabled>
+          ← Précédent
+        </button>
+        <button type="button" id="tutorialNextBtn" class="btn-sheen px-5 py-2 rounded-lg bg-accent hover:bg-red-500 text-white font-bold text-xs uppercase tracking-wider transition">
+          Suivant →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: DIRECT GUILD PROFILE SELECTION ("Bienvenue — Guilde Gasy Unity") -->
   <div id="profileSelectModal" class="hidden fixed inset-0 z-[70] bg-black/90 backdrop-blur-md flex items-center justify-center p-4">
     <div class="hud-card max-w-lg w-full p-6 space-y-5 relative overflow-hidden">
       <div class="absolute top-0 inset-x-0 h-[2px] bg-accent"></div>
@@ -1714,19 +1755,23 @@
         </div>
       </div>
 
-      <!-- STEP 2: CHOOSE YOUR PLAYER PSEUDO -->
-      <div id="profileStepList" class="hidden space-y-4">
+      <!-- STEP 2: DIRECT GLOBAL GUILD MEMBER SELECTION WITH FAST SEARCH -->
+      <div id="profileStepList" class="hidden space-y-3.5">
         <div class="flex items-start justify-between gap-3">
           <div>
-            <div id="profileModalTeamTag" class="font-mono text-[11px] font-bold tracking-widest text-accent uppercase">ÉTAPE 2 / 2 • TEAM IT REIGN</div>
+            <div id="profileModalTeamTag" class="font-mono text-[11px] font-bold tracking-widest text-accent uppercase">GUILDE GASY UNITY • CONNEXION</div>
             <h2 class="font-esport text-3xl md:text-4xl font-extrabold text-white mt-1 leading-none">👤 QUI ÊTES-VOUS ?</h2>
-            <p class="text-xs text-slate-400 mt-1.5">Choisis ton pseudo parmi la liste des joueurs de cette team.</p>
+            <p class="text-xs text-slate-400 mt-1">Sélectionne ton pseudo dans la liste globale de la guilde.</p>
           </div>
-          <button type="button" id="backToStepTeamBtn" class="px-2.5 py-1.5 rounded-lg bg-hudpanel hover:bg-white/10 border border-white/10 text-[11px] font-bold text-slate-300 shrink-0">↩️ Team</button>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" id="backToStepTeamBtn" class="hidden px-2.5 py-1.5 rounded-lg bg-hudpanel hover:bg-white/10 border border-white/10 text-[11px] font-bold text-slate-300">↩️ Team</button>
+            <button type="button" id="closeProfileModalListBtn" class="hidden text-slate-400 hover:text-white text-lg font-bold px-2 py-1" aria-label="Fermer">✕</button>
+          </div>
         </div>
-        <div id="profileSelectGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[46vh] overflow-y-auto"></div>
+        <input type="search" id="profileSearchInput" placeholder="🔍 Rechercher ton pseudo..." aria-label="Rechercher ton pseudo" autocomplete="off" class="w-full hud-inner px-3.5 py-2 text-xs text-white focus:outline-none focus:border-accent" />
+        <div id="profileSelectGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[44vh] overflow-y-auto"></div>
         <div class="border-t border-white/10 pt-3 flex flex-wrap items-center justify-between gap-3">
-          <span class="font-mono text-[10px] text-slate-400 uppercase">Profil mémorisé localement</span>
+          <span class="font-mono text-[10px] text-slate-400 uppercase">Session active</span>
           <button type="button" id="spectatorModeBtn" class="text-xs font-semibold text-slate-400 hover:text-white underline underline-offset-4">
             Continuer en spectateur (Lecture seule)
           </button>
@@ -1925,6 +1970,10 @@
         <div>
           <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1.5">Rôles (Multi-sélection)</label>
           <div id="pRolesContainer" class="flex flex-wrap gap-1.5 hud-inner p-2.5"></div>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold uppercase text-sky-400 mb-1.5">Équipes assignées (1 ou plusieurs teams)</label>
+          <div id="pTeamsContainer" class="flex flex-wrap gap-2 hud-inner p-2.5"></div>
         </div>
         <div class="flex gap-2 pt-2">
           <button type="submit" class="flex-1 py-2.5 rounded-lg bg-accent hover:bg-red-500 text-white font-bold text-xs uppercase tracking-wider">Enregistrer</button>
@@ -2382,7 +2431,9 @@
     const db = getFirestore(app);
     const TEAM_STORAGE_KEY = 'ggu_selected_team';
     const HOME_TEAM_KEY = 'ggu_home_team';
+    const HOME_TEAMS_KEY = 'ggu_home_teams';
     const HOME_PLAYER_KEY = 'ggu_home_player';
+    const TUTORIAL_SEEN_KEY = 'hasSeenTutorial';
     // 👇 Remplace cette URL par le lien direct de ton fichier .apk officiel :
     const OFFICIAL_APK_URL = 'https://github.com/llcryzen-eng/itreign-scrims/releases/download/v1.0/iTReign.Scrims.apk';
     const DEFAULT_GUILD_TEAMS = [
@@ -2429,7 +2480,46 @@
     }
 
     let guildTeams = JSON.parse(JSON.stringify(DEFAULT_GUILD_TEAMS));
+    let guildMembers = [];
     let unsubscribeGuildSnapshot = null;
+
+    function normalizeGuildMember(raw, fallbackTeamId = 'itreign') {
+      if (!raw || typeof raw !== 'object') return null;
+      const name = String(raw.name || '').trim();
+      if (!name) return null;
+      const id = String(raw.id || ('m_' + name.toLowerCase().replace(/[^a-z0-9]+/g, '_'))).trim();
+      const rawTeams = Array.isArray(raw.teams) ? raw.teams : (raw.team ? [raw.team] : [fallbackTeamId]);
+      const teams = [...new Set(rawTeams.map((t) => String(t || '').trim().toLowerCase()).filter(Boolean))];
+      if (!teams.length) teams.push(fallbackTeamId);
+      const roles = Array.isArray(raw.roles) && raw.roles.length ? raw.roles : (raw.role ? String(raw.role).split(/[•,/]+/).map((s) => s.trim()).filter(Boolean) : ['Rusher']);
+      return {
+        id,
+        name,
+        ffId: String(raw.ffId || ''),
+        roles: roles.length ? roles : ['Rusher'],
+        role: (roles.length ? roles : ['Rusher']).join(' • '),
+        password: typeof raw.password === 'string' ? raw.password : '',
+        teams
+      };
+    }
+
+    function getGuildMembers() {
+      const cleaned = (Array.isArray(guildMembers) ? guildMembers : []).map((m) => normalizeGuildMember(m)).filter(Boolean);
+      return cleaned;
+    }
+
+    function findGuildMemberByIdOrName(pid, name = '') {
+      const all = getGuildMembers();
+      if (pid) {
+        const byId = all.find((m) => m.id === pid);
+        if (byId) return byId;
+      }
+      const normName = String(name || '').trim().toLowerCase();
+      if (normName) {
+        return all.find((m) => m.name.trim().toLowerCase() === normName) || null;
+      }
+      return null;
+    }
 
     function normalizeGuildTeam(raw) {
       if (!raw || typeof raw !== 'object') return null;
@@ -2469,6 +2559,13 @@
     localStorage.removeItem(HOME_TEAM_KEY);
     localStorage.removeItem(HOME_PLAYER_KEY);
     let homeTeamId = sessionStorage.getItem(HOME_TEAM_KEY) || '';
+    let homeTeams = (() => {
+      try {
+        const raw = JSON.parse(sessionStorage.getItem(HOME_TEAMS_KEY) || '[]');
+        if (Array.isArray(raw) && raw.length) return raw;
+      } catch {}
+      return homeTeamId ? [homeTeamId] : [];
+    })();
     let homePlayerId = sessionStorage.getItem(HOME_PLAYER_KEY) || '';
     let activeTeamId = homeTeamId || localStorage.getItem(TEAM_STORAGE_KEY) || 'itreign';
     let teamDocRef = doc(db, "teams", activeTeamId);
@@ -2477,8 +2574,13 @@
     (() => {
       function getActiveTeam() { return getTeamById(activeTeamId) || getGuildTeams()[0]; }
       function getHomeTeam() { return getTeamById(homeTeamId); }
+      function getHomeTeamIds() {
+        if (Array.isArray(homeTeams) && homeTeams.length) return homeTeams;
+        return homeTeamId ? [homeTeamId] : [];
+      }
       function isViewingOtherTeamReadOnly() {
-        return !isSuperAdmin && !isSpectator && !!homeTeamId && activeTeamId !== homeTeamId;
+        const myTeams = getHomeTeamIds();
+        return !isSuperAdmin && !isSpectator && myTeams.length > 0 && !myTeams.includes(activeTeamId);
       }
       const DAYS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
       const DEFAULT_MAP_LIST = ['Bermuda', 'Purgatory', 'Kalahari', 'Alpine', 'NeXTerra', 'Solara'];
@@ -3033,7 +3135,8 @@
       }
 
       function isCurrentUserTeamAdminOnActiveTeam() {
-        if (isSpectator || !homeTeamId || activeTeamId !== homeTeamId || !state || !state.activePlayerId) return false;
+        const myTeams = getHomeTeamIds();
+        if (isSpectator || !myTeams.includes(activeTeamId) || !state || !state.activePlayerId) return false;
         const activeP = (state.roster || []).find((p) => p.id === state.activePlayerId);
         return isPlayerTeamAdmin(activeP);
       }
@@ -4536,7 +4639,7 @@
         }
 
         state = getDefaultData(activeTeamId);
-        state.activePlayerId = (!isSpectator && homeTeamId === activeTeamId && homePlayerId) ? homePlayerId : null;
+        state.activePlayerId = (!isSpectator && getHomeTeamIds().includes(activeTeamId) && homePlayerId) ? homePlayerId : null;
         pendingConfirmPlayerId = null;
         prevSnapshotData = null;
         firestoreReady = false;
@@ -4562,34 +4665,157 @@
         }
       }
 
+      async function syncGuildMembersFromTeamsIfEmpty() {
+        const current = getGuildMembers();
+        if (current.length > 0) return current;
+        const mergedByName = new Map();
+        const teams = getGuildTeams();
+        await Promise.all(teams.map(async (t) => {
+          try {
+            const snap = await getDoc(doc(db, "teams", t.docId));
+            if (!snap.exists()) return;
+            const d = snap.data();
+            const rList = normalizeRosterList(d.roster || []);
+            rList.forEach((p) => {
+              const key = p.name.trim().toLowerCase();
+              if (!key) return;
+              if (mergedByName.has(key)) {
+                const ex = mergedByName.get(key);
+                if (!ex.teams.includes(t.id)) ex.teams.push(t.id);
+                if (!ex.password && p.password) ex.password = p.password;
+                if (!ex.ffId && p.ffId) ex.ffId = p.ffId;
+              } else {
+                mergedByName.set(key, {
+                  id: p.id,
+                  name: p.name,
+                  ffId: p.ffId || '',
+                  roles: getPlayerRoles(p),
+                  role: getPlayerRoles(p).join(' • '),
+                  password: getPlayerPassword(p),
+                  teams: [t.id]
+                });
+              }
+            });
+          } catch {}
+        }));
+        const list = Array.from(mergedByName.values());
+        if (list.length > 0) {
+          guildMembers = list;
+          await setDoc(guildDocRef, { members: list, updatedAt: new Date().toISOString() }, { merge: true }).catch(() => {});
+        }
+        return list;
+      }
+
+      async function saveGuildMembersAndSyncTeams(updatedMember, opts = {}) {
+        const { removeMemberId = null } = opts;
+        let list = getGuildMembers();
+        if (removeMemberId) {
+          list = list.filter((m) => m.id !== removeMemberId);
+        } else if (updatedMember) {
+          const norm = normalizeGuildMember(updatedMember, activeTeamId);
+          if (!norm) return;
+          const idx = list.findIndex((m) => m.id === norm.id || m.name.trim().toLowerCase() === norm.name.trim().toLowerCase());
+          if (idx !== -1) list[idx] = norm;
+          else list.push(norm);
+        }
+        guildMembers = list;
+        await setDoc(guildDocRef, { members: list, updatedAt: new Date().toISOString() }, { merge: true });
+
+        // Keep each team's Firestore roster in sync for full compatibility with bot & availability
+        const targetId = removeMemberId || (updatedMember ? updatedMember.id : null);
+        if (!targetId) return;
+        const memberObj = removeMemberId ? null : normalizeGuildMember(updatedMember, activeTeamId);
+        const teams = getGuildTeams();
+        for (const t of teams) {
+          const shouldBeInTeam = !!memberObj && memberObj.teams.includes(t.id);
+          const rosterEntry = memberObj ? {
+            id: memberObj.id,
+            name: memberObj.name,
+            ffId: memberObj.ffId,
+            roles: memberObj.roles,
+            role: memberObj.role,
+            password: memberObj.password
+          } : null;
+
+          if (t.id === activeTeamId) {
+            const idx = state.roster.findIndex((p) => p.id === targetId || (memberObj && p.name.trim().toLowerCase() === memberObj.name.trim().toLowerCase()));
+            if (shouldBeInTeam) {
+              if (idx !== -1) state.roster[idx] = { ...state.roster[idx], ...rosterEntry };
+              else state.roster.push(rosterEntry);
+            } else if (idx !== -1) {
+              state.roster.splice(idx, 1);
+            }
+            await saveData();
+          } else {
+            try {
+              const tRef = doc(db, "teams", t.docId);
+              const tSnap = await getDoc(tRef);
+              if (!tSnap.exists()) continue;
+              const tRoster = normalizeRosterList(tSnap.data().roster || []);
+              const idx = tRoster.findIndex((p) => p.id === targetId || (memberObj && p.name.trim().toLowerCase() === memberObj.name.trim().toLowerCase()));
+              let changed = false;
+              if (shouldBeInTeam) {
+                if (idx !== -1) { tRoster[idx] = { ...tRoster[idx], ...rosterEntry }; changed = true; }
+                else { tRoster.push(rosterEntry); changed = true; }
+              } else if (idx !== -1) {
+                tRoster.splice(idx, 1);
+                changed = true;
+              }
+              if (changed) {
+                await updateDoc(tRef, { roster: tRoster, updatedAt: new Date().toISOString() });
+              }
+            } catch {}
+          }
+        }
+      }
+
       function renderProfileSelectGrid() {
         const grid = document.getElementById('profileSelectGrid');
         if (!grid) return;
-        if (!state.roster || !state.roster.length) {
+        const searchQ = (document.getElementById('profileSearchInput')?.value || '').trim().toLowerCase();
+        const guildList = getGuildMembers();
+        const sourceList = guildList.length > 0
+          ? guildList
+          : (state.roster || []).map((p) => normalizeGuildMember({ ...p, teams: [activeTeamId] }, activeTeamId)).filter(Boolean);
+
+        const filtered = searchQ
+          ? sourceList.filter((m) => m.name.toLowerCase().includes(searchQ))
+          : sourceList;
+
+        if (!sourceList.length) {
           grid.innerHTML = `<div class="sm:col-span-2 hud-inner p-4 text-center text-xs text-slate-300 space-y-1">
-            <div class="font-bold text-amberpro">Aucun joueur encore configuré dans ${escapeHtml(getActiveTeam().label)}</div>
-            <div class="text-slate-400">Clique sur « Continuer en spectateur » puis connecte-toi en Admin pour ajouter les joueurs dans Équipe & Rôles.</div>
+            <div class="font-bold text-amberpro">Aucun joueur encore configuré dans la Guilde Gasy Unity</div>
+            <div class="text-slate-400">Clique sur « Continuer en spectateur » puis connecte-toi en Admin pour ajouter les joueurs.</div>
           </div>`;
           return;
         }
-        grid.innerHTML = state.roster.map((p, idx) => {
-          const isCur = !isSpectator && !!state.activePlayerId && p.id === state.activePlayerId;
-          const locked = hasPlayerPassword(p);
+        if (!filtered.length) {
+          grid.innerHTML = `<div class="sm:col-span-2 hud-inner p-4 text-center text-xs text-slate-400">Aucun joueur trouvé pour « ${escapeHtml(searchQ)} ».</div>`;
+          return;
+        }
+        grid.innerHTML = filtered.map((m, idx) => {
+          const isCur = !isSpectator && !!homePlayerId && m.id === homePlayerId;
+          const locked = hasPlayerPassword(m);
+          const teamPills = (m.teams || []).map((tid) => {
+            const tm = getTeamById(tid);
+            const lbl = tm ? `${tm.emoji} ${tm.label.replace(/^TEAM\s+/i, '')}` : tid.toUpperCase();
+            return `<span class="px-1.5 py-0.5 rounded bg-white/10 text-[9px] font-mono font-bold text-slate-200">${escapeHtml(lbl)}</span>`;
+          }).join('');
           return `
-            <button type="button" data-pick-profile="${p.id}" class="pick-profile-btn group text-left p-3.5 rounded-lg hud-inner hover:border-accent ${isCur ? 'border-accent' : ''} transition flex items-center justify-between gap-2">
-              <div class="min-w-0">
-                <div class="font-mono text-[10px] text-slate-400 uppercase tracking-widest">0${idx + 1} // ${escapeHtml(p.role || 'Joueur')}</div>
-                <div class="font-esport text-2xl font-extrabold text-white group-hover:text-accent transition leading-tight mt-0.5 flex items-center gap-1.5">
-                  <span class="truncate">${escapeHtml(p.name)}</span>
-                  ${locked ? '<span class="text-sm text-amberpro shrink-0" title="Profil protégé par mot de passe">🔒</span>' : ''}
+            <button type="button" data-pick-profile="${escapeHtml(m.id)}" class="pick-profile-btn group text-left p-3.5 rounded-lg hud-inner hover:border-accent ${isCur ? 'border-accent' : ''} transition flex items-center justify-between gap-2">
+              <div class="min-w-0 space-y-1">
+                <div class="font-esport text-2xl font-extrabold text-white group-hover:text-accent transition leading-none flex items-center gap-1.5">
+                  <span class="truncate">${escapeHtml(m.name)}</span>
+                  ${locked ? '<span class="text-sm text-amberpro shrink-0" title="Profil protégé par PIN">🔒</span>' : ''}
                 </div>
+                <div class="flex flex-wrap gap-1">${teamPills}</div>
               </div>
               <span class="font-mono text-xs shrink-0 ${isCur ? 'text-accent font-bold' : 'text-slate-400'}">${isCur ? 'ACTIF' : '→'}</span>
             </button>`;
         }).join('');
         grid.querySelectorAll('.pick-profile-btn').forEach((btn) => btn.addEventListener('click', () => {
           const pid = btn.dataset.pickProfile;
-          const picked = state.roster.find((x) => x.id === pid);
+          const picked = sourceList.find((x) => x.id === pid);
           if (!picked) return;
           sfx.click();
           pendingConfirmPlayerId = pid;
@@ -4607,12 +4833,16 @@
         }));
       }
 
-      function openProfileSelectModal(mandatory = false, initialStep = 'team') {
+      function openProfileSelectModal(mandatory = false, initialStep = 'list') {
         pendingConfirmPlayerId = null;
         renderWelcomeTeamsGrid();
+        const searchInp = document.getElementById('profileSearchInput');
+        if (searchInp) searchInp.value = '';
         showProfileStep(initialStep);
         if (initialStep === 'list') renderProfileSelectGrid();
-        document.getElementById('closeProfileModalBtn').classList.toggle('hidden', mandatory || (!state.activePlayerId && !isSpectator));
+        const hideClose = mandatory || (!state.activePlayerId && !isSpectator);
+        document.getElementById('closeProfileModalBtn')?.classList.toggle('hidden', hideClose);
+        document.getElementById('closeProfileModalListBtn')?.classList.toggle('hidden', hideClose);
         document.getElementById('profileSelectModal').classList.remove('hidden');
       }
 
@@ -6072,6 +6302,24 @@
                   <span class="font-mono text-[11px]">${pts}/3 pts</span>
                 </div>
 
+                ${isAdmin ? (() => {
+                  const gm = findGuildMemberByIdOrName(p.id, p.name);
+                  const assignedTeams = gm ? gm.teams : [activeTeamId];
+                  return `
+                    <div class="hud-inner p-2.5 space-y-1.5 border border-sky-400/25">
+                      <div class="font-mono text-[10px] font-bold uppercase text-sky-400">Teams assignées (multi-sélection) :</div>
+                      <div class="flex flex-wrap gap-2">
+                        ${getGuildTeams().map((tm) => {
+                          const checked = assignedTeams.includes(tm.id);
+                          return `<label class="inline-flex items-center gap-1.5 px-2 py-1 rounded bg-hudpanel border ${checked ? 'border-sky-400/60 text-white' : 'border-white/10 text-slate-400'} text-[11px] font-bold cursor-pointer select-none">
+                            <input type="checkbox" class="roster-member-team-cb accent-sky-400" data-member-pid="${escapeHtml(p.id)}" data-team-id="${escapeHtml(tm.id)}" ${checked ? 'checked' : ''} />
+                            <span>${escapeHtml(tm.emoji)} ${escapeHtml(tm.label.replace(/^TEAM\s+/i, ''))}</span>
+                          </label>`;
+                        }).join('')}
+                      </div>
+                    </div>`;
+                })() : ''}
+
                 ${canEditRoles ? `
                   <button type="button" data-toggle-roles-edit="${p.id}" class="toggle-roles-edit-btn w-full py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider border transition ${isEditingRoles ? 'bg-emerald-600 border-emerald-500 text-white' : 'bg-hudpanel hover:bg-white/10 border-white/10 text-slate-300'}">
                     ${isEditingRoles ? '✓ Terminer' : '⚙️ Modifier rôles'}
@@ -6083,6 +6331,34 @@
         grid.querySelectorAll('.copy-id-btn').forEach((b) => b.addEventListener('click', () => copyText(b.dataset.copyId, `ID ${b.dataset.copyId} copié !`)));
         grid.querySelectorAll('.edit-player-btn').forEach((b) => b.addEventListener('click', () => { sfx.click(); openPlayerModal(b.dataset.editPlayer); }));
         grid.querySelectorAll('.admin-pwd-player-btn').forEach((b) => b.addEventListener('click', () => { sfx.click(); openAdminResetPlayerPwdModal(b.dataset.adminPwdPlayer); }));
+        if (isAdmin) {
+          grid.querySelectorAll('.roster-member-team-cb').forEach((cb) => cb.addEventListener('change', async () => {
+            const pid = cb.dataset.memberPid;
+            const p = state.roster.find((x) => x.id === pid);
+            if (!p) return;
+            const cbs = Array.from(grid.querySelectorAll(`.roster-member-team-cb[data-member-pid="${pid}"]`));
+            const selectedTeams = cbs.filter((x) => x.checked).map((x) => x.dataset.teamId);
+            if (!selectedTeams.length) {
+              cb.checked = true;
+              sfx.error();
+              return toast('⚠️ Un joueur doit appartenir à au moins 1 team.');
+            }
+            const gm = findGuildMemberByIdOrName(p.id, p.name);
+            const payload = {
+              id: gm ? gm.id : p.id,
+              name: p.name,
+              ffId: p.ffId || (gm ? gm.ffId : ''),
+              roles: getPlayerRoles(p),
+              role: getPlayerRoles(p).join(' • '),
+              password: getPlayerPassword(p) || (gm ? gm.password : ''),
+              teams: selectedTeams
+            };
+            await saveGuildMembersAndSyncTeams(payload);
+            sfx.confirm();
+            renderRoster();
+            toast(`✅ Teams de ${p.name} mises à jour (${selectedTeams.length})`);
+          }));
+        }
         grid.querySelectorAll('.toggle-roles-edit-btn').forEach((b) => b.addEventListener('click', () => {
           sfx.click();
           const pid = b.dataset.toggleRolesEdit;
@@ -6723,21 +6999,37 @@
           </label>`).join('');
       }
 
+      function renderPlayerModalTeams(selectedTeamIds = [activeTeamId]) {
+        const box = document.getElementById('pTeamsContainer');
+        if (!box) return;
+        const sel = Array.isArray(selectedTeamIds) && selectedTeamIds.length ? selectedTeamIds : [activeTeamId];
+        box.innerHTML = getGuildTeams().map((tm) => {
+          const checked = sel.includes(tm.id);
+          return `<label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-hudpanel border ${checked ? 'border-sky-400/60 text-white' : 'border-white/10 text-slate-300'} text-xs font-bold cursor-pointer select-none">
+            <input type="checkbox" class="modal-team-cb accent-sky-400" value="${escapeHtml(tm.id)}" ${checked ? 'checked' : ''} />
+            <span>${escapeHtml(tm.emoji)} ${escapeHtml(tm.label)}</span>
+          </label>`;
+        }).join('');
+      }
+
       function openPlayerModal(pid = null) {
         const del = document.getElementById('deletePlayerBtn');
         if (pid) {
           const p = state.roster.find((x) => x.id === pid);
+          const gm = findGuildMemberByIdOrName(p.id, p.name);
           document.getElementById('playerModalTitle').textContent = `ÉDITER ${p.name}`;
           document.getElementById('editPlayerId').value = p.id;
           document.getElementById('pName').value = p.name;
           document.getElementById('pFfId').value = p.ffId;
           renderPlayerModalRoles(getPlayerRoles(p));
+          renderPlayerModalTeams(gm ? gm.teams : [activeTeamId]);
           del.classList.remove('hidden');
         } else {
           document.getElementById('playerModalTitle').textContent = 'AJOUTER UN JOUEUR';
           document.getElementById('playerForm').reset();
           document.getElementById('editPlayerId').value = '';
           renderPlayerModalRoles(['Rusher']);
+          renderPlayerModalTeams([activeTeamId]);
           del.classList.add('hidden');
         }
         document.getElementById('playerModal').classList.remove('hidden');
@@ -6792,10 +7084,21 @@
         }
       });
 
-      document.getElementById('confirmProfileYesBtn').addEventListener('click', () => {
+      document.getElementById('closeProfileModalListBtn')?.addEventListener('click', () => {
+        if (!state.activePlayerId && !isSpectator) return;
+        sfx.click();
+        document.getElementById('profileSelectModal').classList.add('hidden');
+      });
+      document.getElementById('profileSearchInput')?.addEventListener('input', () => {
+        renderProfileSelectGrid();
+      });
+
+      document.getElementById('confirmProfileYesBtn').addEventListener('click', async () => {
         if (!pendingConfirmPlayerId) return;
         const pid = pendingConfirmPlayerId;
-        const picked = state.roster.find((x) => x.id === pid);
+        const pickedGuild = findGuildMemberByIdOrName(pid);
+        const pickedRoster = state.roster.find((x) => x.id === pid);
+        const picked = pickedGuild || pickedRoster;
         if (picked && hasPlayerPassword(picked)) {
           const entered = document.getElementById('confirmProfilePwdInput').value;
           const errEl = document.getElementById('confirmProfilePwdError');
@@ -6813,25 +7116,34 @@
         }
         pendingConfirmPlayerId = null;
         isSpectator = false;
-        homeTeamId = activeTeamId;
+        const memberTeams = (pickedGuild && Array.isArray(pickedGuild.teams) && pickedGuild.teams.length)
+          ? pickedGuild.teams.filter((tid) => !!getTeamById(tid))
+          : [activeTeamId];
+        homeTeams = memberTeams.length ? memberTeams : [activeTeamId];
+        homeTeamId = homeTeams[0];
         homePlayerId = pid;
         sessionStorage.setItem(HOME_TEAM_KEY, homeTeamId);
+        sessionStorage.setItem(HOME_TEAMS_KEY, JSON.stringify(homeTeams));
         sessionStorage.setItem(HOME_PLAYER_KEY, homePlayerId);
-        localStorage.setItem(TEAM_STORAGE_KEY, activeTeamId);
-        state.activePlayerId = pid;
         document.getElementById('profileSelectModal').classList.add('hidden');
         sfx.confirm();
         if (soundEnabled && localStorage.getItem('itreign_music') !== 'off') {
           bgMusicUnlocked = true;
           syncBgMusicSource(state.bgMusicUrl, true);
         }
-        updateTeamSwitcherUI();
-        applyAdminPermissions();
-        renderPlayerBadge(); renderChat(); renderSupport();
+        if (!homeTeams.includes(activeTeamId)) {
+          await switchActiveTeam(homeTeamId);
+        } else {
+          state.activePlayerId = pid;
+          localStorage.setItem(TEAM_STORAGE_KEY, activeTeamId);
+          updateTeamSwitcherUI();
+          applyAdminPermissions();
+          renderPlayerBadge(); renderChat(); renderSupport();
+        }
         startChatCatchupIfReady();
-        const c = state.roster.find((x) => x.id === pid);
         const taNotice = isCurrentUserTeamAdminOnActiveTeam() ? ' • 👑 Admin Team activé' : '';
-        toast(`✅ Profil confirmé : ${c ? c.name : pid} (${getActiveTeam().label})${taNotice}`);
+        const multiTxt = homeTeams.length > 1 ? ` (${homeTeams.length} teams)` : ` (${getActiveTeam().label})`;
+        toast(`✅ Profil confirmé : ${picked ? picked.name : pid}${multiTxt}${taNotice}`);
       });
 
       document.getElementById('openMyPwdModalBtn').addEventListener('click', () => {
@@ -6853,7 +7165,8 @@
           sfx.error(); errEl.textContent = '❌ Les deux mots de passe ne correspondent pas.'; errEl.classList.remove('hidden'); return;
         }
         activeP.password = np;
-        await saveData();
+        const gmSet = findGuildMemberByIdOrName(activeP.id, activeP.name);
+        await saveGuildMembersAndSyncTeams({ ...activeP, teams: gmSet ? gmSet.teams : [activeTeamId], password: np });
         sfx.confirm();
         document.getElementById('myPlayerPwdModal').classList.add('hidden');
         renderPlayerBadge(); renderRoster();
@@ -6878,7 +7191,8 @@
           sfx.error(); errEl.textContent = '❌ La confirmation ne correspond pas au nouveau mot de passe.'; errEl.classList.remove('hidden'); return;
         }
         activeP.password = newP;
-        await saveData();
+        const gmChg = findGuildMemberByIdOrName(activeP.id, activeP.name);
+        await saveGuildMembersAndSyncTeams({ ...activeP, teams: gmChg ? gmChg.teams : [activeTeamId], password: newP });
         sfx.confirm();
         document.getElementById('myPlayerPwdModal').classList.add('hidden');
         renderPlayerBadge(); renderRoster();
@@ -6894,7 +7208,8 @@
           sfx.error(); errEl.textContent = '❌ Ancien mot de passe incorrect'; errEl.classList.remove('hidden'); return;
         }
         activeP.password = '';
-        await saveData();
+        const gmRm = findGuildMemberByIdOrName(activeP.id, activeP.name);
+        await saveGuildMembersAndSyncTeams({ ...activeP, teams: gmRm ? gmRm.teams : [activeTeamId], password: '' });
         sfx.confirm();
         document.getElementById('myPlayerPwdModal').classList.add('hidden');
         renderPlayerBadge(); renderRoster();
@@ -6919,7 +7234,8 @@
           sfx.error(); return toast('❌ Saisis un mot de passe ou utilise « Réinitialiser à zéro »');
         }
         p.password = newPwd.trim();
-        await saveData();
+        const gmAdm = findGuildMemberByIdOrName(p.id, p.name);
+        await saveGuildMembersAndSyncTeams({ ...p, teams: gmAdm ? gmAdm.teams : [activeTeamId], password: p.password });
         sfx.confirm();
         document.getElementById('adminResetPlayerPwdModal').classList.add('hidden');
         renderPlayerBadge(); renderRoster();
@@ -6932,7 +7248,8 @@
         const p = state.roster.find((x) => x.id === pid);
         if (!p) return;
         p.password = '';
-        await saveData();
+        const gmClr = findGuildMemberByIdOrName(p.id, p.name);
+        await saveGuildMembersAndSyncTeams({ ...p, teams: gmClr ? gmClr.teams : [activeTeamId], password: '' });
         sfx.confirm();
         document.getElementById('adminResetPlayerPwdModal').classList.add('hidden');
         renderPlayerBadge(); renderRoster();
@@ -7697,22 +8014,34 @@
       });
 
       document.getElementById('addPlayerBtn').addEventListener('click', () => { sfx.click(); openPlayerModal(null); });
-      document.getElementById('playerForm').addEventListener('submit', (e) => {
+      document.getElementById('playerForm').addEventListener('submit', async (e) => {
         e.preventDefault(); if (!isAdmin) return;
         const id = document.getElementById('editPlayerId').value;
         const checkedRoles = Array.from(document.querySelectorAll('.modal-role-cb:checked')).map((cb) => cb.value);
         if (!checkedRoles.length) { sfx.error(); return toast('Sélectionne au moins 1 rôle'); }
+        const checkedTeams = Array.from(document.querySelectorAll('.modal-team-cb:checked')).map((cb) => cb.value);
+        if (!checkedTeams.length) { sfx.error(); return toast('Sélectionne au moins 1 équipe'); }
         const existingPlayer = id ? state.roster.find((p) => p.id === id) : null;
-        const payload = { id: id || 'p' + Date.now(), name: document.getElementById('pName').value.trim(), ffId: document.getElementById('pFfId').value.trim(), roles: checkedRoles, role: checkedRoles.join(' • '), password: existingPlayer ? getPlayerPassword(existingPlayer) : '' };
-        if (id) { const idx = state.roster.findIndex((p) => p.id === id); if (idx !== -1) state.roster[idx] = payload; }
-        else state.roster.push(payload);
-        sfx.confirm(); saveData(); document.getElementById('playerModal').classList.add('hidden');
-        renderPlayerBadge(); renderRoster(); renderCalendar(); renderDashboard(); renderResults(); toast('Roster mis à jour !');
+        const existingGm = findGuildMemberByIdOrName(id, document.getElementById('pName').value.trim());
+        const pwd = existingPlayer ? getPlayerPassword(existingPlayer) : (existingGm ? existingGm.password : '');
+        const payload = {
+          id: id || (existingGm ? existingGm.id : 'p' + Date.now()),
+          name: document.getElementById('pName').value.trim(),
+          ffId: document.getElementById('pFfId').value.trim(),
+          roles: checkedRoles,
+          role: checkedRoles.join(' • '),
+          password: pwd,
+          teams: checkedTeams
+        };
+        await saveGuildMembersAndSyncTeams(payload);
+        sfx.confirm(); document.getElementById('playerModal').classList.add('hidden');
+        renderPlayerBadge(); renderRoster(); renderCalendar(); renderDashboard(); renderResults(); toast('Roster & Guilde mis à jour !');
       });
-      document.getElementById('deletePlayerBtn').addEventListener('click', () => {
-        if (!isAdmin || !confirm('Supprimer ce joueur du roster ?')) return;
-        state.roster = state.roster.filter((p) => p.id !== document.getElementById('editPlayerId').value);
-        sfx.cancel(); saveData(); document.getElementById('playerModal').classList.add('hidden');
+      document.getElementById('deletePlayerBtn').addEventListener('click', async () => {
+        if (!isAdmin || !confirm('Supprimer ce joueur de la guilde et de ses teams ?')) return;
+        const pid = document.getElementById('editPlayerId').value;
+        await saveGuildMembersAndSyncTeams(null, { removeMemberId: pid });
+        sfx.cancel(); document.getElementById('playerModal').classList.add('hidden');
         renderPlayerBadge(); renderRoster(); renderCalendar(); renderDashboard(); renderResults(); toast('Joueur supprimé');
       });
 
@@ -8835,10 +9164,14 @@
             if (Array.isArray(gData.teams) && gData.teams.length) {
               guildTeams = gData.teams;
             }
+            if (Array.isArray(gData.members) && gData.members.length) {
+              guildMembers = gData.members;
+            }
             if (gData.lobbyMusic && typeof gData.lobbyMusic === 'object') {
               guildLobbyMusic = gData.lobbyMusic;
             }
           }
+          await syncGuildMembersFromTeamsIfEmpty();
           if (!getTeamById(activeTeamId)) {
             activeTeamId = getGuildTeams()[0].id;
             localStorage.setItem(TEAM_STORAGE_KEY, activeTeamId);
@@ -8846,6 +9179,7 @@
           }
           updateTeamSwitcherUI();
           renderWelcomeTeamsGrid();
+          renderProfileSelectGrid();
           renderAdminGuildTeamsPanel();
           renderAdminLobbyMusicPanel();
           syncAllTeamsLiveListeners();
@@ -8857,6 +9191,12 @@
         unsubscribeGuildSnapshot = onSnapshot(guildDocRef, (snap) => {
           if (!snap.exists()) return;
           const gData = snap.data();
+          if (Array.isArray(gData.members)) {
+            guildMembers = gData.members;
+            if (!document.getElementById('profileSelectModal').classList.contains('hidden')) {
+              renderProfileSelectGrid();
+            }
+          }
           if (gData.lobbyMusic && typeof gData.lobbyMusic === 'object') {
             guildLobbyMusic = gData.lobbyMusic;
             renderAdminLobbyMusicPanel();
@@ -8947,14 +9287,90 @@
         });
       }
 
+      // Interactive 4-Step Onboarding Tutorial (First Visit Only + Replayable from Guide)
+      const TUTORIAL_STEPS = [
+        {
+          icon: '🛡️',
+          title: 'Connexion & Multi-teams',
+          body: 'Choisis ton pseudo dans la guilde Gasy Unity et crée ton PIN. Si tu es dans plusieurs teams, tu pourras basculer entre elles en haut de l\'écran.'
+        },
+        {
+          icon: '✅',
+          title: 'Inscription & Check-in',
+          body: 'Clique sur « Je joue (Titulaire) » ou « Je suis remplaçant » pour le prochain scrim, et confirme ta présence pendant le check-in (15 min).'
+        },
+        {
+          icon: '🔴',
+          title: 'Live & Chat',
+          body: 'Dès qu\'une team est en live, un bandeau rouge apparaît en haut de l\'accueil pour ouvrir le lecteur directement.'
+        },
+        {
+          icon: '📅',
+          title: 'Calendrier & Résultats',
+          body: 'Retrouve les horaires des sessions (15h00 / 20h30), les maps et les scores dans les onglets dédiés.'
+        }
+      ];
+      let currentTutorialStep = 0;
+
+      function renderTutorialStep() {
+        const s = TUTORIAL_STEPS[currentTutorialStep] || TUTORIAL_STEPS[0];
+        const total = TUTORIAL_STEPS.length;
+        const cntEl = document.getElementById('tutorialStepCounter');
+        const barEl = document.getElementById('tutorialProgressBar');
+        const icoEl = document.getElementById('tutorialStepIcon');
+        const titEl = document.getElementById('tutorialStepTitle');
+        const bodEl = document.getElementById('tutorialStepBody');
+        const prevBtn = document.getElementById('tutorialPrevBtn');
+        const nextBtn = document.getElementById('tutorialNextBtn');
+        if (cntEl) cntEl.textContent = `${currentTutorialStep + 1}/${total}`;
+        if (barEl) barEl.style.width = `${((currentTutorialStep + 1) / total) * 100}%`;
+        if (icoEl) icoEl.textContent = s.icon;
+        if (titEl) titEl.textContent = s.title;
+        if (bodEl) bodEl.textContent = s.body;
+        if (prevBtn) prevBtn.disabled = currentTutorialStep === 0;
+        if (nextBtn) nextBtn.textContent = currentTutorialStep === total - 1 ? 'C\'est parti ! 🚀' : 'Suivant →';
+      }
+
+      function openOnboardingTutorial(force = false) {
+        if (!force && localStorage.getItem(TUTORIAL_SEEN_KEY) === 'true') return;
+        currentTutorialStep = 0;
+        renderTutorialStep();
+        document.getElementById('onboardingTutorialModal')?.classList.remove('hidden');
+      }
+
+      function closeOnboardingTutorial() {
+        localStorage.setItem(TUTORIAL_SEEN_KEY, 'true');
+        document.getElementById('onboardingTutorialModal')?.classList.add('hidden');
+      }
+
+      document.getElementById('tutorialSkipBtn')?.addEventListener('click', () => { sfx.click(); closeOnboardingTutorial(); });
+      document.getElementById('tutorialPrevBtn')?.addEventListener('click', () => {
+        if (currentTutorialStep > 0) { sfx.click(); currentTutorialStep--; renderTutorialStep(); }
+      });
+      document.getElementById('tutorialNextBtn')?.addEventListener('click', () => {
+        sfx.click();
+        if (currentTutorialStep < TUTORIAL_STEPS.length - 1) {
+          currentTutorialStep++;
+          renderTutorialStep();
+        } else {
+          closeOnboardingTutorial();
+        }
+      });
+      document.querySelectorAll('.replay-tutorial-btn').forEach((b) => b.addEventListener('click', () => {
+        sfx.click();
+        document.getElementById('guideModal')?.classList.add('hidden');
+        openOnboardingTutorial(true);
+      }));
+
       setSyncStatus('connecting');
       initInAppBrowserGuard();
       initRender();
       initPwaBanner();
       initBgMusicAutoStart();
       if (!homeTeamId || !homePlayerId) {
-        openProfileSelectModal(true, 'team');
+        openProfileSelectModal(true, 'list');
       }
+      openOnboardingTutorial(false);
 
       async function bootstrapFirestore() {
         const refAtStart = teamDocRef;
