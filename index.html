@@ -1970,16 +1970,25 @@
 
   <!-- MODAL: ADMIN BACKGROUND MUSIC -->
   <div id="bgMusicModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="hud-card max-w-md w-full p-5 space-y-4">
+    <div class="hud-card max-w-md w-full p-5 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h3 class="font-esport text-2xl font-extrabold text-amberpro">🎵 MUSIQUE DE FOND (ADMIN)</h3>
         <button class="close-modal text-slate-400 hover:text-white text-xl font-bold" aria-label="Fermer">✕</button>
       </div>
-      <p class="text-xs text-slate-400">Indique un fichier du dépôt GitHub (ex: <code class="text-white">./bgm.mp3</code>, <code class="text-white">./lobby.mp3</code>) ou une URL directe <code class="text-white">.mp3</code> / <code class="text-white">.ogg</code>. Lecture douce en boucle à 15 % pour toute la squad.</p>
+      <p class="text-xs text-slate-400">Choisis une piste détectée automatiquement dans GitHub <code class="text-white">music/</code>, active le mode aléatoire, ou colle une URL externe (<code class="text-white">.mp3</code> / <code class="text-white">.ogg</code>).</p>
       <form id="bgMusicForm" class="space-y-3">
         <div>
-          <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Fichier ou URL audio</label>
-          <input type="text" id="bgMusicUrlInput" placeholder="./bgm.mp3 ou https://.../track.mp3" aria-label="./bgm.mp3 ou https://.../track.mp3" class="w-full hud-inner px-3 py-2.5 text-xs font-mono text-white focus:outline-none focus:border-amberpro" />
+          <div class="flex items-center justify-between mb-1">
+            <label for="bgMusicPlaylistSelect" class="block text-[11px] font-bold uppercase text-sky-400">Playlist GitHub (music/ + lobby.mp3)</label>
+            <button type="button" id="refreshBgMusicModalBtn" class="text-[10px] font-bold text-slate-300 hover:text-white px-2 py-0.5 rounded bg-hudpanel border border-white/10">🔄 Actualiser</button>
+          </div>
+          <select id="bgMusicPlaylistSelect" aria-label="Choisir une piste ou le mode aléatoire" class="w-full hud-inner px-3 py-2.5 text-xs font-mono text-white focus:outline-none focus:border-sky-400">
+            <option value="__random__">🎲 Mode Aléatoire (lecture au hasard)</option>
+          </select>
+        </div>
+        <div>
+          <label for="bgMusicUrlInput" class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Ou URL externe / fichier manuel (optionnel)</label>
+          <input type="text" id="bgMusicUrlInput" placeholder="./lobby.mp3 ou https://.../track.mp3" aria-label="URL externe ou fichier audio manuel" class="w-full hud-inner px-3 py-2.5 text-xs font-mono text-white focus:outline-none focus:border-amberpro" />
         </div>
         <div class="grid grid-cols-2 gap-2.5">
           <button type="button" id="testBgMusicBtn" class="py-2.5 rounded-lg bg-hudpanel hover:bg-white/10 border border-white/10 text-slate-200 font-bold text-xs uppercase tracking-wider transition">
@@ -4121,11 +4130,13 @@
             const p = document.getElementById('adminGuildTeamsPanel');
             if (p) setTimeout(() => p.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
           }));
-          box.querySelectorAll('.open-bg-music-btn').forEach((b) => b.addEventListener('click', () => {
+          box.querySelectorAll('.open-bg-music-btn').forEach((b) => b.addEventListener('click', async () => {
             if (!isAdmin) return;
             sfx.click();
-            document.getElementById('bgMusicUrlInput').value = state.bgMusicUrl || './bgm.mp3';
             document.getElementById('bgMusicModal').classList.remove('hidden');
+            populateBgMusicModal();
+            await fetchGithubMusicPlaylist();
+            populateBgMusicModal();
           }));
           box.querySelectorAll('.open-admin-login-btn').forEach((b) => b.addEventListener('click', () => {
             sfx.click(); document.getElementById('adminPwdInput').value = ''; document.getElementById('adminLoginError').classList.add('hidden');
@@ -7570,9 +7581,42 @@
       });
 
       // Admin Background Music Handlers
+      function populateBgMusicModal() {
+        const sel = document.getElementById('bgMusicPlaylistSelect');
+        const inp = document.getElementById('bgMusicUrlInput');
+        if (!sel) return;
+        const isRandom = !guildLobbyMusic || guildLobbyMusic.mode === 'random';
+        const curFixedUrl = (!isRandom && guildLobbyMusic.trackUrl) ? guildLobbyMusic.trackUrl : (state.bgMusicUrl || '');
+        const opts = [
+          `<option value="__random__" ${isRandom ? 'selected' : ''}>🎲 Mode Aléatoire (lecture au hasard)</option>`,
+          ...githubMusicTracks.map((t) => `<option value="${escapeHtml(t.url)}" ${!isRandom && curFixedUrl === t.url ? 'selected' : ''}>🎵 ${escapeHtml(t.name)}</option>`)
+        ];
+        sel.innerHTML = opts.join('');
+        if (inp) {
+          const matchesPlaylist = githubMusicTracks.some((t) => t.url === curFixedUrl);
+          inp.value = (!isRandom && !matchesPlaylist) ? curFixedUrl : '';
+        }
+      }
+
+      document.getElementById('refreshBgMusicModalBtn')?.addEventListener('click', async () => {
+        if (!isAdmin) return;
+        sfx.click();
+        await fetchGithubMusicPlaylist();
+        populateBgMusicModal();
+        renderAdminLobbyMusicPanel();
+        toast(`🔄 ${githubMusicTracks.length} piste(s) chargée(s)`);
+      });
+
+      document.getElementById('bgMusicPlaylistSelect')?.addEventListener('change', (e) => {
+        const inp = document.getElementById('bgMusicUrlInput');
+        if (inp && e.target.value !== '__random__') inp.value = '';
+      });
+
       document.getElementById('testBgMusicBtn').addEventListener('click', () => {
         if (!isAdmin) return;
-        const testUrl = document.getElementById('bgMusicUrlInput').value.trim() || './bgm.mp3';
+        const manualUrl = (document.getElementById('bgMusicUrlInput')?.value || '').trim();
+        const selVal = document.getElementById('bgMusicPlaylistSelect')?.value || '__random__';
+        const testUrl = manualUrl || (selVal === '__random__' ? pickRandomTrackUrl() : selVal) || './lobby.mp3';
         const audio = document.getElementById('bgMusic');
         bgMusicUnlocked = true;
         audio.volume = 0.15;
@@ -7581,21 +7625,38 @@
         audio.src = testUrl;
         audio.load();
         audio.play()
-          .then(() => toast(`🎵 Aperçu en cours : ${testUrl}`))
+          .then(() => toast(`🎵 Aperçu en cours`))
           .catch(() => { sfx.error(); toast('⚠️ Impossible de lire cette piste (vérifie le chemin ou l\'URL)'); });
       });
 
       document.getElementById('bgMusicForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         if (!isAdmin) return;
-        const url = document.getElementById('bgMusicUrlInput').value.trim() || './bgm.mp3';
-        state.bgMusicUrl = url;
+        const manualUrl = (document.getElementById('bgMusicUrlInput')?.value || '').trim();
+        const selVal = document.getElementById('bgMusicPlaylistSelect')?.value || '__random__';
         bgMusicUnlocked = true;
+
+        if (!manualUrl && selVal === '__random__') {
+          guildLobbyMusic = { mode: 'random', trackUrl: '', updatedAt: new Date().toISOString() };
+          if (isSuperAdmin) await setDoc(guildDocRef, { lobbyMusic: guildLobbyMusic }, { merge: true });
+          syncBgMusicSource('', true);
+          renderAdminLobbyMusicPanel();
+          document.getElementById('bgMusicModal').classList.add('hidden');
+          sfx.confirm();
+          toast('🎲 Mode Aléatoire synchronisé !');
+          return;
+        }
+
+        const chosenUrl = manualUrl || selVal || './lobby.mp3';
+        state.bgMusicUrl = chosenUrl;
+        guildLobbyMusic = { mode: 'fixed', trackUrl: chosenUrl, updatedAt: new Date().toISOString() };
+        if (isSuperAdmin) await setDoc(guildDocRef, { lobbyMusic: guildLobbyMusic }, { merge: true });
         await saveData();
-        syncBgMusicSource(url, true);
+        syncBgMusicSource(chosenUrl, true);
+        renderAdminLobbyMusicPanel();
         document.getElementById('bgMusicModal').classList.add('hidden');
         sfx.confirm();
-        toast('🎵 Musique de fond synchronisée pour toute l\'équipe !');
+        toast('🎵 Musique de fond synchronisée !');
       });
 
       // Results & Match History (Custom Scoring Rules + Session Override + Cumulative MVP Stats)
