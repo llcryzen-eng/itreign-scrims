@@ -4649,13 +4649,15 @@
             openLabel: '↗ Ouvrir sur YouTube'
           };
         }
-        // Twitch channel
-        const twMatch = href.match(/twitch\.tv\/([A-Za-z0-9_]{2,32})(?:\/|\?|$)/i);
-        if (twMatch && twMatch[1] && !['videos', 'directory', 'downloads', 'jobs', 'turbo', 'p'].includes(twMatch[1].toLowerCase())) {
+        // Twitch channel (twitch.tv/NOM, www.twitch.tv/NOM, m.twitch.tv/NOM)
+        const twMatch = href.match(/(?:https?:\/\/)?(?:(?:www|m)\.)?twitch\.tv\/([A-Za-z0-9_]{1,40})(?:[/?#]|$)/i);
+        if (twMatch && twMatch[1] && !['videos', 'directory', 'downloads', 'jobs', 'turbo', 'p', 'settings', 'subscriptions'].includes(twMatch[1].toLowerCase())) {
+          const channel = twMatch[1];
           return {
             supported: true,
             platform: 'Twitch',
-            embedUrl: `https://player.twitch.tv/?channel=${encodeURIComponent(twMatch[1])}&parent=llcryzen-eng.github.io&muted=true`,
+            isFacebook: false,
+            embedUrl: `https://player.twitch.tv/?channel=${encodeURIComponent(channel)}&parent=llcryzen-eng.github.io&muted=true`,
             href,
             openLabel: '↗ Ouvrir sur Twitch'
           };
