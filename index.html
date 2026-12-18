@@ -484,6 +484,9 @@
     <!-- ==================== TAB 1: DASHBOARD ==================== -->
     <section id="tab-dashboard" class="tab-panel active space-y-6">
 
+      <!-- MULTI-TEAM REAL-TIME LIVE ALERT BANNER (TOP OF DASHBOARD) -->
+      <div id="guildLiveAlertBanner" class="hidden rounded-xl border border-accent/55 bg-[#150E13] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5 shadow-md"></div>
+
       <!-- PERSONAL STATUS BANNER (TOP OF DASHBOARD — UNIFIED WITH NO-SCRIM ALERT) -->
       <div id="personalStatusBanner" class="rounded-xl border-2 border-white/15 bg-hudcard p-4 md:p-5 transition-colors relative overflow-hidden">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
@@ -4230,6 +4233,122 @@
           }
           if (retBtn) retBtn.textContent = `↩️ Revenir sur ${ht.label}`;
         }
+      }
+
+      const teamLiveUnsubscribers = new Map();
+      const allTeamsLiveState = new Map();
+
+      function extractActiveLiveFromTeamDoc(teamData) {
+        if (!teamData || typeof teamData !== 'object') return null;
+        const links = teamData.liveStreamLinks;
+        if (!links || typeof links !== 'object') return null;
+        const todayIso = new Date().toISOString().slice(0, 10);
+        const preferredOrder = ['evening', 'afternoon', 'extra'];
+        const matchingEntries = Object.entries(links)
+          .filter(([k, v]) => k.startsWith(todayIso + '_') && v && typeof v === 'object' && String(v.liveUrl || '').trim().length > 0);
+        if (!matchingEntries.length) return null;
+        matchingEntries.sort((a, b) => {
+          const slotA = preferredOrder.findIndex((s) => a[0].includes(`_${s}`));
+          const slotB = preferredOrder.findIndex((s) => b[0].includes(`_${s}`));
+          return (slotA === -1 ? 9 : slotA) - (slotB === -1 ? 9 : slotB);
+        });
+        const [matchedKey, matchedVal] = matchingEntries[0];
+        const slotKey = preferredOrder.find((s) => matchedKey.includes(`_${s}`)) || 'evening';
+        return { liveUrl: String(matchedVal.liveUrl || '').trim(), slotKey };
+      }
+
+      function renderGuildLiveAlertBanner() {
+        const banner = document.getElementById('guildLiveAlertBanner');
+        if (!banner) return;
+        const teams = getGuildTeams();
+        const activeLives = [];
+        teams.forEach((t) => {
+          const info = allTeamsLiveState.get(t.id);
+          if (info && info.liveUrl) {
+            activeLives.push({ team: t, liveUrl: info.liveUrl, slotKey: info.slotKey });
+          }
+        });
+        if (!activeLives.length) {
+          banner.classList.add('hidden');
+          banner.innerHTML = '';
+          return;
+        }
+        banner.classList.remove('hidden');
+        if (activeLives.length === 1) {
+          const item = activeLives[0];
+          banner.innerHTML = `
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-full bg-accent animate-pulse shrink-0"></span>
+              <span class="font-esport text-lg sm:text-xl font-extrabold text-white tracking-wide truncate">🔴 LIVE EN COURS — ${escapeHtml(item.team.label)}</span>
+            </div>
+            <button type="button" data-jump-live-team="${escapeHtml(item.team.id)}" data-jump-live-slot="${escapeHtml(item.slotKey)}" class="jump-guild-live-btn btn-sheen px-3.5 py-1.5 rounded-lg bg-accent hover:bg-red-500 text-white font-bold text-xs uppercase tracking-wider transition shrink-0">
+              📺 Regarder le live
+            </button>`;
+        } else {
+          banner.innerHTML = `
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="w-2.5 h-2.5 rounded-full bg-accent animate-pulse shrink-0"></span>
+              <span class="font-esport text-lg sm:text-xl font-extrabold text-white tracking-wide">🔴 LIVES EN COURS :</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${activeLives.map((item) => `
+                <button type="button" data-jump-live-team="${escapeHtml(item.team.id)}" data-jump-live-slot="${escapeHtml(item.slotKey)}" class="jump-guild-live-btn btn-sheen px-3 py-1.5 rounded-lg bg-accent/90 hover:bg-red-500 text-white font-bold text-[11px] uppercase tracking-wider transition">
+                  ▶ ${escapeHtml(item.team.label)}
+                </button>`).join('')}
+            </div>`;
+        }
+        banner.querySelectorAll('.jump-guild-live-btn').forEach((btn) => btn.addEventListener('click', () => {
+          jumpToTeamLive(btn.dataset.jumpLiveTeam, btn.dataset.jumpLiveSlot);
+        }));
+      }
+
+      async function jumpToTeamLive(targetTeamId, targetSlotKey) {
+        sfx.click();
+        switchTab('dashboard');
+        if (targetTeamId && targetTeamId !== activeTeamId) {
+          await switchActiveTeam(targetTeamId);
+        }
+        if (targetSlotKey && getActiveSlotKeys().includes(targetSlotKey)) {
+          const curInfo = getUpcomingSlotInfo();
+          if (curInfo.slotKey !== targetSlotKey || curInfo.isTomorrow) {
+            dashSlotMode = targetSlotKey;
+          }
+        }
+        renderDashboard();
+        isLivePlayerOpen = true;
+        renderLiveStreamBox();
+        const liveBox = document.getElementById('liveStreamBox');
+        if (liveBox) {
+          setTimeout(() => liveBox.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80);
+        }
+      }
+
+      function syncAllTeamsLiveListeners() {
+        const teams = getGuildTeams();
+        const validIds = new Set(teams.map((t) => t.id));
+        for (const [tid, unsub] of teamLiveUnsubscribers.entries()) {
+          if (!validIds.has(tid)) {
+            try { unsub(); } catch {}
+            teamLiveUnsubscribers.delete(tid);
+            allTeamsLiveState.delete(tid);
+          }
+        }
+        teams.forEach((t) => {
+          if (teamLiveUnsubscribers.has(t.id)) return;
+          const ref = doc(db, "teams", t.docId);
+          const unsub = onSnapshot(ref, (snap) => {
+            if (!snap.exists()) {
+              allTeamsLiveState.delete(t.id);
+            } else {
+              const liveFound = extractActiveLiveFromTeamDoc(snap.data());
+              if (liveFound) allTeamsLiveState.set(t.id, liveFound);
+              else allTeamsLiveState.delete(t.id);
+            }
+            renderGuildLiveAlertBanner();
+          }, () => {});
+          teamLiveUnsubscribers.set(t.id, unsub);
+        });
+        renderGuildLiveAlertBanner();
       }
 
       function renderWelcomeTeamsGrid() {
@@ -8729,6 +8848,7 @@
           renderWelcomeTeamsGrid();
           renderAdminGuildTeamsPanel();
           renderAdminLobbyMusicPanel();
+          syncAllTeamsLiveListeners();
         } catch (err) {
           console.error('Guild registry init error:', err);
         }
@@ -8744,6 +8864,7 @@
           }
           if (Array.isArray(gData.teams) && gData.teams.length) {
             guildTeams = gData.teams;
+            syncAllTeamsLiveListeners();
             if (!getTeamById(activeTeamId)) {
               switchActiveTeam(getGuildTeams()[0].id);
             } else {
