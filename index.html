@@ -658,10 +658,13 @@
           </div>
 
           <div id="liveStreamActiveActions" class="hidden flex flex-wrap items-center gap-2">
-            <a id="watchLiveBtn" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 min-w-[180px] py-2.5 px-4 rounded-xl bg-accent hover:bg-red-500 text-white font-esport text-xl font-extrabold tracking-wider cta-glow cta-active-pulse transition flex items-center justify-center gap-2">
-              🔴 REGARDER LE LIVE
+            <button type="button" id="toggleLivePlayerBtn" class="btn-sheen cta-glow cta-active-pulse flex-1 min-w-[175px] py-2.5 px-4 rounded-xl bg-accent hover:bg-red-500 text-white font-esport text-xl font-extrabold tracking-wider transition flex items-center justify-center gap-2">
+              📺 Regarder le Live ici
+            </button>
+            <a id="watchLiveBtn" href="#" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2.5 rounded-xl bg-hudpanel hover:bg-white/10 border border-white/15 text-slate-200 font-bold text-xs uppercase tracking-wider transition flex items-center justify-center gap-1.5">
+              ↗ Ouvrir sur YouTube / Twitch / TikTok
             </a>
-            <button type="button" id="copyLiveUrlBtn" class="px-4 py-2.5 rounded-xl bg-hudpanel hover:bg-white/10 border border-white/15 text-slate-200 font-bold text-xs uppercase tracking-wider transition flex items-center justify-center gap-1.5">
+            <button type="button" id="copyLiveUrlBtn" class="px-3.5 py-2.5 rounded-xl bg-hudpanel hover:bg-white/10 border border-white/15 text-slate-200 font-bold text-xs uppercase tracking-wider transition flex items-center justify-center gap-1.5">
               📋 Copier
             </button>
           </div>
@@ -672,6 +675,25 @@
               💾 Enregistrer
             </button>
           </form>
+
+          <!-- LAZY-LOADED 16:9 EMBED PLAYER (ONLY MOUNTED ON CLICK) -->
+          <div id="liveStreamEmbedWrap" class="hidden pt-1">
+            <div id="liveStreamIframeBox" class="hidden space-y-2">
+              <div class="relative w-full aspect-video rounded-xl overflow-hidden bg-black border border-white/10">
+                <iframe id="liveStreamIframe" title="Lecteur Live Scrim" loading="lazy" class="w-full h-full border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen; web-share" allowfullscreen></iframe>
+              </div>
+              <div id="liveStreamFacebookHint" class="hidden flex flex-wrap items-center justify-between gap-2 px-2 py-1.5 rounded-lg bg-white/5 border border-white/10 text-[11px] text-slate-400">
+                <span>Si la vidéo Facebook ne s'affiche pas (live privé ou blocage mobile) :</span>
+                <a id="liveStreamFbOpenBtn" href="#" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-md bg-sky-600/25 hover:bg-sky-600/40 border border-sky-400/45 text-sky-300 font-bold text-[11px] transition shrink-0">↗ Ouvrir sur Facebook</a>
+              </div>
+            </div>
+            <div id="liveStreamUnsupportedCard" class="hidden hud-inner p-4 text-center space-y-2.5 border border-white/10">
+              <div class="text-xs font-bold text-slate-300">Lecture intégrée non supportée par cette plateforme</div>
+              <a id="liveStreamFallbackAppBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn-sheen inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-accent hover:bg-red-500 text-white font-esport text-xl font-extrabold tracking-wider transition">
+                ▶️ Regarder le live dans l'application
+              </a>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -4610,6 +4632,69 @@
         return `🚫 Pas de scrim — Raison : ${r}`;
       }
 
+      let isLivePlayerOpen = false;
+      let lastLiveEmbedKey = '';
+
+      function parseLiveEmbedInfo(rawUrl) {
+        const href = normalizeLiveUrlForHref(rawUrl);
+        if (!href) return { supported: false, platform: '', embedUrl: '', href: '', openLabel: '↗ Ouvrir le live' };
+        // YouTube (watch?v=, youtu.be/, /live/, /embed/, /shorts/)
+        const ytMatch = href.match(/(?:youtube\.com\/(?:watch\?.*?v=|live\/|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/i);
+        if (ytMatch && ytMatch[1]) {
+          return {
+            supported: true,
+            platform: 'YouTube',
+            embedUrl: `https://www.youtube.com/embed/${ytMatch[1]}?autoplay=0&rel=0`,
+            href,
+            openLabel: '↗ Ouvrir sur YouTube'
+          };
+        }
+        // Twitch channel
+        const twMatch = href.match(/twitch\.tv\/([A-Za-z0-9_]{2,32})(?:\/|\?|$)/i);
+        if (twMatch && twMatch[1] && !['videos', 'directory', 'downloads', 'jobs', 'turbo', 'p'].includes(twMatch[1].toLowerCase())) {
+          return {
+            supported: true,
+            platform: 'Twitch',
+            embedUrl: `https://player.twitch.tv/?channel=${encodeURIComponent(twMatch[1])}&parent=llcryzen-eng.github.io&muted=true`,
+            href,
+            openLabel: '↗ Ouvrir sur Twitch'
+          };
+        }
+        // Facebook Live / Video (facebook.com / fb.watch)
+        if (/facebook\.com|fb\.watch/i.test(href)) {
+          return {
+            supported: true,
+            platform: 'Facebook',
+            isFacebook: true,
+            embedUrl: `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(href)}&show_text=false&t=0`,
+            href,
+            openLabel: '↗ Ouvrir sur Facebook'
+          };
+        }
+        const isTikTok = /tiktok\.com/i.test(href);
+        const platform = isTikTok ? 'TikTok' : 'la plateforme';
+        return {
+          supported: false,
+          platform,
+          isFacebook: false,
+          embedUrl: '',
+          href,
+          openLabel: `↗ Ouvrir sur ${platform}`
+        };
+      }
+
+      function closeLiveEmbedPlayer() {
+        isLivePlayerOpen = false;
+        const wrap = document.getElementById('liveStreamEmbedWrap');
+        const iframe = document.getElementById('liveStreamIframe');
+        const iframeBox = document.getElementById('liveStreamIframeBox');
+        const unsup = document.getElementById('liveStreamUnsupportedCard');
+        if (wrap) wrap.classList.add('hidden');
+        if (iframeBox) iframeBox.classList.add('hidden');
+        if (unsup) unsup.classList.add('hidden');
+        if (iframe && iframe.getAttribute('src')) iframe.removeAttribute('src');
+      }
+
       function renderLiveStreamBox() {
         const box = document.getElementById('liveStreamBox');
         if (!box) return;
@@ -4621,10 +4706,16 @@
         const headEl = document.getElementById('liveStreamHeading');
         const disNotice = document.getElementById('liveStreamDisabledNotice');
         const actionsEl = document.getElementById('liveStreamActiveActions');
+        const toggleBtn = document.getElementById('toggleLivePlayerBtn');
         const watchBtn = document.getElementById('watchLiveBtn');
         const metaEl = document.getElementById('liveStreamMeta');
         const inputEl = document.getElementById('liveStreamUrlInput');
         const formEl = document.getElementById('liveStreamForm');
+        const embedWrap = document.getElementById('liveStreamEmbedWrap');
+        const iframeBox = document.getElementById('liveStreamIframeBox');
+        const iframe = document.getElementById('liveStreamIframe');
+        const unsupCard = document.getElementById('liveStreamUnsupportedCard');
+        const fallbackBtn = document.getElementById('liveStreamFallbackAppBtn');
 
         if (cancelState.isCancelled) {
           box.classList.remove('hidden');
@@ -4634,21 +4725,61 @@
           if (disNotice) disNotice.classList.remove('hidden');
           if (actionsEl) actionsEl.classList.add('hidden');
           if (formEl) formEl.classList.add('hidden');
+          closeLiveEmbedPlayer();
           return;
         }
 
         if (dotEl) dotEl.classList.remove('hidden');
-        if (headEl) headEl.innerHTML = '📺 LIEN DU LIVE <span class="text-slate-400 text-base font-normal">(YouTube / Facebook / TikTok)</span>';
+        if (headEl) headEl.innerHTML = '📺 LIEN DU LIVE <span class="text-slate-400 text-base font-normal">(YouTube / Twitch / Facebook / TikTok)</span>';
         if (disNotice) disNotice.classList.add('hidden');
 
         // Toujours visible dès qu'un scrim est prévu sur le créneau actif (préparation, check-in ou en cours)
         box.classList.remove('hidden');
         const liveData = getSlotLiveStreamData(info.slotKey, info.isTomorrow);
+        const embedKey = `${liveData.slotId}|${liveData.liveUrl}`;
+        if (embedKey !== lastLiveEmbedKey) {
+          lastLiveEmbedKey = embedKey;
+          closeLiveEmbedPlayer();
+        }
+
+        const embedInfo = parseLiveEmbedInfo(liveData.liveUrl);
 
         if (actionsEl) actionsEl.classList.toggle('hidden', !liveData.liveUrl);
         if (watchBtn && liveData.liveUrl) {
-          watchBtn.href = normalizeLiveUrlForHref(liveData.liveUrl);
+          watchBtn.href = embedInfo.href;
+          watchBtn.textContent = embedInfo.openLabel;
         }
+        if (toggleBtn && liveData.liveUrl) {
+          toggleBtn.textContent = isLivePlayerOpen ? '✖ Fermer le lecteur' : '📺 Regarder le Live ici';
+          toggleBtn.className = isLivePlayerOpen
+            ? 'flex-1 min-w-[175px] py-2.5 px-4 rounded-xl bg-hudpanel hover:bg-white/10 border border-white/20 text-white font-esport text-xl font-extrabold tracking-wider transition flex items-center justify-center gap-2'
+            : 'btn-sheen cta-glow cta-active-pulse flex-1 min-w-[175px] py-2.5 px-4 rounded-xl bg-accent hover:bg-red-500 text-white font-esport text-xl font-extrabold tracking-wider transition flex items-center justify-center gap-2';
+        }
+        if (embedWrap) {
+          if (!liveData.liveUrl || !isLivePlayerOpen) {
+            embedWrap.classList.add('hidden');
+            if (iframe && iframe.getAttribute('src')) iframe.removeAttribute('src');
+          } else {
+            embedWrap.classList.remove('hidden');
+            if (embedInfo.supported) {
+              if (unsupCard) unsupCard.classList.add('hidden');
+              if (iframeBox) iframeBox.classList.remove('hidden');
+              if (iframe && iframe.getAttribute('src') !== embedInfo.embedUrl) {
+                iframe.setAttribute('src', embedInfo.embedUrl);
+              }
+              const fbHint = document.getElementById('liveStreamFacebookHint');
+              const fbOpen = document.getElementById('liveStreamFbOpenBtn');
+              if (fbHint) fbHint.classList.toggle('hidden', !embedInfo.isFacebook);
+              if (fbOpen && embedInfo.isFacebook) fbOpen.href = embedInfo.href;
+            } else {
+              if (iframeBox) iframeBox.classList.add('hidden');
+              if (iframe && iframe.getAttribute('src')) iframe.removeAttribute('src');
+              if (unsupCard) unsupCard.classList.remove('hidden');
+              if (fallbackBtn) fallbackBtn.href = embedInfo.href;
+            }
+          }
+        }
+
         if (metaEl) {
           metaEl.textContent = liveData.liveUrl && liveData.updatedBy
             ? `Partagé par ${liveData.updatedBy}${liveData.updatedAt ? ` à ${liveData.updatedAt}` : ''}`
@@ -8360,6 +8491,12 @@
         sfx.confirm();
         renderLiveStreamBox();
         toast(rawUrl ? '✅ Lien du live mis à jour' : '✅ Lien du live effacé');
+      });
+
+      document.getElementById('toggleLivePlayerBtn')?.addEventListener('click', () => {
+        sfx.click();
+        isLivePlayerOpen = !isLivePlayerOpen;
+        renderLiveStreamBox();
       });
 
       document.getElementById('copyLiveUrlBtn').addEventListener('click', () => {
