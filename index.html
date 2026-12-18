@@ -6411,6 +6411,8 @@
         }
       }
 
+      const APP_PUBLIC_URL = 'https://llcryzen-eng.github.io/itreign-scrims/';
+
       // Ultra-Short Messenger Recap
       function buildMessengerRecap(slotKey) {
         const day = getTodayDayName(), slot = getSlots()[slotKey], lineup = getSlotLineup(day, slotKey);
@@ -6418,7 +6420,7 @@
         const teamLabel = getActiveTeam().label;
 
         if (cancelState.isCancelled) {
-          return `${formatNoScrimText(cancelState.reason)}\n${teamLabel} • ${day} ${slot.short}`;
+          return `${formatNoScrimText(cancelState.reason)}\n${teamLabel} • ${day} ${slot.short}\n👉 ${APP_PUBLIC_URL}`;
         }
 
         const startersTxt = [];
@@ -6435,7 +6437,8 @@
           `👥 Titulaires (${lineup.starters.length}/4) :`,
           ...startersTxt,
           subsTxt,
-          `⏰ En salle avant ${slot.h5}`
+          `⏰ En salle avant ${slot.h5}`,
+          `👉 ${APP_PUBLIC_URL}`
         ].join('\n');
       }
 
@@ -7304,11 +7307,12 @@
 
       function buildCheckinAnnouncementText(day, slot) {
         const teamLabel = getActiveTeam().label;
-        const limitTxt = state.requirePresenceCheckin ? slot.regEndShort : slot.checkin;
         return [
-          `📢 ${teamLabel} • SCRIM ${String(day || '').toUpperCase()} ${slot.short} (${slot.serverName})`,
-          `📝 Inscriptions ouvertes (Titulaire / Sub) avant ${limitTxt}.`,
-          `✅ 4/4 = Confirmé • ❌ Sinon Pas de scrim`
+          `${teamLabel}`,
+          `Scrim à : ${slot.short}`,
+          `Présence à : ${slot.regShort}`,
+          `En squad à : ${slot.lobby}`,
+          `👉 ${APP_PUBLIC_URL}`
         ].join('\n');
       }
 
