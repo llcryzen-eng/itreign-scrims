@@ -2,12 +2,12 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#090A0F" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="ITREIGN" />
-  <title>ITREIGN E-SPORT — Tactical HUD</title>
+  <meta name="apple-mobile-web-app-title" content="Gasy Unity" />
+  <title>Guilde Gasy Unity — Tactical HUD</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -53,43 +53,86 @@
       -webkit-font-smoothing: antialiased;
       position: relative;
     }
-    /* GPU-Accelerated Subtle Cyber Grid + Team-Themed Ambient Halo */
+    /* GPU-Accelerated Subtle Tactical Grid + Pure-CSS 3D Wireframe Geometry (No Three.js, 60 FPS) */
     .esport-bg-layer {
       position: fixed;
       inset: 0;
       z-index: -1;
       pointer-events: none;
       overflow: hidden;
+      perspective: 900px;
     }
     .esport-bg-grid {
       position: absolute;
       inset: 0;
       background-image:
-        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-      background-size: 36px 36px;
-      mask-image: radial-gradient(ellipse 85% 65% at 50% 15%, black 30%, transparent 100%);
-      -webkit-mask-image: radial-gradient(ellipse 85% 65% at 50% 15%, black 30%, transparent 100%);
+        linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+      background-size: 40px 40px;
+      mask-image: radial-gradient(ellipse 80% 60% at 50% 10%, black 25%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 10%, black 25%, transparent 100%);
     }
     .esport-bg-halo {
       position: absolute;
-      top: -18%;
+      top: -22%;
       left: 50%;
-      width: 110vw;
-      max-width: 1100px;
-      height: 440px;
+      width: 96vw;
+      max-width: 920px;
+      height: 320px;
       transform: translate3d(-50%, 0, 0);
-      background:
-        radial-gradient(ellipse 65% 55% at 38% 35%, var(--team-glow-1), transparent 72%),
-        radial-gradient(ellipse 55% 50% at 68% 45%, var(--team-glow-2), transparent 75%);
-      animation: haloBreath 7s ease-in-out infinite alternate;
-      will-change: transform, opacity;
+      background: radial-gradient(ellipse 60% 50% at 50% 35%, var(--team-glow-1), transparent 72%);
+      opacity: 0.55;
     }
-    @keyframes haloBreath {
-      0% { opacity: 0.72; transform: translate3d(-50%, 0, 0) scale(1); }
-      100% { opacity: 1; transform: translate3d(-50%, 8px, 0) scale(1.04); }
+    .geo3d-wire {
+      position: absolute;
+      transform-style: preserve-3d;
+      will-change: transform;
+      opacity: 0.22;
     }
-    html.light-mode .esport-bg-layer { opacity: 0.35; }
+    .geo3d-wire-1 {
+      top: 12%;
+      right: 6%;
+      width: 110px;
+      height: 110px;
+      animation: spin3dA 28s linear infinite;
+    }
+    .geo3d-wire-2 {
+      bottom: 14%;
+      left: 5%;
+      width: 84px;
+      height: 84px;
+      animation: spin3dB 34s linear infinite;
+    }
+    .geo3d-face {
+      position: absolute;
+      inset: 0;
+      border: 1px solid var(--team-border);
+      background: rgba(255, 255, 255, 0.012);
+    }
+    .geo3d-wire-1 .geo3d-f1 { transform: translateZ(55px); }
+    .geo3d-wire-1 .geo3d-f2 { transform: rotateY(180deg) translateZ(55px); }
+    .geo3d-wire-1 .geo3d-f3 { transform: rotateY(90deg) translateZ(55px); }
+    .geo3d-wire-1 .geo3d-f4 { transform: rotateY(-90deg) translateZ(55px); }
+    .geo3d-wire-2 .geo3d-f1 { transform: translateZ(42px); }
+    .geo3d-wire-2 .geo3d-f2 { transform: rotateY(90deg) translateZ(42px); }
+    .geo3d-wire-2 .geo3d-f3 { transform: rotateX(90deg) translateZ(42px); }
+    @keyframes spin3dA {
+      0% { transform: rotateX(18deg) rotateY(0deg) rotateZ(0deg); }
+      100% { transform: rotateX(18deg) rotateY(360deg) rotateZ(360deg); }
+    }
+    @keyframes spin3dB {
+      0% { transform: rotateX(0deg) rotateY(24deg) rotateZ(0deg); }
+      100% { transform: rotateX(360deg) rotateY(384deg) rotateZ(-360deg); }
+    }
+    .scrim-hero-3d {
+      transform-style: preserve-3d;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
+    }
+    .scrim-hero-3d:hover {
+      transform: perspective(1100px) rotateX(0.8deg) translateY(-1px);
+      border-color: var(--team-border);
+    }
+    html.light-mode .esport-bg-layer { opacity: 0.28; }
     .font-esport {
       font-family: 'Barlow Condensed', system-ui, sans-serif;
       letter-spacing: 0.03em;
@@ -101,33 +144,28 @@
       font-variant-numeric: tabular-nums;
     }
     .hud-card {
-      background: linear-gradient(165deg, rgba(21, 24, 34, 0.94) 0%, rgba(14, 16, 24, 0.96) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      border-top-color: rgba(255, 255, 255, 0.14);
-      border-radius: 12px;
-      box-shadow: 0 10px 32px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.04);
-      transition: border-color 0.25s cubic-bezier(0.22, 1, 0.36, 1), transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      background: #101218;
+      border: 1px solid rgba(255, 255, 255, 0.085);
+      border-radius: 10px;
+      box-shadow: 0 6px 22px rgba(0, 0, 0, 0.28);
+      transition: border-color 0.22s cubic-bezier(0.22, 1, 0.36, 1), transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .hud-inner {
-      background: rgba(22, 26, 37, 0.86);
-      border: 1px solid rgba(255, 255, 255, 0.075);
-      border-radius: 9px;
+      background: #151822;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 8px;
       transition: border-color 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
     }
     .topbar-glass {
-      background: rgba(9, 10, 15, 0.84);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      background: rgba(9, 10, 15, 0.92);
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
     .bottombar-glass {
-      background: rgba(17, 19, 26, 0.94);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      background: rgba(16, 18, 24, 0.96);
       border-top: 1px solid rgba(255, 255, 255, 0.08);
     }
     .cta-glow {
-      box-shadow: 0 0 24px rgba(255, 42, 75, 0.34);
+      box-shadow: 0 4px 16px rgba(255, 42, 75, 0.22);
       position: relative;
       overflow: hidden;
     }
@@ -175,6 +213,25 @@
     }
     button:not(:disabled) { transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease; }
     button:not(:disabled):active { transform: scale(0.97); }
+    :focus-visible {
+      outline: 2px solid #FF2A4B;
+      outline-offset: 2px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .esport-bg-halo,
+      .geo3d-wire,
+      .cta-active-pulse,
+      .animate-pulse {
+        animation: none !important;
+      }
+      .scrim-hero-3d:hover { transform: none !important; }
+    }
 
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #090A0F; }
@@ -260,10 +317,21 @@
   </style>
 </head>
 <body class="min-h-screen pb-24 md:pb-10">
-  <!-- SUBTLE GPU-ACCELERATED ESPORTS BACKGROUND -->
+  <!-- SUBTLE GPU-ACCELERATED ESPORTS BACKGROUND + PURE-CSS 3D WIREFRAMES -->
   <div class="esport-bg-layer" aria-hidden="true">
     <div class="esport-bg-grid"></div>
     <div class="esport-bg-halo"></div>
+    <div class="geo3d-wire geo3d-wire-1">
+      <div class="geo3d-face geo3d-f1"></div>
+      <div class="geo3d-face geo3d-f2"></div>
+      <div class="geo3d-face geo3d-f3"></div>
+      <div class="geo3d-face geo3d-f4"></div>
+    </div>
+    <div class="geo3d-wire geo3d-wire-2">
+      <div class="geo3d-face geo3d-f1"></div>
+      <div class="geo3d-face geo3d-f2"></div>
+      <div class="geo3d-face geo3d-f3"></div>
+    </div>
   </div>
 
   <!-- STICKY 2-ROW OPAQUE HEADER (MOBILE-FIRST, ZERO OVERFLOW) -->
@@ -333,13 +401,13 @@
             <span>🔑</span><span class="hidden lg:inline">Mon MDP</span>
           </button>
 
-          <button type="button" class="sound-toggle-btn w-8 h-8 rounded-lg bg-hudpanel hover:bg-white/10 border border-white/10 flex items-center justify-center text-xs transition shrink-0" title="Sons & Musique UI">🔊</button>
+          <button type="button" class="sound-toggle-btn w-8 h-8 rounded-lg bg-hudpanel hover:bg-white/10 border border-white/10 flex items-center justify-center text-xs transition shrink-0" title="Sons & Musique UI" aria-label="Activer ou couper les sons et la musique">🔊</button>
 
           <div id="topAdminBox" class="hidden md:flex items-center gap-1 shrink-0"></div>
 
-          <button type="button" class="theme-toggle-btn hidden md:flex w-8 h-8 rounded-lg bg-hudpanel hover:bg-white/10 border border-white/10 items-center justify-center text-xs transition shrink-0" title="Mode Clair / Sombre">☀️</button>
-          <button type="button" id="notifToggleBtn" class="hidden md:flex w-8 h-8 rounded-lg bg-hudpanel hover:bg-white/10 border border-white/10 items-center justify-center text-xs transition shrink-0" title="Alertes & Notifications ON/OFF">🔔</button>
-          <button type="button" id="openSyncBtn" class="hidden lg:flex w-8 h-8 rounded-lg bg-hudpanel hover:bg-white/10 border border-white/10 items-center justify-center text-xs text-slate-300 transition shrink-0" title="Firestore & Backup">☁️</button>
+          <button type="button" class="theme-toggle-btn hidden md:flex w-8 h-8 rounded-lg bg-hudpanel hover:bg-white/10 border border-white/10 items-center justify-center text-xs transition shrink-0" title="Mode Clair / Sombre" aria-label="Changer le thème clair ou sombre">☀️</button>
+          <button type="button" id="notifToggleBtn" class="hidden md:flex w-8 h-8 rounded-lg bg-hudpanel hover:bg-white/10 border border-white/10 items-center justify-center text-xs transition shrink-0" title="Alertes & Notifications ON/OFF" aria-label="Activer ou désactiver les alertes">🔔</button>
+          <button type="button" id="openSyncBtn" class="hidden lg:flex w-8 h-8 rounded-lg bg-hudpanel hover:bg-white/10 border border-white/10 items-center justify-center text-xs text-slate-300 transition shrink-0" title="Firestore & Backup" aria-label="Synchronisation Firestore et sauvegarde">☁️</button>
         </div>
       </div>
 
@@ -357,8 +425,8 @@
         <button type="button" id="openGuideBtnMobile" class="px-2.5 py-1.5 rounded-lg bg-sky-500/15 border border-sky-400/40 text-sky-300 text-[11px] font-bold">📘 Guide</button>
         <button type="button" id="openRegulationBtnMobile" class="px-2.5 py-1.5 rounded-lg bg-amberpro/15 border border-amberpro/40 text-amberpro text-[11px] font-bold">📜 Règlement</button>
         <div id="mobileAdminBox" class="flex items-center gap-1"></div>
-        <button type="button" class="theme-toggle-btn px-2.5 py-1.5 rounded-lg bg-hudpanel border border-white/10 text-xs">☀️</button>
-        <button type="button" id="notifToggleBtnMobile" class="px-2.5 py-1.5 rounded-lg bg-hudpanel border border-white/10 text-xs">🔔</button>
+        <button type="button" class="theme-toggle-btn px-2.5 py-1.5 rounded-lg bg-hudpanel border border-white/10 text-xs" aria-label="Changer le thème clair ou sombre">☀️</button>
+        <button type="button" id="notifToggleBtnMobile" class="px-2.5 py-1.5 rounded-lg bg-hudpanel border border-white/10 text-xs" aria-label="Activer ou désactiver les alertes">🔔</button>
       </div>
     </div>
   </header>
@@ -417,7 +485,7 @@
     <section id="tab-dashboard" class="tab-panel active space-y-6">
 
       <!-- PERSONAL STATUS BANNER (TOP OF DASHBOARD — UNIFIED WITH NO-SCRIM ALERT) -->
-      <div id="personalStatusBanner" class="rounded-xl border-2 border-white/15 bg-hudcard p-4 md:p-5 transition-all relative overflow-hidden">
+      <div id="personalStatusBanner" class="rounded-xl border-2 border-white/15 bg-hudcard p-4 md:p-5 transition-colors relative overflow-hidden">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
           <span id="personalStatusTag" class="font-mono text-[10px] font-bold uppercase tracking-widest text-slate-400">MON STATUT POUR LE PROCHAIN SCRIM</span>
           <span id="personalStatusPlayerPill" class="px-2.5 py-0.5 rounded-full bg-white/5 border border-white/10 font-mono text-[10px] font-bold text-slate-300">Profil</span>
@@ -486,8 +554,8 @@
         </button>
       </div>
 
-      <!-- Command Center Hero Banner (Ultra-Clean Player View) -->
-      <div class="hud-card p-5 md:p-6 relative overflow-hidden space-y-5">
+      <!-- Command Center Hero Banner (Ultra-Clean Player View + Subtle 3D Depth) -->
+      <div class="hud-card scrim-hero-3d p-5 md:p-6 relative overflow-hidden space-y-5">
         <div class="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-accent via-amberpro to-transparent"></div>
 
         <div class="flex flex-wrap items-center justify-between gap-3">
@@ -599,7 +667,7 @@
           </div>
 
           <form id="liveStreamForm" class="flex flex-col sm:flex-row gap-2">
-            <input type="text" id="liveStreamUrlInput" placeholder="Coller le lien du live ici (laisser vide s'il n'y a pas de live)..." class="flex-1 bg-hudpanel border border-white/15 rounded-lg px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-accent" />
+            <input type="text" id="liveStreamUrlInput" placeholder="Coller le lien du live ici (laisser vide s'il n'y a pas de live)..." aria-label="Coller le lien du live ici (laisser vide s'il n'y a pas de live)" class="flex-1 bg-hudpanel border border-white/15 rounded-lg px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-accent" />
             <button type="submit" id="saveLiveUrlBtn" class="btn-sheen px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase tracking-wider transition shrink-0">
               💾 Enregistrer
             </button>
@@ -749,7 +817,7 @@
         </div>
         <div class="space-y-2" id="strategyTacticsList"></div>
         <form id="addTacticForm" class="hidden flex gap-2 pt-1">
-          <input type="text" id="newTacticInput" required placeholder="Ajouter une consigne tactique (ex: Focus véhicules Zone 1)..." class="flex-1 hud-inner px-3 py-2 text-xs text-white focus:outline-none focus:border-amberpro" />
+          <input type="text" id="newTacticInput" required placeholder="Ajouter une consigne tactique (ex: Focus véhicules Zone 1)..." aria-label="Ajouter une consigne tactique (ex: Focus véhicules Zone 1)" class="flex-1 hud-inner px-3 py-2 text-xs text-white focus:outline-none focus:border-amberpro" />
           <button type="submit" class="px-4 py-2 rounded-lg bg-amberpro text-black font-extrabold text-xs uppercase tracking-wider">+ Ajouter</button>
         </form>
       </div>
@@ -764,15 +832,15 @@
           </div>
           <div class="col-span-1 sm:col-span-2">
             <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Top moyen</label>
-            <input type="text" id="debriefRank" required placeholder="Top 3.2" class="w-full bg-hudpanel border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+            <input type="text" id="debriefRank" required placeholder="Top 3.2" aria-label="Top 3.2" class="w-full bg-hudpanel border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white" />
           </div>
           <div class="col-span-1 sm:col-span-2">
             <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Kills</label>
-            <input type="number" id="debriefKills" required min="0" placeholder="24" class="w-full bg-hudpanel border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+            <input type="number" id="debriefKills" required min="0" placeholder="24" aria-label="24" class="w-full bg-hudpanel border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white" />
           </div>
           <div class="col-span-2 sm:col-span-5">
             <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Erreur à corriger demain</label>
-            <input type="text" id="debriefError" required placeholder="Rotation Zone 3..." class="w-full bg-hudpanel border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+            <input type="text" id="debriefError" required placeholder="Rotation Zone 3..." aria-label="Rotation Zone 3" class="w-full bg-hudpanel border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white" />
           </div>
           <div class="col-span-2 sm:col-span-12 flex justify-end">
             <button type="submit" class="px-4 py-1.5 rounded-lg bg-accent hover:bg-red-500 text-white font-bold text-xs uppercase tracking-wider">Enregistrer</button>
@@ -940,7 +1008,7 @@
         <form id="createGuildTeamForm" class="hud-inner p-4 grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
           <div class="md:col-span-4">
             <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Nom de la nouvelle Team</label>
-            <input type="text" id="newGuildTeamName" required placeholder="Ex : TEAM ACADEMY, TEAM ALPHA..." class="w-full bg-hudpanel border border-white/15 rounded-lg px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-sky-400" />
+            <input type="text" id="newGuildTeamName" required placeholder="Ex : TEAM ACADEMY, TEAM ALPHA..." aria-label="Ex : TEAM ACADEMY, TEAM ALPHA" class="w-full bg-hudpanel border border-white/15 rounded-lg px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-sky-400" />
           </div>
           <div class="md:col-span-2">
             <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Icône</label>
@@ -954,7 +1022,7 @@
           </div>
           <div class="md:col-span-4">
             <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">URL Groupe Messenger (Optionnel)</label>
-            <input type="url" id="newGuildTeamMessengerUrl" placeholder="https://www.facebook.com/messages/t/... (défaut bot si vide)" class="w-full bg-hudpanel border border-white/15 rounded-lg px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-sky-400" />
+            <input type="url" id="newGuildTeamMessengerUrl" placeholder="https://www.facebook.com/messages/t/... (défaut bot si vide)" aria-label="https://www.facebook.com/messages/t/... (défaut bot si vide)" class="w-full bg-hudpanel border border-white/15 rounded-lg px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-sky-400" />
           </div>
           <div class="md:col-span-2">
             <button type="submit" class="w-full py-2 px-3 rounded-lg bg-sky-500 hover:bg-sky-400 text-black font-extrabold text-xs uppercase tracking-wider transition">
@@ -965,6 +1033,40 @@
 
         <div id="adminGuildTeamsList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
       </div>
+
+      <!-- SUPER ADMIN ONLY: DYNAMIC GITHUB LOBBY MUSIC PLAYLIST (guilds/gasy_unity) -->
+      <details id="adminLobbyMusicPanel" class="hidden hud-card border-sky-400/40 p-4 md:p-5 compact-acc">
+        <summary class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="acc-chevron text-sky-400 font-bold text-xs">▸</span>
+            <div>
+              <div class="font-mono text-[10px] font-bold uppercase tracking-widest text-sky-400">PLAYLIST GITHUB AUTOMATIQUE • music/</div>
+              <h2 class="font-esport text-2xl md:text-3xl font-extrabold text-white leading-none mt-0.5">🎵 MUSIQUE DU LOBBY (SUPER ADMIN)</h2>
+            </div>
+          </div>
+          <span id="adminLobbyMusicStatusBadge" class="px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-400/40 font-mono text-[10px] font-bold text-sky-300 shrink-0">🎲 Aléatoire</span>
+        </summary>
+        <div class="mt-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+            <span id="githubMusicCountTxt">Détection des pistes dans GitHub <code>music/</code>...</span>
+            <button type="button" id="refreshGithubMusicBtn" class="px-2.5 py-1 rounded-lg bg-hudpanel hover:bg-white/10 border border-white/15 text-[11px] font-bold text-slate-200 transition">🔄 Actualiser music/</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button type="button" id="setLobbyMusicRandomBtn" class="py-2 px-3 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/50 text-sky-300 font-bold text-xs uppercase tracking-wider transition">
+              🎲 Mode Aléatoire (toutes les pistes)
+            </button>
+            <button type="button" id="testLobbyMusicSelectBtn" class="py-2 px-3 rounded-lg bg-hudpanel hover:bg-white/10 border border-white/15 text-slate-200 font-bold text-xs uppercase tracking-wider transition">
+              ▶ Tester la piste sélectionnée
+            </button>
+          </div>
+          <form id="adminLobbyMusicForm" class="flex flex-col sm:flex-row gap-2">
+            <select id="adminLobbyMusicSelect" aria-label="Choisir une piste musicale du lobby" class="flex-1 bg-hudpanel border border-white/15 rounded-lg px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-sky-400"></select>
+            <button type="submit" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase tracking-wider transition shrink-0">
+              💾 Imposer cette piste
+            </button>
+          </form>
+        </div>
+      </details>
 
       <!-- SUPER ADMIN ONLY: DESIGNATE TEAM ADMIN FOR CURRENT TEAM -->
       <div id="adminTeamCaptainPanel" class="hidden hud-card border-amberpro/50 p-4 md:p-5 space-y-3">
@@ -1020,7 +1122,7 @@
           <!-- 1. Corriger le statut affiché -->
           <div class="hud-inner p-3.5 space-y-2.5">
             <div class="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-300">1. Forcer le statut affiché (enregistré dans Firestore)</div>
-            <input type="text" id="adminCorrCancelReason" placeholder="Raison courte si 'Pas de scrim' (optionnel)..." class="w-full bg-hudpanel border border-white/15 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-accent" />
+            <input type="text" id="adminCorrCancelReason" placeholder="Raison courte si 'Pas de scrim' (optionnel)..." aria-label="Raison courte si 'Pas de scrim' (optionnel)" class="w-full bg-hudpanel border border-white/15 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-accent" />
             <div class="flex flex-wrap gap-2">
               <button type="button" data-corr-status="finished" class="admin-corr-status-btn px-3 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/45 text-emerald-300 font-bold text-xs transition">✅ Scrim terminé</button>
               <button type="button" data-corr-status="open" class="admin-corr-status-btn px-3 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/45 text-sky-300 font-bold text-xs transition">📝 Inscriptions ouvertes</button>
@@ -1100,7 +1202,7 @@
                 </div>
                 <div id="regTaggedPlayersList" class="space-y-1.5"></div>
                 <form id="addRegOfficialForm" class="hidden flex gap-2 pt-2.5 mt-2.5 border-t border-white/10">
-                  <input type="text" id="newRegOfficialInput" required placeholder="+ Ajouter un joueur officiel (Tag IT)..." class="flex-1 bg-hudpanel border border-white/10 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-400" />
+                  <input type="text" id="newRegOfficialInput" required placeholder="+ Ajouter un joueur officiel (Tag IT)..." aria-label="+ Ajouter un joueur officiel (Tag IT)" class="flex-1 bg-hudpanel border border-white/10 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-400" />
                   <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black font-extrabold text-xs uppercase tracking-wider transition">+ Ajouter</button>
                 </form>
               </div>
@@ -1114,7 +1216,7 @@
               </div>
               <div id="regNoTagList" class="space-y-1.5"></div>
               <form id="addRegNoTagForm" class="hidden flex gap-2 pt-2 border-t border-white/10">
-                <input type="text" id="newRegNoTagInput" required placeholder="Ajouter un pseudo sans tag IT..." class="flex-1 bg-hudpanel border border-white/10 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-amberpro" />
+                <input type="text" id="newRegNoTagInput" required placeholder="Ajouter un pseudo sans tag IT..." aria-label="Ajouter un pseudo sans tag IT" class="flex-1 bg-hudpanel border border-white/10 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-amberpro" />
                 <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-amberpro text-black font-extrabold text-xs uppercase tracking-wider">+ Ajouter</button>
               </form>
             </div>
@@ -1291,41 +1393,41 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 5: CHAT 24H & SUPPORT ADMIN ==================== -->
-    <section id="tab-comms" class="tab-panel space-y-6">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-
-        <!-- LEFT: CHAT DE GROUPE (AUTO-CLEAN 24H) -->
-        <div class="lg:col-span-7 hud-card flex flex-col h-[560px] overflow-hidden">
-          <div class="p-4 border-b border-white/10 flex items-center justify-between gap-2">
-            <div>
-              <h2 class="font-esport text-2xl font-extrabold text-white leading-none">💬 CHAT DE GROUPE</h2>
-              <p class="font-mono text-[10px] text-slate-400 mt-1">Synchro temps réel • Auto-nettoyage toutes les 24h</p>
-            </div>
-            <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 font-mono text-[10px] font-bold text-emerald-400" id="chatCountBadge">0 msg</span>
+    <!-- ==================== TAB 5: CHAT 24H & COMPACT SUPPORT BAR ==================== -->
+    <section id="tab-comms" class="tab-panel space-y-3">
+      <!-- FULL-WIDTH CHAT DE GROUPE (AUTO-CLEAN 24H) -->
+      <div class="hud-card flex flex-col h-[calc(100vh-235px)] min-h-[440px] max-h-[680px] overflow-hidden">
+        <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between gap-2">
+          <div>
+            <h2 class="font-esport text-2xl font-extrabold text-white leading-none">💬 CHAT DE GROUPE</h2>
+            <p class="font-mono text-[10px] text-slate-400 mt-0.5">Temps réel • Auto-nettoyage 24h</p>
           </div>
-
-          <div id="chatMessagesBox" class="flex-1 overflow-y-auto p-4 space-y-2.5"></div>
-
-          <form id="chatForm" class="p-3 border-t border-white/10 flex gap-2 bg-hudpanel/50">
-            <input type="text" id="chatInput" maxlength="280" placeholder="Écrire un message à la squad..." autocomplete="off" class="flex-1 hud-inner px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-accent" />
-            <button type="submit" id="chatSendBtn" class="px-4 py-2.5 rounded-lg bg-accent hover:bg-red-500 text-white font-bold text-xs uppercase tracking-wider transition">Envoyer</button>
-          </form>
+          <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 font-mono text-[10px] font-bold text-emerald-400" id="chatCountBadge">0 msg</span>
         </div>
 
-        <!-- RIGHT: SUPPORT ADMIN (TICKETS PRIVÉS) -->
-        <div class="lg:col-span-5 hud-card p-5 space-y-4">
-          <div class="flex items-center justify-between gap-2">
-            <div>
-              <h2 class="font-esport text-2xl font-extrabold text-white leading-none">📩 SUPPORT ADMIN</h2>
-              <p class="text-xs text-slate-400 mt-1" id="supportSubLabel">Contacter le capitaine / IGL en privé</p>
-            </div>
-            <span id="supportAdminViewBadge" class="hidden px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/35 font-mono text-[10px] font-bold text-emerald-400">VUE ADMIN</span>
-          </div>
+        <div id="chatMessagesBox" class="flex-1 overflow-y-auto p-4 space-y-2.5"></div>
 
-          <form id="supportForm" class="hud-inner p-3.5 space-y-2.5">
+        <form id="chatForm" class="p-2.5 border-t border-white/10 flex gap-2 bg-hudpanel/50">
+          <input type="text" id="chatInput" maxlength="280" placeholder="Écrire un message à la squad..." aria-label="Écrire un message à la squad" autocomplete="off" class="flex-1 hud-inner px-3.5 py-2 text-xs text-white focus:outline-none focus:border-accent" />
+          <button type="submit" id="chatSendBtn" class="px-4 py-2 rounded-lg bg-accent hover:bg-red-500 text-white font-bold text-xs uppercase tracking-wider transition">Envoyer</button>
+        </form>
+      </div>
+
+      <!-- DISCREET 1-LINE COMPACT SUPPORT BAR AT BOTTOM OF CHAT -->
+      <details id="compactSupportDrawer" class="hud-card px-3.5 py-2.5 compact-acc">
+        <summary class="flex items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="acc-chevron text-slate-400 font-bold text-[10px] shrink-0">▸</span>
+            <span class="font-bold text-slate-300 truncate">📩 Support / Signaler un bug</span>
+            <span id="supportAdminViewBadge" class="hidden px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/35 font-mono text-[9px] font-bold text-emerald-400 shrink-0">ADMIN</span>
+          </div>
+          <span class="font-mono text-[10px] text-slate-400 shrink-0" id="supportSubLabel">Contacter l'Admin</span>
+        </summary>
+
+        <div class="mt-3 pt-3 border-t border-white/10 grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <form id="supportForm" class="lg:col-span-5 hud-inner p-3.5 space-y-2.5">
             <div>
-              <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Sujet du ticket</label>
+              <label for="supportCategory" class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Sujet</label>
               <select id="supportCategory" class="w-full bg-hudpanel border border-white/10 rounded-lg px-2.5 py-2 text-xs font-semibold text-white">
                 <option value="Justification d'absence après H-45">Justification d'absence après H-45</option>
                 <option value="Problème technique / Connexion">Problème technique / Connexion</option>
@@ -1335,17 +1437,17 @@
               </select>
             </div>
             <div>
-              <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Message privé à l'Admin</label>
-              <textarea id="supportMessage" rows="3" required maxlength="400" placeholder="Explique brièvement ta situation..." class="w-full bg-hudpanel border border-white/10 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-accent"></textarea>
+              <label for="supportMessage" class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Message privé à l'Admin</label>
+              <textarea id="supportMessage" rows="2" required maxlength="400" placeholder="Explique brièvement ta situation..." aria-label="Explique brièvement ta situation" class="w-full bg-hudpanel border border-white/10 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-accent"></textarea>
             </div>
-            <button type="submit" id="supportSubmitBtn" class="w-full py-2.5 rounded-lg bg-accent hover:bg-red-500 text-white font-bold text-xs uppercase tracking-wider transition">
+            <button type="submit" id="supportSubmitBtn" class="w-full py-2 rounded-lg bg-accent hover:bg-red-500 text-white font-bold text-xs uppercase tracking-wider transition">
               Envoyer à l'Admin
             </button>
           </form>
 
-          <div class="space-y-2 max-h-[300px] overflow-y-auto" id="supportTicketsList"></div>
+          <div class="lg:col-span-7 space-y-2 max-h-[240px] overflow-y-auto" id="supportTicketsList"></div>
         </div>
-      </div>
+      </details>
     </section>
 
   </main>
@@ -1382,7 +1484,7 @@
           <div class="font-mono text-[10px] font-bold uppercase tracking-widest text-sky-400">MODE D'EMPLOI JOUEURS • ITREIGN E-SPORT</div>
           <h3 class="font-esport text-3xl font-extrabold text-white leading-none mt-0.5">📘 GUIDE D'UTILISATION DE L'APPLICATION</h3>
         </div>
-        <button type="button" class="close-modal text-slate-400 hover:text-white text-xl font-bold px-1">✕</button>
+        <button type="button" class="close-modal text-slate-400 hover:text-white text-xl font-bold px-1" aria-label="Fermer">✕</button>
       </div>
       <div id="guideModalBody" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
     </div>
@@ -1400,28 +1502,28 @@
           </div>
           <h3 class="font-esport text-2xl font-extrabold text-white leading-none mt-0.5">🔑 CODES DU LOBBY (ID, MDP & TEAMCODE)</h3>
         </div>
-        <button type="button" class="close-modal text-slate-400 hover:text-white text-xl font-bold leading-none px-1">✕</button>
+        <button type="button" class="close-modal text-slate-400 hover:text-white text-xl font-bold leading-none px-1" aria-label="Fermer">✕</button>
       </div>
 
       <form id="lobbyAccessForm" class="space-y-3">
         <div>
           <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">ID Salle (Room ID)</label>
           <div class="flex gap-1.5">
-            <input type="text" id="lobbyRoomId" inputmode="numeric" placeholder="Ex: 1234567" class="w-full hud-inner px-3 py-2 text-xs font-mono font-bold text-white focus:outline-none focus:border-emerald-400" />
+            <input type="text" id="lobbyRoomId" inputmode="numeric" placeholder="Ex: 1234567" aria-label="Ex: 1234567" class="w-full hud-inner px-3 py-2 text-xs font-mono font-bold text-white focus:outline-none focus:border-emerald-400" />
             <button type="button" id="copyRoomIdBtn" class="px-3 py-2 rounded-lg bg-hudpanel hover:bg-emerald-600 border border-white/10 text-xs font-bold text-white shrink-0" title="Copier ID Salle">📋 Copier</button>
           </div>
         </div>
         <div>
           <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Mot de passe (MDP)</label>
           <div class="flex gap-1.5">
-            <input type="text" id="lobbyRoomPwd" placeholder="Ex: 2026" class="w-full hud-inner px-3 py-2 text-xs font-mono font-bold text-white focus:outline-none focus:border-emerald-400" />
+            <input type="text" id="lobbyRoomPwd" placeholder="Ex: 2026" aria-label="Ex: 2026" class="w-full hud-inner px-3 py-2 text-xs font-mono font-bold text-white focus:outline-none focus:border-emerald-400" />
             <button type="button" id="copyRoomPwdBtn" class="px-3 py-2 rounded-lg bg-hudpanel hover:bg-emerald-600 border border-white/10 text-xs font-bold text-white shrink-0" title="Copier MDP">📋 Copier</button>
           </div>
         </div>
         <div>
           <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Teamcode (Regroupement Squad)</label>
           <div class="flex gap-1.5">
-            <input type="text" id="lobbyTeamcode" inputmode="numeric" placeholder="Ex: 8492014" class="w-full hud-inner px-3 py-2 text-xs font-mono font-bold text-white focus:outline-none focus:border-emerald-400" />
+            <input type="text" id="lobbyTeamcode" inputmode="numeric" placeholder="Ex: 8492014" aria-label="Ex: 8492014" class="w-full hud-inner px-3 py-2 text-xs font-mono font-bold text-white focus:outline-none focus:border-emerald-400" />
             <button type="button" id="copyTeamcodeBtn" class="px-3 py-2 rounded-lg bg-hudpanel hover:bg-emerald-600 border border-white/10 text-xs font-bold text-white shrink-0" title="Copier Teamcode">📋 Copier</button>
           </div>
         </div>
@@ -1441,7 +1543,7 @@
     <div class="hud-card max-w-md w-full p-5 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h3 class="font-esport text-2xl font-extrabold text-amberpro">📊 ENREGISTRER UNE MAP</h3>
-        <button class="close-modal text-slate-400 hover:text-white text-xl font-bold">✕</button>
+        <button class="close-modal text-slate-400 hover:text-white text-xl font-bold" aria-label="Fermer">✕</button>
       </div>
       <form id="addMatchForm" class="space-y-3">
         <div class="grid grid-cols-2 gap-2.5">
@@ -1502,7 +1604,7 @@
           <div class="font-mono text-[10px] font-bold uppercase tracking-widest text-amberpro">CHARTE OFFICIELLE</div>
           <h3 class="font-esport text-3xl font-extrabold text-white leading-none mt-0.5">📜 RÈGLEMENT ITREIGN E-SPORT</h3>
         </div>
-        <button class="close-modal text-slate-400 hover:text-white text-xl font-bold px-2">✕</button>
+        <button class="close-modal text-slate-400 hover:text-white text-xl font-bold px-2" aria-label="Fermer">✕</button>
       </div>
 
       <div id="regulationList" class="space-y-3"></div>
@@ -1510,8 +1612,8 @@
       <!-- Admin-only Add Rule Form -->
       <form id="addRegulationForm" class="hidden hud-inner p-4 space-y-2.5 border border-amberpro/30">
         <div class="text-xs font-bold uppercase tracking-wider text-amberpro">+ Ajouter une règle (Admin)</div>
-        <input type="text" id="regNewTitle" required placeholder="Titre (ex: Communication Vocale)" class="w-full bg-hudpanel border border-white/10 rounded-lg px-3 py-2 text-xs font-bold text-white" />
-        <textarea id="regNewBody" rows="2" required placeholder="Détail clair de la règle..." class="w-full bg-hudpanel border border-white/10 rounded-lg px-3 py-2 text-xs text-white"></textarea>
+        <input type="text" id="regNewTitle" required placeholder="Titre (ex: Communication Vocale)" aria-label="Titre (ex: Communication Vocale)" class="w-full bg-hudpanel border border-white/10 rounded-lg px-3 py-2 text-xs font-bold text-white" />
+        <textarea id="regNewBody" rows="2" required placeholder="Détail clair de la règle..." aria-label="Détail clair de la règle" class="w-full bg-hudpanel border border-white/10 rounded-lg px-3 py-2 text-xs text-white"></textarea>
         <button type="submit" class="px-4 py-2 rounded-lg bg-amberpro text-black font-extrabold text-xs uppercase tracking-wider">Ajouter au règlement</button>
       </form>
     </div>
@@ -1615,7 +1717,7 @@
         </div>
         <div id="confirmProfilePwdWrap" class="hidden hud-inner p-4 space-y-2.5 border border-accent/40">
           <label for="confirmProfilePwdInput" class="block font-mono text-[11px] font-bold uppercase tracking-wider text-amberpro">🔑 Mot de passe / Code PIN requis</label>
-          <input type="password" id="confirmProfilePwdInput" autocomplete="current-password" placeholder="Saisis ton mot de passe / Code PIN..." class="w-full bg-hudpanel border border-white/15 rounded-lg px-3.5 py-2.5 text-sm font-mono text-white focus:outline-none focus:border-accent" />
+          <input type="password" id="confirmProfilePwdInput" autocomplete="current-password" placeholder="Saisis ton mot de passe / Code PIN..." aria-label="Saisis ton mot de passe / Code PIN" class="w-full bg-hudpanel border border-white/15 rounded-lg px-3.5 py-2.5 text-sm font-mono text-white focus:outline-none focus:border-accent" />
           <div id="confirmProfilePwdError" class="hidden text-xs font-bold text-red-400">❌ Mot de passe incorrect</div>
           <div class="text-[11px] text-slate-400">ℹ️ Mot de passe oublié ? Contacte un Admin pour le réinitialiser.</div>
         </div>
@@ -1636,13 +1738,13 @@
     <div class="hud-card max-w-md w-full p-5 space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="font-esport text-2xl font-extrabold text-white">📲 RÉCAP MESSENGER</h3>
-        <button class="close-modal text-slate-400 hover:text-white text-xl font-bold">✕</button>
+        <button class="close-modal text-slate-400 hover:text-white text-xl font-bold" aria-label="Fermer">✕</button>
       </div>
       <div class="flex gap-2">
         <button data-share-slot="afternoon" class="share-slot-btn flex-1 py-2 rounded-lg text-xs font-bold border border-white/10">Session 15h00</button>
         <button data-share-slot="evening" class="share-slot-btn flex-1 py-2 rounded-lg text-xs font-bold border border-white/10">Session 20h30</button>
       </div>
-      <textarea id="sharePreviewText" rows="10" readonly class="w-full hud-inner p-3 text-xs font-mono text-slate-200 focus:outline-none"></textarea>
+      <textarea id="sharePreviewText" rows="10" readonly aria-label="Aperçu du récapitulatif Messenger" class="w-full hud-inner p-3 text-xs font-mono text-slate-200 focus-visible:ring-2 focus-visible:ring-accent"></textarea>
       <button id="copyShareBtn" class="w-full py-3 rounded-lg bg-accent hover:bg-red-500 text-white font-bold text-xs uppercase tracking-wider transition">📋 Copier le message</button>
     </div>
   </div>
@@ -1655,7 +1757,7 @@
           <div class="font-mono text-[10px] font-bold uppercase tracking-widest text-amberpro">SÉCURITÉ PROFIL JOUEUR</div>
           <h3 class="font-esport text-2xl font-extrabold text-white leading-none mt-0.5">🔑 MON MOT DE PASSE / PIN</h3>
         </div>
-        <button type="button" class="close-modal text-slate-400 hover:text-white text-xl font-bold">✕</button>
+        <button type="button" class="close-modal text-slate-400 hover:text-white text-xl font-bold" aria-label="Fermer">✕</button>
       </div>
 
       <div class="hud-inner p-3 flex items-center justify-between gap-2 text-xs">
@@ -1669,11 +1771,11 @@
       <form id="myPwdSetForm" class="hidden space-y-3">
         <div>
           <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Nouveau mot de passe / Code PIN</label>
-          <input type="password" id="myPwdNewInput" required minlength="2" placeholder="Ex : 1234 ou ton mot de passe" class="w-full hud-inner px-3 py-2 text-sm font-mono text-white focus:outline-none focus:border-amberpro" />
+          <input type="password" id="myPwdNewInput" required minlength="2" placeholder="Ex : 1234 ou ton mot de passe" aria-label="Ex : 1234 ou ton mot de passe" class="w-full hud-inner px-3 py-2 text-sm font-mono text-white focus:outline-none focus:border-amberpro" />
         </div>
         <div>
           <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Confirmer le mot de passe</label>
-          <input type="password" id="myPwdConfirmInput" required minlength="2" placeholder="Répéter le mot de passe" class="w-full hud-inner px-3 py-2 text-sm font-mono text-white focus:outline-none focus:border-amberpro" />
+          <input type="password" id="myPwdConfirmInput" required minlength="2" placeholder="Répéter le mot de passe" aria-label="Répéter le mot de passe" class="w-full hud-inner px-3 py-2 text-sm font-mono text-white focus:outline-none focus:border-amberpro" />
         </div>
         <button type="submit" class="w-full py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase tracking-wider transition">
           🔒 Activer mon mot de passe
@@ -1684,16 +1786,16 @@
       <form id="myPwdChangeForm" class="hidden space-y-3">
         <div>
           <label class="block text-[11px] font-bold uppercase text-amberpro mb-1">Ancien mot de passe (Obligatoire)</label>
-          <input type="password" id="myPwdOldInput" required placeholder="Saisis ton mot de passe actuel..." class="w-full hud-inner px-3 py-2 text-sm font-mono text-white focus:outline-none focus:border-amberpro" />
+          <input type="password" id="myPwdOldInput" required placeholder="Saisis ton mot de passe actuel..." aria-label="Saisis ton mot de passe actuel" class="w-full hud-inner px-3 py-2 text-sm font-mono text-white focus:outline-none focus:border-amberpro" />
         </div>
         <div class="border-t border-white/10 pt-2.5 space-y-2.5">
           <div>
             <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Nouveau mot de passe / Code PIN</label>
-            <input type="password" id="myPwdChangeNewInput" placeholder="Nouveau mot de passe (pour modifier)" class="w-full hud-inner px-3 py-2 text-sm font-mono text-white focus:outline-none focus:border-accent" />
+            <input type="password" id="myPwdChangeNewInput" placeholder="Nouveau mot de passe (pour modifier)" aria-label="Nouveau mot de passe (pour modifier)" class="w-full hud-inner px-3 py-2 text-sm font-mono text-white focus:outline-none focus:border-accent" />
           </div>
           <div>
             <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Confirmer le nouveau mot de passe</label>
-            <input type="password" id="myPwdChangeConfirmInput" placeholder="Répéter le nouveau mot de passe" class="w-full hud-inner px-3 py-2 text-sm font-mono text-white focus:outline-none focus:border-accent" />
+            <input type="password" id="myPwdChangeConfirmInput" placeholder="Répéter le nouveau mot de passe" aria-label="Répéter le nouveau mot de passe" class="w-full hud-inner px-3 py-2 text-sm font-mono text-white focus:outline-none focus:border-accent" />
           </div>
         </div>
         <div class="flex flex-col gap-2 pt-1">
@@ -1717,7 +1819,7 @@
           <div class="font-mono text-[10px] font-bold uppercase tracking-widest text-amberpro">CONTRÔLE EXCLUSIF ADMIN</div>
           <h3 class="font-esport text-2xl font-extrabold text-white leading-none mt-0.5">🔑 GÉRER LE MDP JOUEUR</h3>
         </div>
-        <button type="button" class="close-modal text-slate-400 hover:text-white text-xl font-bold">✕</button>
+        <button type="button" class="close-modal text-slate-400 hover:text-white text-xl font-bold" aria-label="Fermer">✕</button>
       </div>
       <div class="hud-inner p-3 flex items-center justify-between gap-2 text-xs">
         <span class="font-bold text-white" id="adminResetPwdTargetName">Joueur</span>
@@ -1727,7 +1829,7 @@
         <input type="hidden" id="adminResetPwdPlayerId" />
         <div>
           <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Définir un nouveau mot de passe / PIN temporaire</label>
-          <input type="text" id="adminNewPlayerPwdInput" placeholder="Ex : 2026 ou code temporaire..." class="w-full hud-inner px-3 py-2 text-sm font-mono text-white focus:outline-none focus:border-amberpro" />
+          <input type="text" id="adminNewPlayerPwdInput" placeholder="Ex : 2026 ou code temporaire..." aria-label="Ex : 2026 ou code temporaire" class="w-full hud-inner px-3 py-2 text-sm font-mono text-white focus:outline-none focus:border-amberpro" />
         </div>
         <div class="flex flex-col gap-2 pt-1">
           <button type="submit" class="w-full py-2.5 rounded-lg bg-amberpro hover:bg-amber-400 text-black font-extrabold text-xs uppercase tracking-wider transition">
@@ -1749,7 +1851,7 @@
           <div class="font-mono text-[10px] font-bold uppercase tracking-widest text-sky-400">GUILDE GASY UNITY • ADMIN</div>
           <h3 class="font-esport text-2xl font-extrabold text-white leading-none mt-0.5">✏️ MODIFIER LA TEAM</h3>
         </div>
-        <button type="button" class="close-modal text-slate-400 hover:text-white text-xl font-bold">✕</button>
+        <button type="button" class="close-modal text-slate-400 hover:text-white text-xl font-bold" aria-label="Fermer">✕</button>
       </div>
       <form id="editGuildTeamForm" class="space-y-3">
         <input type="hidden" id="editGuildTeamId" />
@@ -1769,7 +1871,7 @@
         </div>
         <div>
           <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">URL Groupe Messenger (Optionnel)</label>
-          <input type="url" id="editGuildTeamMessengerUrl" placeholder="Laisser vide pour l'URL par défaut du bot" class="w-full hud-inner px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-sky-400" />
+          <input type="url" id="editGuildTeamMessengerUrl" placeholder="Laisser vide pour l'URL par défaut du bot" aria-label="Laisser vide pour l'URL par défaut du bot" class="w-full hud-inner px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-sky-400" />
         </div>
         <button type="submit" class="w-full py-2.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-black font-extrabold text-xs uppercase tracking-wider transition">
           💾 Enregistrer les modifications
@@ -1783,7 +1885,7 @@
     <div class="hud-card max-w-md w-full p-5 space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="font-esport text-2xl font-extrabold text-white" id="playerModalTitle">ÉDITER JOUEUR</h3>
-        <button class="close-modal text-slate-400 hover:text-white text-xl font-bold">✕</button>
+        <button class="close-modal text-slate-400 hover:text-white text-xl font-bold" aria-label="Fermer">✕</button>
       </div>
       <form id="playerForm" class="space-y-3">
         <input type="hidden" id="editPlayerId" />
@@ -1812,7 +1914,7 @@
     <div class="hud-card max-w-md w-full p-5 space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="font-esport text-2xl font-extrabold text-accent">⚖️ APPLIQUER UNE SANCTION</h3>
-        <button class="close-modal text-slate-400 hover:text-white text-xl font-bold">✕</button>
+        <button class="close-modal text-slate-400 hover:text-white text-xl font-bold" aria-label="Fermer">✕</button>
       </div>
       <form id="sanctionForm" class="space-y-3">
         <div>
@@ -1829,7 +1931,7 @@
           </select>
         </div>
         <div id="customReasonWrap" class="hidden space-y-2">
-          <input type="text" id="sanctionCustomReason" placeholder="Préciser le motif..." class="w-full hud-inner px-3 py-2 text-sm text-white" />
+          <input type="text" id="sanctionCustomReason" placeholder="Préciser le motif..." aria-label="Préciser le motif" class="w-full hud-inner px-3 py-2 text-sm text-white" />
           <select id="sanctionCustomPoints" class="w-full hud-inner px-3 py-2 text-sm text-white">
             <option value="1">+1 pt (Avertissement)</option>
             <option value="2">+2 pts (Banc au prochain scrim)</option>
@@ -1846,38 +1948,38 @@
     <div class="hud-card max-w-sm w-full p-5 space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="font-esport text-2xl font-extrabold text-white" id="eventMvpModalTitle">🏆 TOURNOI / MVP</h3>
-        <button class="close-modal text-slate-400 hover:text-white text-xl font-bold">✕</button>
+        <button class="close-modal text-slate-400 hover:text-white text-xl font-bold" aria-label="Fermer">✕</button>
       </div>
       <form id="eventMvpForm" class="space-y-3">
         <input type="hidden" id="eventMvpMode" />
         <div id="tournamentFields" class="space-y-2.5">
-          <input type="text" id="tournNameInput" placeholder="Nom du tournoi (ex: Free Fire Cup S4)" class="w-full hud-inner px-3 py-2 text-sm text-white" />
-          <input type="text" id="tournDateInput" placeholder="Date & Heure (ex: Dimanche 21 déc. • 20h00)" class="w-full hud-inner px-3 py-2 text-xs text-white font-mono" />
+          <input type="text" id="tournNameInput" placeholder="Nom du tournoi (ex: Free Fire Cup S4)" aria-label="Nom du tournoi (ex: Free Fire Cup S4)" class="w-full hud-inner px-3 py-2 text-sm text-white" />
+          <input type="text" id="tournDateInput" placeholder="Date & Heure (ex: Dimanche 21 déc. • 20h00)" aria-label="Date & Heure (ex: Dimanche 21 déc. • 20h00)" class="w-full hud-inner px-3 py-2 text-xs text-white font-mono" />
         </div>
         <div id="mvpFields" class="hidden space-y-2.5">
           <select id="mvpPlayerSelect" class="w-full hud-inner px-3 py-2 text-sm font-semibold text-white"></select>
-          <input type="text" id="mvpNoteInput" placeholder="Motif (ex: 34 kills + clutch Zone 5)" class="w-full hud-inner px-3 py-2 text-xs text-white" />
+          <input type="text" id="mvpNoteInput" placeholder="Motif (ex: 34 kills + clutch Zone 5)" aria-label="Motif (ex: 34 kills + clutch Zone 5)" class="w-full hud-inner px-3 py-2 text-xs text-white" />
         </div>
         <button type="submit" class="w-full py-2.5 rounded-lg bg-accent hover:bg-red-500 text-white font-bold text-xs uppercase tracking-wider">Publier & Notifier l'équipe</button>
       </form>
     </div>
   </div>
 
-  <!-- BACKGROUND MUSIC PLAYER (15% SOFT LOOP) -->
-  <audio id="bgMusic" loop preload="auto"></audio>
+  <!-- BACKGROUND MUSIC PLAYER (15% SOFT, ON-DEMAND PRELOAD=NONE) -->
+  <audio id="bgMusic" preload="none"></audio>
 
   <!-- MODAL: ADMIN BACKGROUND MUSIC -->
   <div id="bgMusicModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="hud-card max-w-md w-full p-5 space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="font-esport text-2xl font-extrabold text-amberpro">🎵 MUSIQUE DE FOND (ADMIN)</h3>
-        <button class="close-modal text-slate-400 hover:text-white text-xl font-bold">✕</button>
+        <button class="close-modal text-slate-400 hover:text-white text-xl font-bold" aria-label="Fermer">✕</button>
       </div>
       <p class="text-xs text-slate-400">Indique un fichier du dépôt GitHub (ex: <code class="text-white">./bgm.mp3</code>, <code class="text-white">./lobby.mp3</code>) ou une URL directe <code class="text-white">.mp3</code> / <code class="text-white">.ogg</code>. Lecture douce en boucle à 15 % pour toute la squad.</p>
       <form id="bgMusicForm" class="space-y-3">
         <div>
           <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Fichier ou URL audio</label>
-          <input type="text" id="bgMusicUrlInput" placeholder="./bgm.mp3 ou https://.../track.mp3" class="w-full hud-inner px-3 py-2.5 text-xs font-mono text-white focus:outline-none focus:border-amberpro" />
+          <input type="text" id="bgMusicUrlInput" placeholder="./bgm.mp3 ou https://.../track.mp3" aria-label="./bgm.mp3 ou https://.../track.mp3" class="w-full hud-inner px-3 py-2.5 text-xs font-mono text-white focus:outline-none focus:border-amberpro" />
         </div>
         <div class="grid grid-cols-2 gap-2.5">
           <button type="button" id="testBgMusicBtn" class="py-2.5 rounded-lg bg-hudpanel hover:bg-white/10 border border-white/10 text-slate-200 font-bold text-xs uppercase tracking-wider transition">
@@ -1896,12 +1998,12 @@
     <div class="hud-card max-w-md w-full p-5 space-y-4 max-h-[85vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h3 class="font-esport text-2xl font-extrabold text-sky-400">🗺️ GÉRER LES MAPS (ADMIN)</h3>
-        <button class="close-modal text-slate-400 hover:text-white text-xl font-bold">✕</button>
+        <button class="close-modal text-slate-400 hover:text-white text-xl font-bold" aria-label="Fermer">✕</button>
       </div>
       <p class="text-xs text-slate-400">Renomme, ajoute ou supprime des maps Free Fire. La liste est synchronisée instantanément dans Firestore (<code class="text-amberpro">mapList</code>) pour tous les joueurs.</p>
       <div id="manageMapsList" class="space-y-2"></div>
       <form id="addMapForm" class="flex gap-2 pt-2 border-t border-white/10">
-        <input type="text" id="newMapNameInput" required placeholder="Nom de la nouvelle map..." class="flex-1 hud-inner px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-400" />
+        <input type="text" id="newMapNameInput" required placeholder="Nom de la nouvelle map..." aria-label="Nom de la nouvelle map" class="flex-1 hud-inner px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-400" />
         <button type="submit" class="px-4 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-black font-extrabold text-xs uppercase tracking-wider">+ Ajouter</button>
       </form>
     </div>
@@ -1912,7 +2014,7 @@
     <div class="hud-card max-w-lg w-full p-5 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h3 class="font-esport text-2xl font-extrabold text-amberpro">🕒 SERVEURS & HORAIRES DES SCRIMS</h3>
-        <button class="close-modal text-slate-400 hover:text-white text-xl font-bold">✕</button>
+        <button class="close-modal text-slate-400 hover:text-white text-xl font-bold" aria-label="Fermer">✕</button>
       </div>
       <p class="text-xs text-slate-400">Configure le serveur organisateur, les horaires (Reg Discord, Check-in Discord, Début) et les 5 maps pour chaque créneau.</p>
       <datalist id="organizerServerSuggestions"></datalist>
@@ -1922,7 +2024,7 @@
         <div class="font-mono text-[10px] font-bold uppercase tracking-widest text-emerald-400">📋 CATALOGUE DES SERVEURS ORGANISATEURS</div>
         <div id="serversCatalogList" class="flex flex-wrap gap-1.5"></div>
         <div class="flex gap-2 pt-1">
-          <input type="text" id="newServerCatalogInput" placeholder="Nom d'un nouveau serveur (ex: MENA Scrims)..." class="flex-1 bg-hudpanel border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-400" />
+          <input type="text" id="newServerCatalogInput" placeholder="Nom d'un nouveau serveur (ex: MENA Scrims)..." aria-label="Nom d'un nouveau serveur (ex: MENA Scrims)" class="flex-1 bg-hudpanel border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-400" />
           <button type="button" id="addServerCatalogBtn" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase tracking-wider shrink-0">➕ Ajouter</button>
         </div>
       </div>
@@ -1939,7 +2041,7 @@
           </div>
           <div>
             <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Serveur Organisateur</label>
-            <input type="text" id="slot1ServerInput" list="organizerServerSuggestions" placeholder="Ex : Free Fire Esport" class="w-full bg-hudpanel border border-white/10 rounded-lg px-3 py-1.5 text-xs font-bold text-white" />
+            <input type="text" id="slot1ServerInput" list="organizerServerSuggestions" placeholder="Ex : Free Fire Esport" aria-label="Ex : Free Fire Esport" class="w-full bg-hudpanel border border-white/10 rounded-lg px-3 py-1.5 text-xs font-bold text-white" />
           </div>
           <div class="grid grid-cols-3 gap-2">
             <div>
@@ -1957,7 +2059,7 @@
           </div>
           <div>
             <label class="block text-[9px] font-bold uppercase text-slate-400 mb-1">5 Maps (séparées par virgules)</label>
-            <input type="text" id="slot1MapsInput" placeholder="Bermuda, Purgatory, Kalahari, Alpine, NeXTerra" class="w-full bg-hudpanel border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-slate-200" />
+            <input type="text" id="slot1MapsInput" placeholder="Bermuda, Purgatory, Kalahari, Alpine, NeXTerra" aria-label="Bermuda, Purgatory, Kalahari, Alpine, NeXTerra" class="w-full bg-hudpanel border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-slate-200" />
           </div>
         </div>
 
@@ -1972,7 +2074,7 @@
           </div>
           <div>
             <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Serveur Organisateur</label>
-            <input type="text" id="slot2ServerInput" list="organizerServerSuggestions" placeholder="Ex : Akashi Gaming" class="w-full bg-hudpanel border border-white/10 rounded-lg px-3 py-1.5 text-xs font-bold text-white" />
+            <input type="text" id="slot2ServerInput" list="organizerServerSuggestions" placeholder="Ex : Akashi Gaming" aria-label="Ex : Akashi Gaming" class="w-full bg-hudpanel border border-white/10 rounded-lg px-3 py-1.5 text-xs font-bold text-white" />
           </div>
           <div class="grid grid-cols-3 gap-2">
             <div>
@@ -1990,7 +2092,7 @@
           </div>
           <div>
             <label class="block text-[9px] font-bold uppercase text-slate-400 mb-1">5 Maps (séparées par virgules)</label>
-            <input type="text" id="slot2MapsInput" placeholder="Bermuda, NeXTerra, Purgatoire, Kalahari, Solara" class="w-full bg-hudpanel border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-slate-200" />
+            <input type="text" id="slot2MapsInput" placeholder="Bermuda, NeXTerra, Purgatoire, Kalahari, Solara" aria-label="Bermuda, NeXTerra, Purgatoire, Kalahari, Solara" class="w-full bg-hudpanel border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-slate-200" />
           </div>
         </div>
 
@@ -2007,7 +2109,7 @@
             </div>
             <div>
               <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Serveur Organisateur</label>
-              <input type="text" id="slot3ServerInput" list="organizerServerSuggestions" placeholder="Ex : Akashi Gaming" class="w-full bg-hudpanel border border-white/10 rounded-lg px-3 py-1.5 text-xs font-bold text-white" />
+              <input type="text" id="slot3ServerInput" list="organizerServerSuggestions" placeholder="Ex : Akashi Gaming" aria-label="Ex : Akashi Gaming" class="w-full bg-hudpanel border border-white/10 rounded-lg px-3 py-1.5 text-xs font-bold text-white" />
             </div>
             <div class="grid grid-cols-3 gap-2">
               <div>
@@ -2025,7 +2127,7 @@
             </div>
             <div>
               <label class="block text-[9px] font-bold uppercase text-slate-400 mb-1">5 Maps (séparées par virgules)</label>
-              <input type="text" id="slot3MapsInput" placeholder="Bermuda, NeXTerra, Purgatoire, Kalahari, Solara" class="w-full bg-hudpanel border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-slate-200" />
+              <input type="text" id="slot3MapsInput" placeholder="Bermuda, NeXTerra, Purgatoire, Kalahari, Solara" aria-label="Bermuda, NeXTerra, Purgatoire, Kalahari, Solara" class="w-full bg-hudpanel border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-slate-200" />
             </div>
           </div>
         </div>
@@ -2058,7 +2160,7 @@
         <!-- Optional Banned Server Info Badge -->
         <div>
           <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Badge info serveur banni (Optionnel)</label>
-          <input type="text" id="bannedServerNoteInput" placeholder="Ex : 🚫 Banni sur Free Fire Esport (3j) — Actif sur Akashi Gaming" class="w-full hud-inner px-3 py-2 text-xs text-amberpro" />
+          <input type="text" id="bannedServerNoteInput" placeholder="Ex : 🚫 Banni sur Free Fire Esport (3j) — Actif sur Akashi Gaming" aria-label="Ex : 🚫 Banni sur Free Fire Esport (3j) — Actif sur Akashi Gaming" class="w-full hud-inner px-3 py-2 text-xs text-amberpro" />
         </div>
 
         <button type="submit" class="w-full py-2.5 rounded-lg bg-amberpro text-black font-extrabold text-xs uppercase tracking-wider">💾 Synchroniser serveurs & horaires</button>
@@ -2071,7 +2173,7 @@
     <div class="hud-card border-accent/50 max-w-md w-full p-5 space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="font-esport text-2xl font-extrabold text-accent">🚫 GÉRER L'ÉTAT DU SCRIM</h3>
-        <button class="close-modal text-slate-400 hover:text-white text-xl font-bold">✕</button>
+        <button class="close-modal text-slate-400 hover:text-white text-xl font-bold" aria-label="Fermer">✕</button>
       </div>
       <form id="scrimCancelForm" class="space-y-3">
         <div class="grid grid-cols-2 gap-2">
@@ -2101,7 +2203,7 @@
           </select>
         </div>
         <div id="cancelCustomWrap" class="hidden">
-          <input type="text" id="cancelReasonCustom" placeholder="Écris la raison exacte..." class="w-full hud-inner px-3 py-2 text-xs text-white" />
+          <input type="text" id="cancelReasonCustom" placeholder="Écris la raison exacte..." aria-label="Écris la raison exacte" class="w-full hud-inner px-3 py-2 text-xs text-white" />
         </div>
         <label class="flex items-center gap-2.5 rounded-lg bg-accent/10 border border-accent/40 px-3 py-2 cursor-pointer">
           <input type="checkbox" id="cancelApply3DayBan" class="accent-red-500 w-4 h-4 shrink-0" />
@@ -2109,7 +2211,7 @@
         </label>
         <div>
           <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Sanctions / Détails (Optionnel — repris dans le récap Messenger)</label>
-          <textarea id="cancelDetailsInput" rows="2" placeholder="Ex : Suspension 72h suite à un retard / forfait..." class="w-full hud-inner px-3 py-2 text-xs text-white focus:outline-none focus:border-accent"></textarea>
+          <textarea id="cancelDetailsInput" rows="2" placeholder="Ex : Suspension 72h suite à un retard / forfait..." aria-label="Ex : Suspension 72h suite à un retard / forfait" class="w-full hud-inner px-3 py-2 text-xs text-white focus:outline-none focus:border-accent"></textarea>
         </div>
         <div class="grid grid-cols-2 gap-2.5 pt-1">
           <button type="submit" data-action="cancel" class="py-2.5 rounded-lg bg-accent hover:bg-red-500 text-white font-bold text-xs uppercase tracking-wider">🚫 Forcer « Pas de scrim »</button>
@@ -2133,7 +2235,7 @@
           <button type="button" id="quickSwitchServerBtn" class="px-2.5 py-1 rounded-lg bg-hudpanel hover:bg-white/10 border border-white/15 text-sky-300 font-bold text-[10px] uppercase shrink-0">Assigner nom</button>
         </div>
         <div class="flex gap-2">
-          <input type="text" id="quickAddServerInput" placeholder="Ajouter un autre serveur au catalogue..." class="flex-1 bg-hudpanel border border-white/10 rounded-lg px-2.5 py-1 text-xs text-white" />
+          <input type="text" id="quickAddServerInput" placeholder="Ajouter un autre serveur au catalogue..." aria-label="Ajouter un autre serveur au catalogue" class="flex-1 bg-hudpanel border border-white/10 rounded-lg px-2.5 py-1 text-xs text-white" />
           <button type="button" id="quickAddServerBtn" class="px-2.5 py-1 rounded-lg bg-emerald-600/30 hover:bg-emerald-600/50 border border-emerald-500/40 text-emerald-300 font-bold text-[10px] uppercase shrink-0">➕ Ajouter</button>
         </div>
       </div>
@@ -2145,10 +2247,10 @@
     <div class="hud-card max-w-sm w-full p-5 space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="font-esport text-2xl font-extrabold text-white">🛡️ LOG TO ADMIN</h3>
-        <button class="close-modal text-slate-400 hover:text-white text-xl font-bold">✕</button>
+        <button class="close-modal text-slate-400 hover:text-white text-xl font-bold" aria-label="Fermer">✕</button>
       </div>
       <form id="adminLoginForm" class="space-y-3">
-        <input type="password" id="adminPwdInput" required placeholder="Mot de passe Admin..." class="w-full hud-inner px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-accent" />
+        <input type="password" id="adminPwdInput" required placeholder="Mot de passe Admin..." aria-label="Mot de passe Admin" class="w-full hud-inner px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-accent" />
         <div id="adminLoginError" class="hidden text-xs font-bold text-accent">❌ Mot de passe incorrect.</div>
         <button type="submit" class="w-full py-2.5 rounded-lg bg-accent hover:bg-red-500 text-white font-bold text-xs uppercase tracking-wider">Valider</button>
       </form>
@@ -2160,11 +2262,11 @@
     <div class="hud-card max-w-sm w-full p-5 space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="font-esport text-2xl font-extrabold text-amberpro">🔑 CHANGER MDP ADMIN</h3>
-        <button class="close-modal text-slate-400 hover:text-white text-xl font-bold">✕</button>
+        <button class="close-modal text-slate-400 hover:text-white text-xl font-bold" aria-label="Fermer">✕</button>
       </div>
       <form id="changePwdForm" class="space-y-3">
-        <input type="password" id="newAdminPwd" required minlength="4" placeholder="Nouveau mot de passe (min 4 car.)" class="w-full hud-inner px-3.5 py-2.5 text-sm text-white" />
-        <input type="password" id="confirmAdminPwd" required minlength="4" placeholder="Confirmer" class="w-full hud-inner px-3.5 py-2.5 text-sm text-white" />
+        <input type="password" id="newAdminPwd" required minlength="4" placeholder="Nouveau mot de passe (min 4 car.)" aria-label="Nouveau mot de passe (min 4 car.)" class="w-full hud-inner px-3.5 py-2.5 text-sm text-white" />
+        <input type="password" id="confirmAdminPwd" required minlength="4" placeholder="Confirmer" aria-label="Confirmer" class="w-full hud-inner px-3.5 py-2.5 text-sm text-white" />
         <div id="changePwdError" class="hidden text-xs font-bold text-accent"></div>
         <button type="submit" class="w-full py-2.5 rounded-lg bg-amberpro text-black font-extrabold text-xs uppercase tracking-wider">Enregistrer sur Firestore</button>
       </form>
@@ -2176,11 +2278,11 @@
     <div class="hud-card border-accent/50 max-w-sm w-full p-5 space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="font-esport text-2xl font-extrabold text-accent" id="resetConfirmTitle">⚠️ CONFIRMATION RESET</h3>
-        <button class="close-modal text-slate-400 hover:text-white text-xl font-bold">✕</button>
+        <button class="close-modal text-slate-400 hover:text-white text-xl font-bold" aria-label="Fermer">✕</button>
       </div>
       <p class="text-xs text-slate-400" id="resetConfirmDesc"></p>
       <form id="resetConfirmForm" class="space-y-3">
-        <input type="password" id="resetPwdInput" required placeholder="Mot de passe spécial Reset..." class="w-full hud-inner px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-accent" />
+        <input type="password" id="resetPwdInput" required placeholder="Mot de passe spécial Reset..." aria-label="Mot de passe spécial Reset" class="w-full hud-inner px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-accent" />
         <div id="resetConfirmError" class="hidden text-xs font-bold text-accent">❌ Mot de passe de réinitialisation incorrect — Action annulée</div>
         <button type="submit" class="w-full py-2.5 rounded-lg bg-accent hover:bg-red-500 text-white font-bold text-xs uppercase tracking-wider">Confirmer</button>
       </form>
@@ -2192,11 +2294,11 @@
     <div class="hud-card max-w-sm w-full p-5 space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="font-esport text-2xl font-extrabold text-amberpro">🔐 CHANGER MDP RESET</h3>
-        <button class="close-modal text-slate-400 hover:text-white text-xl font-bold">✕</button>
+        <button class="close-modal text-slate-400 hover:text-white text-xl font-bold" aria-label="Fermer">✕</button>
       </div>
       <form id="changeResetPwdForm" class="space-y-3">
-        <input type="password" id="newResetPwd" required minlength="4" placeholder="Nouveau MDP Reset" class="w-full hud-inner px-3.5 py-2.5 text-sm text-white" />
-        <input type="password" id="confirmResetPwd" required minlength="4" placeholder="Confirmer" class="w-full hud-inner px-3.5 py-2.5 text-sm text-white" />
+        <input type="password" id="newResetPwd" required minlength="4" placeholder="Nouveau MDP Reset" aria-label="Nouveau MDP Reset" class="w-full hud-inner px-3.5 py-2.5 text-sm text-white" />
+        <input type="password" id="confirmResetPwd" required minlength="4" placeholder="Confirmer" aria-label="Confirmer" class="w-full hud-inner px-3.5 py-2.5 text-sm text-white" />
         <div id="changeResetPwdError" class="hidden text-xs font-bold text-accent"></div>
         <button type="submit" class="w-full py-2.5 rounded-lg bg-amberpro text-black font-extrabold text-xs uppercase tracking-wider">Enregistrer sur Firestore</button>
       </form>
@@ -2208,7 +2310,7 @@
     <div class="hud-card max-w-md w-full p-5 space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="font-esport text-2xl font-extrabold text-white">☁️ FIRESTORE & BACKUP</h3>
-        <button class="close-modal text-slate-400 hover:text-white text-xl font-bold">✕</button>
+        <button class="close-modal text-slate-400 hover:text-white text-xl font-bold" aria-label="Fermer">✕</button>
       </div>
       <div class="hud-inner p-3 text-xs font-mono space-y-1">
         <div class="flex justify-between"><span class="text-slate-400">Projet :</span><span class="text-white">itreign-scrims</span></div>
@@ -2254,6 +2356,44 @@
       { id: 'os',      name: 'TEAM OS',       icon: '⚔️', messengerUrl: '' }
     ];
     const guildDocRef = doc(db, "guilds", "gasy_unity");
+    const GITHUB_MUSIC_API_URL = 'https://api.github.com/repos/llcryzen-eng/itreign-scrims/contents/music';
+    let githubMusicTracks = [{ name: 'lobby.mp3 (Défaut)', url: './lobby.mp3' }];
+    let guildLobbyMusic = { mode: 'random', trackUrl: '' };
+
+    async function fetchGithubMusicPlaylist() {
+      const fallback = [{ name: 'lobby.mp3 (Défaut)', url: './lobby.mp3' }];
+      try {
+        const res = await fetch(GITHUB_MUSIC_API_URL, { headers: { Accept: 'application/vnd.github+json' } });
+        if (!res.ok) {
+          githubMusicTracks = fallback;
+          return githubMusicTracks;
+        }
+        const items = await res.json();
+        if (!Array.isArray(items)) {
+          githubMusicTracks = fallback;
+          return githubMusicTracks;
+        }
+        const mp3s = items
+          .filter((f) => f && f.type === 'file' && /\.(mp3|ogg|m4a)$/i.test(f.name || ''))
+          .map((f) => ({
+            name: f.name,
+            url: f.download_url || `./music/${encodeURIComponent(f.name)}`
+          }));
+        githubMusicTracks = mp3s.length ? [...mp3s, ...fallback] : fallback;
+      } catch {
+        githubMusicTracks = fallback;
+      }
+      return githubMusicTracks;
+    }
+
+    function pickRandomTrackUrl(excludeUrl = '') {
+      const pool = githubMusicTracks.length > 1
+        ? githubMusicTracks.filter((t) => t.url !== excludeUrl && !t.name.includes('(Défaut)'))
+        : githubMusicTracks;
+      const list = pool.length ? pool : githubMusicTracks;
+      return (list[Math.floor(Math.random() * list.length)] || { url: './lobby.mp3' }).url;
+    }
+
     let guildTeams = JSON.parse(JSON.stringify(DEFAULT_GUILD_TEAMS));
     let unsubscribeGuildSnapshot = null;
 
@@ -3456,16 +3596,31 @@
         document.documentElement.classList.toggle('dark', !isLightMode);
         document.querySelectorAll('.theme-toggle-btn').forEach((b) => (b.textContent = isLightMode ? '🌙' : '☀️'));
       }
+      function getResolvedLobbyMusicUrl(rawFallbackUrl) {
+        if (guildLobbyMusic && guildLobbyMusic.mode === 'fixed' && guildLobbyMusic.trackUrl) {
+          return guildLobbyMusic.trackUrl;
+        }
+        if (guildLobbyMusic && guildLobbyMusic.mode === 'random') {
+          if (currentBgMusicSrc && githubMusicTracks.some((t) => t.url === currentBgMusicSrc)) {
+            return currentBgMusicSrc;
+          }
+          return pickRandomTrackUrl();
+        }
+        return (rawFallbackUrl || '').trim() || './lobby.mp3';
+      }
+
       function syncBgMusicSource(rawUrl, forcePlay = false) {
         const audio = document.getElementById('bgMusic');
         if (!audio) return;
-        const resolved = (rawUrl || '').trim() || './bgm.mp3';
+        const resolved = getResolvedLobbyMusicUrl(rawUrl);
         audio.volume = 0.15;
-        audio.loop = true;
+        audio.loop = !(guildLobbyMusic && guildLobbyMusic.mode === 'random' && githubMusicTracks.length > 1);
         if (currentBgMusicSrc !== resolved) {
           currentBgMusicSrc = resolved;
           audio.src = resolved;
-          audio.load();
+          if (soundEnabled && (bgMusicUnlocked || forcePlay)) {
+            audio.load();
+          }
         }
         if (soundEnabled && (bgMusicUnlocked || forcePlay)) {
           audio.play().catch(() => {});
@@ -3474,10 +3629,49 @@
         }
       }
 
+      function renderAdminLobbyMusicPanel() {
+        const panel = document.getElementById('adminLobbyMusicPanel');
+        const sel = document.getElementById('adminLobbyMusicSelect');
+        const badge = document.getElementById('adminLobbyMusicStatusBadge');
+        const cntTxt = document.getElementById('githubMusicCountTxt');
+        if (!panel || !sel) return;
+        panel.classList.toggle('hidden', !isSuperAdmin);
+        if (!isSuperAdmin) return;
+        const mode = (guildLobbyMusic && guildLobbyMusic.mode === 'fixed' && guildLobbyMusic.trackUrl) ? 'fixed' : 'random';
+        const activeTrack = githubMusicTracks.find((t) => t.url === guildLobbyMusic.trackUrl);
+        if (badge) {
+          badge.textContent = mode === 'fixed'
+            ? `🎵 ${activeTrack ? activeTrack.name : 'Piste imposée'}`
+            : '🎲 Aléatoire';
+        }
+        if (cntTxt) {
+          const detectedCount = githubMusicTracks.filter((t) => !t.name.includes('(Défaut)')).length;
+          cntTxt.textContent = detectedCount > 0
+            ? `${detectedCount} piste(s) détectée(s) dans GitHub music/ (+ lobby.mp3)`
+            : 'Aucune piste dans music/ — Repli automatique sur lobby.mp3';
+        }
+        sel.innerHTML = githubMusicTracks.map((t) => `<option value="${escapeHtml(t.url)}" ${t.url === guildLobbyMusic.trackUrl ? 'selected' : ''}>🎵 ${escapeHtml(t.name)}</option>`).join('');
+      }
+
       function initBgMusicAutoStart() {
         const bgMusic = document.getElementById('bgMusic');
         if (!bgMusic) return;
         bgMusic.volume = 0.15;
+
+        bgMusic.addEventListener('ended', () => {
+          if (guildLobbyMusic && guildLobbyMusic.mode === 'random' && soundEnabled) {
+            const nextUrl = pickRandomTrackUrl(currentBgMusicSrc);
+            currentBgMusicSrc = nextUrl;
+            bgMusic.src = nextUrl;
+            bgMusic.load();
+            bgMusic.play().catch(() => {});
+          }
+        });
+
+        fetchGithubMusicPlaylist().then(() => {
+          renderAdminLobbyMusicPanel();
+          if (soundEnabled && bgMusicUnlocked) syncBgMusicSource(state.bgMusicUrl, false);
+        });
 
         const resumeOnFirstTouch = () => {
           bgMusicUnlocked = true;
@@ -3960,7 +4154,7 @@
           const el = document.getElementById(id);
           if (el) el.classList.toggle('hidden', !isAdmin);
         });
-        ['adminGuildTeamsPanel', 'adminTeamCaptainPanel'].forEach((id) => {
+        ['adminGuildTeamsPanel', 'adminLobbyMusicPanel', 'adminTeamCaptainPanel'].forEach((id) => {
           const el = document.getElementById(id);
           if (el) el.classList.toggle('hidden', !isSuperAdmin);
         });
@@ -5026,7 +5220,7 @@
         document.getElementById('dashMvpName').textContent = mData.name || '—';
         document.getElementById('dashMvpNote').textContent = mData.note || '—';
 
-        updateCountdownTick();
+        updateCountdownTick(true);
       }
 
       function getCurrentLobbySlotId(slotKey, isTomorrow = false) {
@@ -5222,7 +5416,8 @@
         }
       }
 
-      function updateCountdownTick() {
+      let lastCountdownFullSyncMinute = '';
+      function updateCountdownTick(forceFullSync = false) {
         const info = getUpcomingSlotInfo(), slot = getSlots()[info.slotKey], now = new Date(), target = new Date(now);
         if (info.isTomorrow) target.setDate(target.getDate() + 1);
         target.setHours(slot.startH, slot.startM, 0, 0);
@@ -5289,11 +5484,15 @@
           }
         }
         autoRolloverCompletedSlots();
-        updateCancelButtonState();
-        renderLiveStreamBox();
-        renderDiscordCheckin();
-        renderLobbyAccess();
-        renderPersonalStatusBanner();
+        const curSyncMinute = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}-${now.getHours()}-${now.getMinutes()}-${dashSlotMode}-${activeTeamId}`;
+        if (forceFullSync || curSyncMinute !== lastCountdownFullSyncMinute) {
+          lastCountdownFullSyncMinute = curSyncMinute;
+          updateCancelButtonState();
+          renderLiveStreamBox();
+          renderDiscordCheckin();
+          renderLobbyAccess();
+          renderPersonalStatusBanner();
+        }
       }
 
       // Calendar (Independent per Server + Auto Cross-Out Past Days)
@@ -5645,6 +5844,7 @@
         }));
 
         renderAdminGuildTeamsPanel();
+        renderAdminLobbyMusicPanel();
         renderAdminTeamCaptainPanel();
         renderAdminSlotCorrectionPanel();
         renderAdminPlayerPasswordsPanel();
@@ -6188,7 +6388,7 @@
               ${t.adminReply ? `<div class="rounded bg-emerald-500/10 border border-emerald-500/25 px-2.5 py-1.5 text-[11px] text-emerald-300"><strong>Réponse Admin :</strong> ${escapeHtml(t.adminReply)}</div>` : ''}
               ${isAdmin ? `
                 <div class="pt-1.5 border-t border-white/5 flex flex-wrap items-center gap-1.5">
-                  <input type="text" data-reply-input="${t.id}" value="${escapeHtml(t.adminReply || '')}" placeholder="Réponse rapide..." class="flex-1 min-w-[120px] bg-hudpanel border border-white/10 rounded px-2 py-1 text-[11px] text-white" />
+                  <input type="text" data-reply-input="${t.id}" value="${escapeHtml(t.adminReply || '')}" placeholder="Réponse rapide..." aria-label="Réponse rapide" class="flex-1 min-w-[120px] bg-hudpanel border border-white/10 rounded px-2 py-1 text-[11px] text-white" />
                   <button data-resolve-ticket="${t.id}" class="resolve-ticket-btn px-2.5 py-1 rounded bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-500/40 text-emerald-400 text-[10px] font-bold uppercase">${isDone ? 'Réouvrir' : '✓ Traiter'}</button>
                   <button data-del-ticket="${t.id}" class="del-ticket-btn px-2 py-1 rounded bg-red-950/50 text-red-400 text-[10px] font-bold">✕</button>
                 </div>` : ''}
@@ -6211,57 +6411,32 @@
         }
       }
 
-      // Clean Messenger Recap (Announcement mode on Cancel/Ban, full Line-up when active)
+      // Ultra-Short Messenger Recap
       function buildMessengerRecap(slotKey) {
         const day = getTodayDayName(), slot = getSlots()[slotKey], lineup = getSlotLineup(day, slotKey);
         const cancelState = getScrimCancelState(day, slotKey, false);
         const teamLabel = getActiveTeam().label;
 
         if (cancelState.isCancelled) {
-          const periodLabel = cancelState.isBanned && cancelState.banInfo
-            ? `${cancelState.banInfo.days.join(', ')} (${cancelState.banInfo.total} jours)`
-            : `${day} • Session ${slot.short}`;
-          const detailsTxt = cancelState.details || 'Aucune sanction supplémentaire précisée';
-          return [
-            `⚠️ INFORMATION À L'ÉQUIPE — GUILDE GASY UNITY • ${teamLabel}`,
-            `🚫 Pas de scrim (${periodLabel})`,
-            `📌 Raison : ${cancelState.reason}`,
-            `⚖️ Sanctions / Détails : ${detailsTxt}`
-          ].join('\n');
+          return `${formatNoScrimText(cancelState.reason)}\n${teamLabel} • ${day} ${slot.short}`;
         }
 
-        const st = lineup.status === 'complete'
-          ? '✅ ÉQUIPE COMPLÈTE (4/4)'
-          : lineup.status === 'sub_active'
-            ? '🟡 REMPLAÇANT ACTIVÉ (4/4)'
-            : `🚨 JOUEUR MANQUANT (${lineup.starters.length}/4)`;
-
-        const lines = [];
-        lines.push(`🔥 GUILDE GASY UNITY • ${teamLabel} — RÉCAP SCRIM 🔥`, `🏆 Serveur : ${slot.serverName}`, `📅 ${day} | Session ${slot.label}`, `📋 Reg Discord : ${slot.regShort} | 🎯 Check-in : ${slot.dcShort} | 🔑 Lobby : ${slot.h30} | ⏰ En salle : ${slot.h5}`, `📊 Statut : ${st}`, ``, `🎯 TITULAIRES CONFIRMÉS :`);
+        const startersTxt = [];
         for (let i = 0; i < 4; i++) {
           const p = lineup.starters[i];
-          if (p) {
-            const rTxt = getPlayerRoles(p).join(' • ');
-            lines.push(`  ${i + 1}. ${p.name} [${rTxt}] — ${p.promotedSub ? 'Sub promu' : 'Titulaire'} (${p.mapCount || 'Toutes les maps'})`);
-          } else {
-            lines.push(`  ${i + 1}. [PLACE LIBRE — BESOIN JOUEUR]`);
-          }
+          startersTxt.push(p ? `${i + 1}. ${p.name}` : `${i + 1}. [Libre]`);
         }
-        lines.push(``);
-        if (lineup.allSubs && lineup.allSubs.length) {
-          lines.push(`🔄 REMPLAÇANTS / SUBS CONFIRMÉS (${lineup.allSubs.length}) :`);
-          lineup.allSubs.forEach((s, idx) => {
-            lines.push(`  #${idx + 1}${idx === 0 ? ' [Prioritaire]' : ''} ${s.name} [${getPlayerRoles(s).join(' • ')}] — Sub (${s.mapCount || 'Toutes les maps'})`);
-          });
-        } else {
-          lines.push(`🔄 Remplaçants / Subs : Aucun`);
-        }
-        const pen = state.roster.map((p) => ({ p, pts: getPlayerPenaltyPoints(p.id) })).filter((x) => x.pts > 0);
-        if (pen.length) {
-          lines.push(``, `⚖️ SANCTIONS ACTIVES :`);
-          pen.forEach(({ p, pts }) => { const t = getPenaltyTier(pts); lines.push(`  • ${p.name} : ${pts} pt${pts > 1 ? 's' : ''} — ${t.emoji} ${t.full}`); });
-        } else lines.push(`🟢 Discipline : Équipe 100% Clean`);
-        return lines.join('\n');
+        const subsTxt = (lineup.allSubs && lineup.allSubs.length)
+          ? `🔄 Subs : ${lineup.allSubs.map((s) => s.name).join(', ')}`
+          : '🔄 Subs : Aucun';
+
+        return [
+          `🔥 ${teamLabel} • ${day.toUpperCase()} ${slot.short} (${slot.serverName})`,
+          `👥 Titulaires (${lineup.starters.length}/4) :`,
+          ...startersTxt,
+          subsTxt,
+          `⏰ En salle avant ${slot.h5}`
+        ].join('\n');
       }
 
       function openSanctionModal(preselect = null) {
@@ -7128,23 +7303,12 @@
       });
 
       function buildCheckinAnnouncementText(day, slot) {
-        const mapsCount = (Array.isArray(slot.serverMaps) && slot.serverMaps.length) ? slot.serverMaps.length : getMapList().length;
         const teamLabel = getActiveTeam().label;
+        const limitTxt = state.requirePresenceCheckin ? slot.regEndShort : slot.checkin;
         return [
-          `📢 ANNONCE INSCRIPTION — GUILDE GASY UNITY • ${teamLabel}`,
-          ``,
-          `🔥 SCRIM ${String(day || '').toUpperCase()} • ${slot.short} (${mapsCount} MAPS)`,
-          `🏆 Serveur : ${slot.serverName}`,
-          `📋 Registration : ${slot.regShort} • Check-in : ${slot.dcShort}`,
-          ``,
-          `Inscrivez-vous dès maintenant et au plus tard 40 min après la registration (avant ${slot.checkin}) sur l'application (Titulaire ou Sub) :`,
-          ``,
-          `✅ Team complète (4/4) = Scrim confirmé`,
-          `❌ Team incomplète = Pas de scrim`,
-          ``,
-          `⏰ Le scrim sera confirmé 1 heure avant le match.`,
-          `🎮 Entrée en squad obligatoire !`,
-          `⚠️ Après ${slot.checkin}, les inscriptions sont verrouillées !`
+          `📢 ${teamLabel} • SCRIM ${String(day || '').toUpperCase()} ${slot.short} (${slot.serverName})`,
+          `📝 Inscriptions ouvertes (Titulaire / Sub) avant ${limitTxt}.`,
+          `✅ 4/4 = Confirmé • ❌ Sinon Pas de scrim`
         ].join('\n');
       }
 
@@ -7661,7 +7825,7 @@
             ${isAdmin ? `
               <div class="flex flex-wrap items-center gap-1.5">
                 <label class="text-[10px] font-bold uppercase text-slate-400">Score Officiel Organisateur :</label>
-                <input type="number" step="0.5" min="0" id="sessionOfficialScoreInput" value="${officialVal}" placeholder="Optionnel" class="w-24 bg-hudpanel border border-amberpro/40 rounded-lg px-2.5 py-1 text-center font-mono text-xs font-extrabold text-amberpro focus:outline-none focus:border-amberpro" />
+                <input type="number" step="0.5" min="0" id="sessionOfficialScoreInput" value="${officialVal}" placeholder="Optionnel" aria-label="Optionnel" class="w-24 bg-hudpanel border border-amberpro/40 rounded-lg px-2.5 py-1 text-center font-mono text-xs font-extrabold text-amberpro focus:outline-none focus:border-amberpro" />
                 <button type="button" id="saveSessionOfficialScoreBtn" class="px-2.5 py-1 rounded-lg bg-amberpro hover:bg-amber-400 text-black font-extrabold text-[10px] uppercase tracking-wider transition">✓ Appliquer</button>
                 ${hasOfficial ? `<button type="button" id="clearSessionOfficialScoreBtn" class="px-2 py-1 rounded-lg bg-red-950/60 hover:bg-accent/30 text-red-400 text-[10px] font-bold" title="Effacer le score officiel">✕</button>` : ''}
               </div>` : ''}`;
@@ -7968,7 +8132,7 @@
         container.innerHTML = rows.map((row) => `
             <div class="grid grid-cols-12 gap-2 items-center">
               <select class="match-player-select col-span-8 hud-inner px-2.5 py-1.5 text-xs font-bold text-white">${rosterOpts(row.playerId)}</select>
-              <input type="number" min="0" max="50" value="${row.kills || 0}" class="match-player-kills col-span-4 hud-inner px-2.5 py-1.5 text-xs font-mono font-bold text-white text-center" placeholder="Kills" />
+              <input type="number" min="0" max="50" value="${row.kills || 0}" class="match-player-kills col-span-4 hud-inner px-2.5 py-1.5 text-xs font-mono font-bold text-white text-center" placeholder="Kills" aria-label="Kills" />
             </div>`).join('');
         container.querySelectorAll('.match-player-kills').forEach((inp) => inp.addEventListener('input', updateMatchPreviewTotals));
         updateMatchPreviewTotals();
@@ -8170,6 +8334,53 @@
         renderCalendar();
       }));
 
+      document.getElementById('refreshGithubMusicBtn')?.addEventListener('click', async () => {
+        if (!isSuperAdmin) return;
+        sfx.click();
+        await fetchGithubMusicPlaylist();
+        renderAdminLobbyMusicPanel();
+        toast(`🔄 Playlist music/ actualisée (${githubMusicTracks.length} piste(s))`);
+      });
+
+      document.getElementById('setLobbyMusicRandomBtn')?.addEventListener('click', async () => {
+        if (!isSuperAdmin) return;
+        guildLobbyMusic = { mode: 'random', trackUrl: '', updatedAt: new Date().toISOString() };
+        await setDoc(guildDocRef, { lobbyMusic: guildLobbyMusic }, { merge: true });
+        sfx.confirm();
+        renderAdminLobbyMusicPanel();
+        syncBgMusicSource('', soundEnabled && bgMusicUnlocked);
+        toast('🎲 Mode musique aléatoire activé pour toute la guilde !');
+      });
+
+      document.getElementById('testLobbyMusicSelectBtn')?.addEventListener('click', () => {
+        const url = document.getElementById('adminLobbyMusicSelect')?.value;
+        if (!url) return;
+        sfx.click();
+        const audio = document.getElementById('bgMusic');
+        if (audio) {
+          bgMusicUnlocked = true;
+          currentBgMusicSrc = url;
+          audio.src = url;
+          audio.volume = 0.15;
+          audio.load();
+          audio.play().catch(() => {});
+          toast('▶ Aperçu en cours...');
+        }
+      });
+
+      document.getElementById('adminLobbyMusicForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!isSuperAdmin) return;
+        const url = (document.getElementById('adminLobbyMusicSelect')?.value || '').trim();
+        if (!url) return;
+        guildLobbyMusic = { mode: 'fixed', trackUrl: url, updatedAt: new Date().toISOString() };
+        await setDoc(guildDocRef, { lobbyMusic: guildLobbyMusic }, { merge: true });
+        sfx.confirm();
+        renderAdminLobbyMusicPanel();
+        syncBgMusicSource(url, soundEnabled && bgMusicUnlocked);
+        toast('🎵 Piste imposée synchronisée pour toute la guilde !');
+      });
+
       document.getElementById('teamAdminAssignForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         if (!isSuperAdmin) return;
@@ -8301,6 +8512,9 @@
             if (Array.isArray(gData.teams) && gData.teams.length) {
               guildTeams = gData.teams;
             }
+            if (gData.lobbyMusic && typeof gData.lobbyMusic === 'object') {
+              guildLobbyMusic = gData.lobbyMusic;
+            }
           }
           if (!getTeamById(activeTeamId)) {
             activeTeamId = getGuildTeams()[0].id;
@@ -8310,6 +8524,7 @@
           updateTeamSwitcherUI();
           renderWelcomeTeamsGrid();
           renderAdminGuildTeamsPanel();
+          renderAdminLobbyMusicPanel();
         } catch (err) {
           console.error('Guild registry init error:', err);
         }
@@ -8318,6 +8533,11 @@
         unsubscribeGuildSnapshot = onSnapshot(guildDocRef, (snap) => {
           if (!snap.exists()) return;
           const gData = snap.data();
+          if (gData.lobbyMusic && typeof gData.lobbyMusic === 'object') {
+            guildLobbyMusic = gData.lobbyMusic;
+            renderAdminLobbyMusicPanel();
+            if (soundEnabled && bgMusicUnlocked) syncBgMusicSource(state.bgMusicUrl, false);
+          }
           if (Array.isArray(gData.teams) && gData.teams.length) {
             guildTeams = gData.teams;
             if (!getTeamById(activeTeamId)) {
